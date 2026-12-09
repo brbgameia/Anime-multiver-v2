@@ -1,3 +1,6 @@
+V25 — Correção de aparência e cache
+Substitua TODOS os arquivos do ZIP na raiz do repositório existente. Não faça upload do ZIP fechado. Não apague os dados do navegador. Depois de publicar, abra o endereço do jogo e recarregue; se ainda mostrar a versão antiga, feche todas as abas do jogo e abra/recarregue novamente. Confirme V25 no cabeçalho. A criação livre está embutida no index.html e não depende do arquivo criacao-livre-v24.js. O worker antigo será atualizado mantendo o save. Sem IA conectada ou arte aprovada, aparece um marcador neutro; nenhuma imagem de personagem genérico deve aparecer. A aparência aprovada pode ser importada ou gerada usando o Worker da V24 (configuração permanece igual). Não é necessário recriar o personagem.
+
 ANIME MULTIVERSE V24 — CRIAÇÃO LIVRE
 
 ATUALIZAÇÃO NO GITHUB (iPhone): exporte o save primeiro. Descompacte o ZIP GitHub e envie todos os arquivos para a raiz do mesmo repositório. Substitua index.html, criacao-livre-v24.js, sw.js, manifest.webmanifest e demais arquivos de mesmo nome. visual-integrado.js e visual-sistema.js não são mais carregados e podem ser removidos. Não apague o repositório ou os dados do navegador. Aguarde a publicação e recarregue. O save usa a mesma chave da V21. Se o cache ainda mostrar a V21, feche e reabra a aba após a publicação; não limpe dados do site sem backup.
