@@ -1,0 +1,7 @@
+Anime Multiverse V28 — Editor em camadas
+
+Envie todos os arquivos da pasta extraída para a raiz do repositório. Exporte seu save antes. Confirme V28 no cabeçalho.
+
+O editor permite escolher corpo, cabelo, parte de cima e de baixo independentemente. Escolha uma das quatro camadas para mudar sua cor. A aparência é cosmética e não modifica equipamentos ou atributos. Saves V27 recebem valores padrão para os campos novos.
+
+Artes provisórias baseadas nas imagens enviadas; ajustes finos e rosto ainda pendentes. Não depende de IA.
