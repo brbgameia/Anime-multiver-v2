@@ -1,0 +1,84 @@
+ANIME MULTIVERSE V27 — SUPREMOS | ARTES FINAIS
+==================================================
+
+ATUALIZAÇÃO NO GITHUB (PC)
+1. Abra a versão que você usa atualmente e exporte o save. Guarde o arquivo JSON.
+2. Extraia este ZIP completo. Use a mesma estrutura de pastas, sem colocar os
+   arquivos dentro de uma pasta extra no repositório.
+3. Preferencialmente, use o GitHub Desktop para abrir/clonar o repositório
+   brbgameia/anime-multiverse. Copie o conteúdo extraído para a raiz do repositório,
+   aceitando substituir arquivos de mesmo nome. NÃO exclua a pasta .git.
+   A pasta assets-v27 deve ficar na raiz, ao lado de index.html.
+4. Faça commit e push para o branch usado pelo GitHub Pages. Aguarde a publicação.
+   NÃO envie o ZIP fechado ao repositório.
+5. Abra https://brbgameia.github.io/anime-multiverse/ e recarregue com internet.
+   Se a versão anterior ainda aparecer, feche e reabra a aba. Não apague os
+   dados do navegador sem ter exportado o save.
+6. Na aba Supremos, desafie os bosses liberados pelo seu nível na dimensão atual.
+   Guarde o loot, equipe o espólio e selecione a técnica em Habilidades.
+   O limite continua sendo quatro técnicas equipadas.
+
+PARA JOGAR NO PC SEM GITHUB
+- Extraia todos os arquivos. Abra index.html no navegador, mantendo a pasta
+  assets-v27 e os arquivos JS juntos. O modo PWA exige uma origem HTTP(S).
+- A IA de aparência continua opcional e usa a configuração da V26.
+- O save depende do navegador e do endereço onde o jogo está aberto.
+
+CONTEÚDO DESTA VERSÃO
+- 56 bosses supremos independentes nos 8 universos; níveis 150, 300, 450,
+  600, 750, 900 e 1000. Três fases obrigatórias por boss.
+- 168 sprites individuais, já com as revisões solicitadas de Imu, Meruem,
+  Pucci, Sukuna, Kokushibo e Gyokko.
+- 112 ícones exclusivos: 96 Míticos e 16 Infinity (nível 1000), 2 itens por boss.
+- Todos os arquivos visuais novos em WebP lossless, com transparência.
+- 168 golpes com nomes de fase, 5 perfis compartilhados de efeito visual
+  e efeitos de impacto, explosão, drenagem, desestabilização ou recuperação.
+- Bastão Divino de Whis como arma; Botão de Apagamento de Zeno com técnica
+  especial; arma sombria de Imu em slot de arma.
+- Técnicas exclusivas dos itens Infinity ignoram 75% da defesa, quando causam dano.
+- Drops supremos fora das lojas e dos inimigos normais; preços e limites
+  de raridade conservados. Armas, armaduras e amuletos com slots revisados.
+- O catálogo de itens anteriores, inimigos comuns, saves e progressão
+  da V26 foram preservados. Não é preciso substituir o Worker de IA.
+- As imagens novas são carregadas conforme o uso. No modo PWA, as imagens
+  já acessadas ficam disponíveis no cache quando houver espaço.
+
+VERIFICAÇÕES E LIMITAÇÕES
+- Teste automatizado da lógica JavaScript em ambiente com DOM, armazenamento
+  e aleatoriedade simulados: 56 vitórias, 112 transições, 168 sprites,
+  168 execuções especiais, 112 coletas e equipamentos, técnica bloqueada sem
+  o item equipado, exclusão dos espólios das lojas e dos drops normais.
+- Imagens comparadas com as artes aprovadas: pixels visíveis e canal alfa
+  preservados. Arquivos referenciados individualmente pelo ID do boss/item.
+- Não foi possível iniciar Chromium neste ambiente. Falta teste real no
+  GitHub Pages, Safari/iPhone e balanceamento de uma progressão completa.
+- Os poderes que não são objetos físicos são artefatos equipáveis adaptados;
+  não há sistemas completos independentes de fruta, DNA ou transformação
+  adicionados para cada um. Os nomes de Imu são adaptações para o RPG.
+- A criação de personagem permanece como na versão beta/V26; não foi
+  alterada nesta atualização de artes.
+
+INSTRUÇÕES ANTERIORES DA V26 (IA NA NUVEM, SAVE E INSTALAÇÃO)
+==================================================
+
+ANIME MULTIVERSE V26 — CONEXÃO E GERAÇÃO DE APARÊNCIA
+
+A V25 removeu a imagem genérica, mas identificava o endereço local como se fosse uma IA disponível, ainda que o ComfyUI estivesse desligado. A V26 verifica o serviço e os modelos, permite retomar uma tentativa sem criar outro personagem e distingue ausência de IA, falha de rede/cota, geração em andamento e imagem aprovada. Não há gerador embutido no GitHub Pages.
+
+RECOMENDADO PARA CELULAR E PC SEM MODELO LOCAL: configure uma vez o ZIP AnimeMultiverse_V26_Cloud.zip. Instale Node.js LTS, abra Ativar_IA_Nuvem.bat e autorize sua conta Cloudflare Free. Siga as instruções do console para publicar o Worker e criar uma chave privada. Não habilite plano pago. Abra a aba Aparência do jogo V26, informe a URL HTTPS workers.dev e a chave, clique em Conectar IA na nuvem. Se desejar, marque Lembrar exclusivamente em um aparelho pessoal. A chave não entra no save. A geração automática está ligada por padrão; imagens cuja verificação confirma todos os detalhes são aplicadas automaticamente, salvo se você desativar essa opção. A IA pode errar; confira o sprite. Resultados incertos ou reprovados exigem revisão. Limite de duas tentativas por pedido, cota diária do serviço. Não é necessário manter o PC ligado após publicar e configurar o Worker.
+
+GITHUB: exporte o save antes de atualizar. Extraia o ZIP GitHub e envie TODOS os sete arquivos à raiz do repositório existente, substituindo os de mesmo nome. Não envie o ZIP fechado nem a pasta Cloud, não publique a chave, não exclua o repositório. Confira ANIME MULTIVERSE / V26 no cabeçalho. Se ainda mostrar REBUILD, recarregue com internet após a publicação, feche e reabra a aba. Não apague os dados do navegador sem backup.
+
+PC LOCAL: extraia o ZIP PC. Instale Python 3 de https://www.python.org/downloads/ e execute Iniciar_IA_Local.bat. Abra http://127.0.0.1:8765 se o navegador não abrir sozinho. Mantenha a janela do servidor aberta. Para apenas jogar não precisa de ComfyUI; para gerar imagens localmente, instale ComfyUI atualizado (https://docs.comfy.org/installation/) e inicie na porta 8188. Instale os pesos:
+https://comfy.org/hub/models/local/flux-2-klein-4b-fp8/ -> models/diffusion_models/
+https://comfy.org/hub/models/local/qwen-3-4b/ -> models/text_encoders/
+https://comfy.org/hub/models/local/flux2-vae/ -> models/vae/
+Reinicie ComfyUI; na aba Aparência clique Verificar conexão / retomar geração. A IA local exige revisão manual, sem auditoria. A RTX 3060 Ti e 16 GB de RAM podem precisar de offload e memória virtual; não foi testada neste hardware. Alternativamente conecte a nuvem na versão PC sem instalar modelos.
+
+PERSONAGEM EXISTENTE: não reinicie o save. Abra Aparência, salve a descrição se desejar alterá-la, conecte a IA, clique Verificar conexão / retomar geração ou Gerar nova aparência. É possível gerar e aprovar mesmo durante um combate. Nenhum atributo ou equipamento será alterado. Também é possível importar um PNG/WebP/JPEG, revisar e aprovar. O save exportado inclui a arte aprovada correspondente à descrição. A remoção de fundo continua opcional.
+
+TESTES REAIS: Testar_IA_Real.bat envia um pedido real ao ComfyUI e exige os modelos instalados. O pacote Cloud contém testar_nuvem.py para gerar uma imagem real e guardar o relatório, após confirmação. Não há serviço real publicado neste pacote. O modelo e o verificador não foram executados neste ambiente. Testes isolados de lógica usaram respostas simuladas; não representam teste de IA ou navegador físico. A navegação direta de teste foi bloqueada neste ambiente.
+
+CELULAR COM IA LOCAL (alternativa): instale Tailscale nos dois dispositivos na mesma conta. No PC execute tailscale serve 8765, habilite HTTPS se solicitado e copie o endereço. Feche Iniciar_IA_Local.bat se aberto; execute Iniciar_Celular.bat, informe o host HTTPS e login exatos. Com ComfyUI rodando, ative Tailscale no iPhone e abra o endereço HTTPS privado pelo Safari. Use apenas Serve, nunca Funnel ou redirecionamento de portas. Mantenha a aba aberta durante a geração. Cada origem tem save separado; exporte e importe para transferir.
+
+O catálogo de 441 itens, os sprites de inimigos e as regras de gameplay foram mantidos. Nenhum equipamento altera o desenho. Os universos e raças só definem gameplay. Nenhuma arte de jogador genérica é usada.
