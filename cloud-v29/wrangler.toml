@@ -1,0 +1,8 @@
+name = "anime-multiverse-ai"
+main = "worker.mjs"
+compatibility_date = "2026-12-09"
+workers_dev = true
+[ai]
+binding = "AI"
+[vars]
+ALLOWED_ORIGIN = "https://brbgameia.github.io,http://127.0.0.1:8765,http://localhost:8765"
