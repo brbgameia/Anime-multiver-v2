@@ -1,0 +1,12 @@
+# Deny all files by default; only the game's public static assets are served.
+*
+!index.html
+!sw.js
+!manifest.webmanifest
+!icon-192.png
+!icon-512.png
+!artes-*.js
+!bosses-v27.js
+!assets-v27/
+!assets-v27/**
+!atualizar.html

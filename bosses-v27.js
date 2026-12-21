@@ -114,10 +114,10 @@ let css=document.createElement('style');css.textContent=`.sup27-fx{display:flex;
 window.AM_SUPREME27={data,items};window.AM_BUILD='V27';window.AM_RELEASE='Supremos-final';render();
 })();
 
-/* V29 — cross-world items, AI-generated reference-based transformations. */
+/* V30 — restore automatic public AI for base and transformed appearance. */
 (()=>{
 'use strict';
-const VERSION='V29';
+const VERSION='V30';
 const isFruit=()=>p.traits.some(t=>/^fruit[PLZ]$/.test(t));
 const isCursedRestricted=()=>has('heaven');
 const maxSkills=()=>p.skills.length>=120;
@@ -336,15 +336,16 @@ async function stored29(owner,f,src){
  return loading29.get(key);
 }
 function cfg29(){
+ if(amOrigin30())return {url:AM_PUBLIC30,automatic:true};
  try{let raw=sessionStorage.getItem('am24-cloud')||localStorage.getItem('am26-cloud-opt-in');if(!raw)return null;let c=JSON.parse(raw),u=new URL(c.url);if(u.protocol==='https:'&&u.hostname.endsWith('.workers.dev')&&!u.username&&!u.password&&!u.port&&u.pathname==='/'&&!u.search&&!u.hash&&typeof c.secret==='string'&&c.secret.length>=24&&c.secret.length<=256)return {url:u.origin,secret:c.secret}}catch{}
  return null;
 }
 const local29=()=>location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)&&location.port==='8765'||location.protocol==='https:'&&location.hostname.endsWith('.ts.net');
 function time29(ms){return AbortSignal.timeout(ms)}
 async function cloud29(c,route,body){
- let r=await fetch(c.url+route,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.secret},body:JSON.stringify(body),signal:time29(route==='/status'?12000:180000),cache:'no-store',credentials:'omit',redirect:'error'});
+ let r=await fetch(c.url+(c.automatic?'/api/appearance':'')+route,{method:'POST',headers:{'Content-Type':'application/json',...(c.automatic?{}:{Authorization:'Bearer '+c.secret})},body:JSON.stringify(body),signal:time29(route==='/status'?12000:180000),cache:'no-store',credentials:'omit',redirect:'error'});
  let d;try{d=await r.json()}catch{throw Error('Resposta inválida da IA na nuvem.')}
- if(!r.ok)throw Error(r.status===404?'Worker antigo. Atualize a IA da nuvem para V29.':String(d.error||'Falha da IA (HTTP '+r.status+').').slice(0,350));return d;
+ if(!r.ok)throw Error(r.status===404?'O servidor integrado ainda não foi atualizado para as transformações.':String(d.error||'Falha da IA (HTTP '+r.status+').').slice(0,350));return d;
 }
 async function decode29(src){
  const blob=await (await fetch(src)).blob();
@@ -424,9 +425,9 @@ async function formArt28(owner,f,{force=false,isCurrent=()=>true}={}){
   if(job.cancelled)throw Error('Geração cancelada.');
   notice29='IA está ilustrando '+f.name+' a partir da sua arte base. Aguarde…';render();
   let output,provider,review;
-  if(cfg){let status=await cloud29(cfg,'/status',{});if(!status.transform_reference)throw Error('Worker da nuvem antigo. Atualize para V29 (link em Aparência).');if(job.cancelled)throw Error('Geração cancelada.');let result=await cloud29(cfg,'/transform',{description:desc,prompt,reference:ref});if(!result.reference_used)throw Error('A IA não confirmou o uso da referência.');output=result.image;review=result.review;provider='cloud';}
+  if(cfg){let status=await cloud29(cfg,'/status',{});if(!status.transform_reference)throw Error('O servidor integrado está online, mas ainda precisa receber a atualização das transformações.');if(job.cancelled)throw Error('Geração cancelada.');let result=await cloud29(cfg,'/transform',{description:desc,prompt,reference:ref});if(!result.reference_used)throw Error('A IA não confirmou o uso da referência.');output=result.image;review=result.review;provider='cloud';}
   else if(local29()){output=await localGenerate29(ref,prompt,job);provider='local';}
-  else throw Error('Conecte a sua IA na nuvem em Aparência. Nenhuma imagem substituta será desenhada.');
+  else throw Error('O servidor de IA está indisponível. Nenhuma imagem substituta será desenhada.');
   if(job.cancelled||p!==owner||base29()!==src)throw Error('A aparência mudou ou a geração foi cancelada.');
   let url=await trim29(output,bg),key=await key29(owner,f,src);
   if(job.cancelled||p!==owner||base29()!==src)throw Error('Geração cancelada.');
@@ -445,7 +446,7 @@ function studio29(){
  if(!forms.some(x=>x.id===selected29))selected29=forms[0].id;
  let f=forms.find(x=>x.id===selected29),locked=!!job29||!!battle,src=base29();if(previewOwner29!==p||previewSource29!==src){preview29=null;previewOwner29=p;previewSource29=src}let vis=preview29?.form===f.name&&validRaster29(preview29.url)?preview29:null;
  if(!vis&&src&&!locked){let owner=p,id=f.id;stored29(owner,f,src).then(a=>{if(a&&p===owner&&base29()===src&&selected29===id&&preview29!==a){preview29=a;render()}})}
- return '<div class="card am29-studio"><h3>Artes das transformações · IA</h3><p class="muted">A IA usa a imagem aprovada do seu personagem como referência. Gere aqui antes da batalha para a transformação ser instantânea.</p><select aria-label="Forma" onchange="selectForm29(this.value)" '+(locked?'disabled':'')+'>'+forms.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===f.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select><div class="am29-preview">'+(src?'<div><small>Arte base aprovada</small><img src="'+src+'" alt="Personagem base"></div>':'<small>Aprove uma imagem base na aba Aparência.</small>')+(vis?'<div><small>'+esc(f.name)+'</small><img src="'+vis.url+'" alt="'+esc(f.name)+'"></div>':'')+'</div><div class="row">'+btn('Gerar com IA','generateForm29(false)',locked||!src,true)+(vis?btn('Gerar novamente','generateForm29(true)',locked||!src):'')+(job29?btn('Cancelar','cancelForm29()'):'')+'</div><small role="status">'+esc(notice29||(vis?'Arte salva. Será usada automaticamente em combate.':'A forma ainda precisa de uma arte gerada.'))+'</small>'+ (vis?.review?.verdict&&vis.review.verdict!=='pass'?'<small>Confira a fidelidade da imagem à sua aparência. Você pode gerar outra.</small>':'')+'<p><small>Para gerar com a nuvem, use o mesmo endereço e chave em Aparência. Se necessário, <a href="./cloud-v29/AnimeMultiverse_V29_Cloud.zip" download>atualize o Worker V29</a>.</small></p></div>';
+ return '<div class="card am29-studio"><h3>Artes das transformações · IA</h3><p class="muted">A IA usa a imagem aprovada do seu personagem como referência. Gere aqui antes da batalha para a transformação ser instantânea.</p><select aria-label="Forma" onchange="selectForm29(this.value)" '+(locked?'disabled':'')+'>'+forms.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===f.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select><div class="am29-preview">'+(src?'<div><small>Arte base aprovada</small><img src="'+src+'" alt="Personagem base"></div>':'<small>Aprove uma imagem base na aba Aparência.</small>')+(vis?'<div><small>'+esc(f.name)+'</small><img src="'+vis.url+'" alt="'+esc(f.name)+'"></div>':'')+'</div><div class="row">'+btn('Gerar com IA','generateForm29(false)',locked||!src,true)+(vis?btn('Gerar novamente','generateForm29(true)',locked||!src):'')+(job29?btn('Cancelar','cancelForm29()'):'')+'</div><small role="status">'+esc(notice29||(vis?'Arte salva. Será usada automaticamente em combate.':'A forma ainda precisa de uma arte gerada.'))+'</small>'+ (vis?.review?.verdict&&vis.review.verdict!=='pass'?'<small>Confira a fidelidade da imagem à sua aparência. Você pode gerar outra.</small>':'')+'<p><small>A IA usa a conexão automática do jogo. Não é necessário endereço, chave ou configuração do jogador.</small></p></div>';
 }
 visualUI12=()=>previousVisual29()+studio29();
 
@@ -535,5 +536,75 @@ const style28=document.createElement('style');style28.textContent=`
 `;document.head.append(style28);
 // Read-only helpers allow the in-game diagnostics to inspect the currently available forms.
 window.AM_V28={version:VERSION,forms:()=>forms28().map(f=>({...f})),itemReason:itemReason28,formPalette:(player,look,form)=>palette28(player,look,form)};
-window.AM_V29={version:VERSION,forms:()=>forms28().map(f=>({...f})),formPalette:(player,look,form)=>palette28(player,look,form),status:()=>({generating:!!job29,notice:notice29})};window.AM_BUILD=VERSION;window.AM_RELEASE='Transformações com IA';document.title='Anime Multiverse — V29 · Transformações com IA';render();
+window.AM_V29={version:VERSION,forms:()=>forms28().map(f=>({...f})),formPalette:(player,look,form)=>palette28(player,look,form),status:()=>({generating:!!job29,notice:notice29})};/* Restore the public, rate-limited Worker on the existing game origin.
+   The legacy V26 studio stays intact; its private-provider interface is bridged
+   to the already-public API. The marker is not a secret or a credential. */
+const AM_PUBLIC30='https://anime-multiver-v2.brboficialbr.workers.dev';
+const AM_PAGES30='https://brbgameia.github.io';
+const amOrigin30=()=>location.origin===AM_PUBLIC30||location.origin===AM_PAGES30;
+const amMarker30='public-worker-automatic-client-v30';
+const originalFetch30=window.fetch.bind(window);
+if(amOrigin30()){
+ window.fetch=function(input,init){
+  // Only intercept the legacy internal provider calls we explicitly initiate.
+  // Never forward the compatibility marker or read/send a real private key.
+  let u;try{u=new URL(typeof input==='string'?input:input.url,location.href)}catch{return originalFetch30(input,init)}
+  if(u.origin===AM_PUBLIC30&&['/status','/generate','/audit'].includes(u.pathname)&&!u.search&&init?.method==='POST'&&new Headers(init.headers).get('Authorization')==='Bearer '+amMarker30){
+   return originalFetch30(AM_PUBLIC30+'/api/appearance'+u.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:init.body,signal:init.signal,cache:'no-store',credentials:'omit',redirect:'error'});
+  }
+  return originalFetch30(input,init);
+ };
+}
+const amNativeConnect30=window.free24Connect;
+const amNativeCheck30=window.free26Check;
+let amConnectBusy30=false,amAttempt30=false,amConnectTimer30=null,amState30='waiting',amError30='';
+function clearMarker30(){
+ for(const [s,k] of [['sessionStorage','am24-cloud'],['localStorage','am26-cloud-opt-in']])try{const v=JSON.parse(window[s].getItem(k)||'null');if(v?.url===AM_PUBLIC30&&v?.secret===amMarker30)window[s].removeItem(k)}catch{}
+}
+async function connectAuto30(force=false){
+ if(!amOrigin30())return amNativeCheck30?.();
+ if(!p||amConnectBusy30||(!force&&amAttempt30))return;
+ const st=window.AM_FREE22?.status?.();if(!st?.ready||st.busy||st.checking){
+  if(amConnectTimer30===null)amConnectTimer30=setTimeout(()=>{amConnectTimer30=null;connectAuto30(force)},300);
+  return;
+ }
+ amAttempt30=true;amConnectBusy30=true;amState30='connecting';amError30='';
+ const holder=document.createElement('div');holder.hidden=true;holder.setAttribute('aria-hidden','true');holder.id='am30-legacy-adapter';
+ // Hidden adapter inputs are used only by the existing V26 internal connect function.
+ // The public server accepts no API key. Real legacy settings, if present, are untouched.
+ let priorSession=null,priorRemember=null;
+ try{priorSession=sessionStorage.getItem('am24-cloud');priorRemember=localStorage.getItem('am26-cloud-opt-in')}catch{}
+ try{
+  const ids=[['free24URL',AM_PUBLIC30],['free24Secret',amMarker30],['free26Remember','']];
+  for(const [id,val] of ids){let i=document.createElement('input');i.id=id;i.value=val;if(id==='free26Remember'){i.type='checkbox';i.checked=false}holder.appendChild(i)}
+  document.body.appendChild(holder);
+  if(typeof amNativeConnect30==='function'){window.free24Disconnect?.();await amNativeConnect30()}else await amNativeCheck30?.();
+  const result=window.AM_FREE22?.status?.();
+  amState30=result?.available&&result?.provider==='cloud'?'connected':'error';amError30=amState30==='error'?String(result?.cloudError||'O servidor ainda não respondeu.').slice(0,400):'';
+ }catch(e){amState30='error';amError30=String(e?.message||'Não foi possível conectar ao servidor.').slice(0,400)}
+ finally{
+  holder.remove();clearMarker30();
+  // Preserve any older private-provider preference without using it in this connection.
+  try{if(priorSession&&JSON.parse(priorSession)?.secret!==amMarker30)sessionStorage.setItem('am24-cloud',priorSession);if(priorRemember&&JSON.parse(priorRemember)?.secret!==amMarker30)localStorage.setItem('am26-cloud-opt-in',priorRemember)}catch{}
+  amConnectBusy30=false;render();
+ }
+}
+window.free26Check=()=>amOrigin30()?connectAuto30(true):amNativeCheck30?.();
+const amVisualBefore30=visualUI12;
+visualUI12=function(){
+ let h=amVisualBefore30();if(!amOrigin30())return h;
+ const title=amState30==='connected'?'IA integrada · conectada':amState30==='error'?'IA integrada · servidor indisponível':'IA integrada · conectando automaticamente';
+ const details='<details '+(amState30==='connected'?'':'open')+'><summary>IA na nuvem · conexão automática</summary><p><b>'+esc(title)+'</b></p><p>O servidor integrado do jogo gera e confere as imagens. Nenhum endereço ou chave é necessário.</p>'+(amError30?'<p class="muted">'+esc(amError30)+'</p>':'')+btn('Verificar conexão','free26Check()',amConnectBusy30||window.AM_FREE22?.status?.().busy)+'<small>O texto e a imagem são enviados à Cloudflare para processamento. A cota gratuita é compartilhada.</small></details>';
+ h=h.replace(/<details\b[^>]*><summary>IA na nuvem · celular sem PC<\/summary>[\s\S]*?<\/details>/,details);
+ return h.replace('O GitHub só hospeda o jogo. Conecte o Worker abaixo para criar imagens no celular.','O jogo usa a IA integrada automaticamente.').replace('Configure a IA na nuvem abaixo para gerar pelo GitHub sem PC ligado, ou importe uma imagem.','A IA integrada funciona sem configuração do jogador. Também é possível importar uma imagem.').replace('Criação livre · V26','Criação livre · V30').replace('Nenhuma IA conectada',amState30==='error'?'Servidor da IA indisponível':'Conectando à IA integrada');
+};
+const amRenderBefore30=render;
+render=function(){
+ const out=amRenderBefore30();if(p&&amOrigin30()&&!amAttempt30&&!amConnectBusy30&&!amConnectTimer30){
+  amConnectTimer30=setTimeout(()=>{amConnectTimer30=null;connectAuto30(false)},0)
+ }return out;
+};
+window.AM_AUTO30={endpoint:AM_PUBLIC30+'/api/appearance',status:()=>({state:amState30,error:amError30})};
+
+window.AM_BUILD=VERSION;window.AM_RELEASE='IA automática · transformações';document.title='Anime Multiverse — V30 · IA automática';render();
 })();

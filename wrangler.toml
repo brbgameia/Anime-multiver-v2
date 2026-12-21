@@ -1,0 +1,23 @@
+# Worker that hosts the game itself. No AI URL or API secret is required.
+name = "anime-multiver-v2"
+main = "am-servidor.mjs"
+compatibility_date = "2026-12-09"
+workers_dev = true
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/appearance/*"]
+
+[ai]
+binding = "AI"
+
+[[ratelimits]]
+name = "APPEARANCE_LIMIT"
+namespace_id = "27182601"
+simple = { limit = 4, period = 60 }
+
+[[ratelimits]]
+name = "APPEARANCE_EDGE_LIMIT"
+namespace_id = "27182602"
+simple = { limit = 30, period = 60 }

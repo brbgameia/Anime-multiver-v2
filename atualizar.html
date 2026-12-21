@@ -16,7 +16,7 @@ async function atualizar(){
       const prefix='anime-multiverse-pwa-'+scope+'-';
       await Promise.all((await caches.keys()).filter(k=>k.startsWith(prefix)).map(k=>caches.delete(k)));
     }
-    location.replace(new URL('./?v=29-ia-v1',location.href).href);
+    location.replace(new URL('./?v=30-auto-v1',location.href).href);
   } catch(e){
     document.getElementById('status').textContent='Não foi possível renovar os arquivos offline. Tente novamente com internet.';
     document.getElementById('retry').hidden=false;
