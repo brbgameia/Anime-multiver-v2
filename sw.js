@@ -1,5 +1,5 @@
 const PREFIX='anime-multiverse-pwa-'+self.registration.scope+'-';
-const CACHE=PREFIX+'supremos-27-escala-v3';
+const CACHE=PREFIX+'supremos-27-acessorios-v4';
 const urls=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./artes-itens-lote18.js','./artes-inimigos-v26.js?v=27-final','./artes-supremos-v27.js?v=27-final','./bosses-v27.js?v=27-final'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(urls.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
