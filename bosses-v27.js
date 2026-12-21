@@ -114,10 +114,10 @@ let css=document.createElement('style');css.textContent=`.sup27-fx{display:flex;
 window.AM_SUPREME27={data,items};window.AM_BUILD='V27';window.AM_RELEASE='Supremos-final';render();
 })();
 
-/* V31 — transformation-specific visual fidelity and robust transparent sprite extraction. */
+/* V32 — slower high-quality generation, anatomy-first reference conditioning and visual QA. */
 (()=>{
 'use strict';
-const VERSION='V31';
+const VERSION='V32';
 const isFruit=()=>p.traits.some(t=>/^fruit[PLZ]$/.test(t));
 const isCursedRestricted=()=>has('heaven');
 const maxSkills=()=>p.skills.length>=120;
@@ -329,10 +329,12 @@ async function fingerprint29(src){
  else h=hash28(src).toString(16)+'-'+hash28(src.split('').reverse().join('')).toString(16)+'-'+src.length;
  lastSource29=src;lastFingerprint29=h;return h;
 }
-async function key29(owner,f,src){return 'am31-form-v2:'+JSON.stringify([owner.free22Id||owner.name,await fingerprint29(src),owner.look,owner.clothes12,owner.story,owner.origin,owner.relic08?.biju,['zoan-full','zoan-hybrid','logia28','awakening'].includes(f.id)?owner.fruitChoice:null,f.id,f.kind,f.species,f.name])}
+const keepSage32=(owner,f)=>owner.origin==='naruto'&&f.id==='form';
+const formVersion32=(owner,f)=>keepSage32(owner,f)?31:32;
+async function key29(owner,f,src){return (keepSage32(owner,f)?'am31-form-v2:':'am32-form-quality-v1:')+JSON.stringify([owner.free22Id||owner.name,await fingerprint29(src),owner.look,owner.clothes12,owner.story,owner.origin,owner.relic08?.biju,['zoan-full','zoan-hybrid','logia28','awakening'].includes(f.id)?owner.fruitChoice:null,f.id,f.kind,f.species,f.name])}
 async function stored29(owner,f,src){
  if(!src)return null;const key=await key29(owner,f,src);if(artCache29.has(key))return artCache29.get(key);
- if(!loading29.has(key))loading29.set(key,(async()=>{let d=await dbGet14(key);if(d?.version===31&&validRaster29(d.url)){artCache29.set(key,d);return d}artCache29.set(key,null);return null})().finally(()=>loading29.delete(key)));
+ if(!loading29.has(key))loading29.set(key,(async()=>{let d=await dbGet14(key);if(d?.version===formVersion32(owner,f)&&validRaster29(d.url)){artCache29.set(key,d);return d}artCache29.set(key,null);return null})().finally(()=>loading29.delete(key)));
  return loading29.get(key);
 }
 function cfg29(){
@@ -343,7 +345,7 @@ function cfg29(){
 const local29=()=>location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)&&location.port==='8765'||location.protocol==='https:'&&location.hostname.endsWith('.ts.net');
 function time29(ms){return AbortSignal.timeout(ms)}
 async function cloud29(c,route,body){
- let r=await fetch(c.url+(c.automatic?'/api/appearance':'')+route,{method:'POST',headers:{'Content-Type':'application/json',...(c.automatic?{}:{Authorization:'Bearer '+c.secret})},body:JSON.stringify(body),signal:time29(route==='/status'?12000:180000),cache:'no-store',credentials:'omit',redirect:'error'});
+ let r=await fetch(c.url+(c.automatic?'/api/appearance':'')+route,{method:'POST',headers:{'Content-Type':'application/json',...(c.automatic?{}:{Authorization:'Bearer '+c.secret})},body:JSON.stringify(body),signal:time29(route==='/status'?12000:360000),cache:'no-store',credentials:'omit',redirect:'error'});
  let d;try{d=await r.json()}catch{throw Error('Resposta inválida da IA na nuvem.')}
  if(!r.ok)throw Error(r.status===404?'O servidor integrado ainda não foi atualizado para as transformações.':String(d.error||'Falha da IA (HTTP '+r.status+').').slice(0,350));return d;
 }
@@ -365,7 +367,7 @@ function keyMatch31(a,i,key,mode='core'){
  return hi>=30&&sat>=.49&&hueDist31(h,key.h)<=25;
 }
 async function chroma29(owner,pal,f,src){
- const profile=profile31(owner,f,pal),reserved=profile.reserve.slice(),im=await decode29(src);
+ const profile=profile32(owner,f,pal),reserved=profile.reserve.slice(),im=await decode29(src);
  try{
   const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d',{willReadFrequently:true});const z=Math.min(256/im.width,256/im.height);x.drawImage(im,(256-im.width*z)/2,(256-im.height*z)/2,im.width*z,im.height*z);
   const a=x.getImageData(0,0,256,256).data,counts=KEYS31.map(()=>0);
@@ -474,7 +476,7 @@ function profile31(owner,f,pal){
  }
  return all[form]||p(W[owner.origin]?.name||'the selected universe',f.name+': use the defining visual traits of this exact named form and the original base sprite; do not add an unrelated power.',[]);
 }
-function brief29(owner,f,pal,bg){
+function brief31(owner,f,pal,bg){
  const profile=profile31(owner,f,pal);
  // The approved raster is the identity authority. Do not send the player's other
  // powers, current travel world or lore to the generator or visual reviewer.
@@ -483,6 +485,65 @@ function brief29(owner,f,pal,bg){
  const prompt='Edit image 0, the approved custom player sprite. Make ONE isolated, full-body battle sprite of the same original character in ONE specific transformation. PRIMARY REQUIREMENT: '+profile.world+' — '+profile.rule+' '+anatomy+' The shape, anatomy, silhouette and signature visual features specified above take priority over any decorative design. Identity reference: keep the original face identity, hair/mane design, eyes, skin, unique markings, clothing and accessories when physically compatible; translate personal details into natural patterns in full beast forms. The reference supplies identity and anime line-art style, not the transformed anatomy. Never invent another power or add unrelated dragons, armor, summons, wings, tails or auras. Do not copy a canonical user’s face, personal outfit, or existing game artwork. Character fills about 78% of canvas, entire silhouette inside canvas with generous even margins, dynamic coherent combat pose, sharp refined anime line art, detailed cel shading and consistent light. OUTPUT BACKGROUND: absolutely flat solid pure '+bg+' everywhere outside the silhouette AND in every gap between limbs, weapons, tail coils and avatar. No floor, cast shadows, colored gradient, environment, text, watermark, frames or other characters. Key color '+bg+' is ONLY the temporary background, never a character accent or energy effect.';
  return {desc,prompt,profile};
 }
+
+// Make a new anatomy, not a costume laid over the reference.
+// Beast designs use only head/hair/eyes from the source so the model does not
+// copy human torso, legs, or full clothing into the transformed creature.
+async function identityRef32(src,bg,profile){
+ if(!['animal','hybrid'].includes(profile.style))return reference29(src,bg);
+ const im=await decode29(src);
+ try{
+  const scan=document.createElement('canvas'),scale=Math.min(1,768/Math.max(im.width,im.height));scan.width=Math.max(1,Math.round(im.width*scale));scan.height=Math.max(1,Math.round(im.height*scale));
+  const q=scan.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0,scan.width,scan.height);
+  const a=q.getImageData(0,0,scan.width,scan.height).data;
+  let l=scan.width,r=-1,t=scan.height,b=-1;
+  for(let y=0;y<scan.height;y++)for(let x=0;x<scan.width;x++){if(a[(y*scan.width+x)*4+3]<80)continue;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
+  if(r<l||b<t)throw Error('Referência sem personagem visível.');
+  // Crop upper 34% of the actual alpha bounds, not just the canvas.
+  const cw=r-l+1,ch=Math.max(1,Math.ceil((b-t+1)*.34)),c=document.createElement('canvas');c.width=c.height=496;
+  const ctx=c.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,496,496);
+  const z=Math.min(444/cw,444/ch);ctx.drawImage(scan,l,t,cw,ch,(496-cw*z)/2,(496-ch*z)/2,cw*z,ch*z);
+  return c.toDataURL('image/png');
+ }finally{im.close?.()}
+}
+function profile32(owner,f,pal){
+ const fruit=String(owner.fruitChoice||''),fr=norm(fruit);
+ if(keepSage32(owner,f))return profile31(owner,f,pal);
+ // Awakening of a Zoan must inherit its actual species, never generic energy.
+ const awakened=f.id==='awakening'&&/zoan|seiryu|uo uo|makami|leopardo|fenix|phoenix|pteranodon|brachiosaurus|mamute|daibutsu|hito hito|lobo|girafa|orochi|hebi/.test(fr)&&!/nika|daibutsu|hito hito/.test(fr);
+ const g=awakened?{...f,id:'zoan-hybrid',species:species28(fruit)}:f;
+ let p=profile31(owner,g,pal);
+ if(g.id==='zoan-full'||g.id==='zoan-hybrid'){
+  const hybrid=g.id==='zoan-hybrid',human=g.species==='human';
+  p={...p,style:human?'human':hybrid?'hybrid':'animal'};
+  if(g.species==='dragon'){
+   p.rule=hybrid?
+    'One upright muscular human-dragon hybrid in a three-quarter forward battle stance, unmistakable mythic East Asian azure dragon anatomy. Integrated overlapping blue scales on chest, shoulders, arms and legs; powerful scaled forearms, articulated clawed hands and digitigrade dragon feet; two sweeping horns, expressive draconic facial structure, original recognizable hairstyle and eye details. EXACTLY ONE long tapering scaled tail visibly GROWS FROM THE LOWER SPINE / SACRUM, emerges behind the hip, curves off to ONE side and tapers to a visible tip. Show the thick root joining the hip in a clear three-quarter view. Tail never touches or grows from either hand, never forms a mirrored arch, detached loop, belt or second tail. Clothing must adapt: retain only recognizable colors, crest or belt on fitted or open fabric panels, exposed scales and a functional opening for the attached tail. No intact human robe hiding torso or legs, no wings, no separate dragon, no human companion.':
+    'One majestic massive mythic East Asian azure dragon (Seiryu archetype), a fierce ornate DRAGON rather than a plain snake. Distinct expressive oversized draconic head, large elongated snout, nose ridges, sharp teeth, flowing mane, two swept horns, long paired whiskers, decorative dorsal spine ridges, rich layered blue scales, wide contrasting articulated ivory or pale blue belly scutes. Four muscular clawed legs (front pair joined at shoulders behind the head, rear pair at the hips farther down the SAME continuous long muscular serpentine body), each limb has natural joints and sculpted claws. Show an elegant asymmetric S-shaped ascending flight pose, depth and foreshortening, continuous neck to torso to hindquarters to ONE attached tapering tail ending in a visible tuft or tip. Distinct silhouette with readable leg attachments and body volumes; restrained curling flame-cloud wisps only near limbs. No wings, no upright humanoid torso, no human hands, no rider, no human or second creature, absolutely NO clothing, cloth, belt, robe, footwear or wearable armor. Personal identity is expressed through mane shape/color, eye character and a subtle scale pattern, never a pasted human face or outfit.';
+  }
+  else if(!human) p.rule+=' '+(hybrid?'Build one integrated upright beast-human anatomy: visible joints, species-correct feet or talons and fur/feathers/scales, single tail rooted visibly at the pelvis if this species has a tail, each transformed limb attached to its correct socket. Only use adapted garment fragments with believable seams and openings; animal appendages take priority over clothing. No disconnected appendages, duplicates, costume headpiece or an unchanged human in animal accessories.':'Make a complete physically coherent creature of the named species. All legs/wings belong to the same body with visible joints, any tail is rooted in the hindquarters and has a visible tip. Creature morphology supersedes player body, clothing, pose and proportions. Absolutely no human garments, shoes, belts, human torso, pasted human face, rider, second animal or human companion. Express individuality through natural colors, markings, eye and mane details.');
+  if(awakened)p.rule+=' Enhanced awakened hybrid rendition: stronger coherent animal anatomy and restrained supernatural cloud-like sash only where appropriate; if the awakening design is not established, create an original plausible enhancement of this species. No additional heads, wings or limbs unless intrinsic to the species.';
+ }
+ if(f.id==='susanoo'){
+  p={...p,style:'avatar',rule:'One original shinobi of normal human size inside the core of a HUGE separate spectral guardian, not wearing an armor costume. Design a massive translucent layered blue chakra humanoid with a skull-like helmet, imposing broad shoulders, angular samurai-like spirit plates over a clearly readable ribcage and muscular chakra structures, two powerful arms with attached hands, coherent torso and lower chakra silhouette. Show the entire avatar domineering over the player: avatar height at least three times the human height, player clearly visible at lower center INSIDE its translucent ribcage/core, not in front of it or fused with it. Both silhouettes legible, no opaque suit, mechanical robot or knight, no separate floating bits. Use original geometry, sharp translucent blue chakra layers in '+pal.main+' and '+pal.light+', dark saturated blue shadows. Reserve the player’s outfit and face for the small person, not for the guardian. Dynamic three-quarter combat pose, spectacular scale without scenery.'};
+ }
+ return p;
+}
+function brief29(owner,f,pal,bg){
+ if(keepSage32(owner,f))return brief31(owner,f,pal,bg);
+ const profile=profile32(owner,f,pal);
+ const identity=profile.style==='animal'?'Image 0 is a cropped identity sample ONLY: translate hair into mane, eye character and selected personal colors into natural hide patterns. The new creature is the sole subject. Do not reuse the human body, clothing, original pose, face shape or silhouette.':
+ profile.style==='hybrid'?'Image 0 is a CROPPED character identity sample, NOT a pose, costume or anatomy template. Use recognizable face, hairstyle, eye features and personal colors or crest, not the human silhouette. Redesign the body from the ground up as one human-beast hybrid. Use only compatible adapted outfit fragments; transformed anatomy always takes priority.':
+ profile.style==='avatar'?'Image 0 identifies the small human inside the avatar; construct a new enormous external chakra body completely independently. Keep the original human visible and recognizable.':
+ profile.style==='companion'?'Image 0 identifies the human only; design the distinct power manifestation as a separate coherent figure.':
+ 'Image 0 supplies the player’s identity, palette and anime illustration style. Keep recognizable face, hair, distinctive features and clothing ONLY where consistent with this exact power; change pose, proportions, costume and anatomy whenever the form requires it.';
+ const quality='Polished hand-drawn high-detail anime battle illustration: confident clean contour linework, deliberate tapered interior lines, expressive face, accurate proportions and connected joints, volumetric cel shading with coordinated highlights and shadow shapes, intricate but meaningful details, distinct silhouette and composition. Design all body parts as continuous connected anatomy with no accidental duplicate limbs, disconnected tails, floating ornaments mistaken for body parts, impossible intersections or malformed hands. No generic recolored base sprite, cosplay, cheap chibi, 3D render, clipart or excessive effects obscuring the design.';
+ const framing='One isolated full-body battle sprite, entire silhouette from head to extremities visible inside square canvas, use canvas efficiently without clipping. Three-quarter view when helpful to expose the attachments, not a copy of the base stance. Subject well spaced with safe margins; no unrelated creatures, scene or labels. Solid pure '+bg+' background, identical color in all empty spaces between limbs and coils; no floor, shadows, gradient or scenery. This key color must not appear on the figure or powers.';
+ const desc='Inspect this exact original player transformation: '+f.name+' ('+profile.world+'). '+profile.rule+' '+identity+' Quality gate: check all anatomy connections, tail root/tip if present, count and attachment of limbs, full vs hybrid vs avatar silhouette, logically adapted garments, specific defining traits, readable professional anime art, complete silhouette. Explicitly fail visible errors even if pretty; if a part is hidden and cannot verify an essential attachment, uncertain. Ignore uniform temporary key backdrop but reject nonuniform backdrop, scene and clipping.';
+ const prompt='Create a NEW high-quality original anime RPG battle sprite, using image 0 only as reference. Transformation: '+f.name+' from '+profile.world+'. '+profile.rule+' '+identity+' '+quality+' '+framing;
+ return {desc,prompt,profile};
+}
+
 // Remove the chroma key from *all* areas, including closed gaps surrounded by
 // the figure. Weak/dark key pixels are reached from strong-key regions so the
 // matte shadow and antialiased halo do not survive. Never erase by brightness alone.
@@ -538,18 +599,18 @@ async function formArt28(owner,f,{force=false,forBattle=false,isCurrent=()=>true
  if(job29)throw Error('Já existe uma transformação sendo gerada.');if(window.AM_FREE22?.status?.().busy)throw Error('A criação da imagem base está em andamento. Aguarde.');
  let job={owner,src,f,cancelled:false};job29=job;notice29='Preparando a referência do personagem…';render();
  try{
-  const pal=palette28(owner,playerLook07(),f),bg=await chroma29(owner,pal,f,src),{desc,prompt}=brief29(owner,f,pal,bg),ref=await reference29(src,bg),cfg=cfg29();
+  const pal=palette28(owner,playerLook07(),f),bg=await chroma29(owner,pal,f,src),{desc,prompt,profile}=brief29(owner,f,pal,bg),high=!keepSage32(owner,f),ref=high?await identityRef32(src,bg,profile):await reference29(src,bg),cfg=cfg29();
   if(job.cancelled)throw Error('Geração cancelada.');
-  notice29='IA está ilustrando '+f.name+' a partir da sua arte base. Aguarde…';render();
+  notice29=high?'IA está elaborando '+f.name+' em alta qualidade, com revisão e possível segunda tentativa. Pode demorar alguns minutos…':'IA está ilustrando '+f.name+' a partir da sua arte base. Aguarde…';render();
   let output,provider,review;
-  if(cfg){let status=await cloud29(cfg,'/status',{});if(!status.transform_reference)throw Error('O servidor integrado está online, mas ainda precisa receber a atualização das transformações.');if(job.cancelled)throw Error('Geração cancelada.');let result=await cloud29(cfg,'/transform',{description:desc,prompt,reference:ref});if(!result.reference_used)throw Error('A IA não confirmou o uso da referência.');output=result.image;review=result.review;provider='cloud';}
-  else if(local29()){output=await localGenerate29(ref,prompt,job);provider='local';}
+  if(cfg){let status=await cloud29(cfg,'/status',{});if(!status.transform_reference)throw Error('O servidor integrado está online, mas ainda precisa receber a atualização das transformações.');if(high&&!status.transform_quality)throw Error('Atualize o Worker com o instalador existente para ativar a qualidade V32. O gerador antigo não será usado nesta forma.');if(job.cancelled)throw Error('Geração cancelada.');let result=await cloud29(cfg,'/transform',{description:desc,prompt,reference:ref,...(high?{quality:'high'}:{})});if(high&&result.quality!=='high')throw Error('O servidor não confirmou a geração de alta qualidade V32. Atualize o Worker.');if(!result.reference_used)throw Error('A IA não confirmou o uso da referência.');output=result.image;review=result.review;provider='cloud';}
+  else if(local29()){if(high)throw Error('A qualidade V32 precisa do Worker de IA atualizado.');output=await localGenerate29(ref,prompt,job);provider='local';}
   else throw Error('O servidor de IA está indisponível. Nenhuma imagem substituta será desenhada.');
   if(job.cancelled||p!==owner||base29()!==src)throw Error('A aparência mudou ou a geração foi cancelada.');
   if(review?.verdict==='fail')throw Error('A conferência da IA rejeitou esta forma: '+(Array.isArray(review.issues)?review.issues.slice(0,2).join(' · ').slice(0,450):'a forma não corresponde ao poder solicitado')+'. Gere outra imagem.');
   let url=await trim29(output,bg),key=await key29(owner,f,src);
   if(job.cancelled||p!==owner||base29()!==src)throw Error('Geração cancelada.');
-  const result={version:31,url,color:pal.main,provider,review,approved:review?.verdict==="pass",form:f.name,at:Date.now()};
+  const result={version:formVersion32(owner,f),url,color:pal.main,provider,review,approved:review?.verdict==="pass",form:f.name,at:Date.now()};
   artCache29.set(key,result);let saved=await dbPut14(key,result);
   notice29=!result.approved?'A conferência foi inconclusiva. Confira a prévia em Aparência antes de usar.':saved?'Arte conferida, pronta e salva neste dispositivo.':'Arte pronta, mas o navegador não conseguiu salvá-la. Disponível nesta sessão.';
   if(forBattle&&!result.approved)throw Error('A IA não confirmou a fidelidade desta forma. Confira e aprove a prévia em Aparência ou gere novamente.');
@@ -574,7 +635,7 @@ function studio29(){
  if(!forms.some(x=>x.id===selected29))selected29=forms[0].id;
  let f=forms.find(x=>x.id===selected29),locked=!!job29||!!battle,src=base29();if(previewOwner29!==p||previewSource29!==src){preview29=null;previewOwner29=p;previewSource29=src}let vis=preview29?.form===f.name&&validRaster29(preview29.url)?preview29:null;
  if(!vis&&src&&!locked){let owner=p,id=f.id;stored29(owner,f,src).then(a=>{if(a&&p===owner&&base29()===src&&selected29===id&&preview29!==a){preview29=a;render()}})}
- return '<div class="card am29-studio"><h3>Artes das transformações · IA</h3><p class="muted">A IA combina a aparência aprovada com as características da transformação no seu próprio universo. Gere aqui antes da batalha. As artes antigas não são usadas pela nova versão.</p><select aria-label="Forma" onchange="selectForm29(this.value)" '+(locked?'disabled':'')+'>'+forms.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===f.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select><div class="am29-preview">'+(src?'<div><small>Arte base aprovada</small><img src="'+src+'" alt="Personagem base"></div>':'<small>Aprove uma imagem base na aba Aparência.</small>')+(vis?'<div><small>'+esc(f.name)+'</small><img src="'+vis.url+'" alt="'+esc(f.name)+'"></div>':'')+'</div><div class="row">'+btn('Gerar com IA','generateForm29(false)',locked||!src,true)+(vis?btn('Gerar novamente','generateForm29(true)',locked||!src):'')+(vis&&!vis.approved?btn('Aprovar arte','approveForm31()',locked||!src,true):'')+(job29?btn('Cancelar','cancelForm29()'):'')+'</div><small role="status">'+esc(notice29||(vis?(vis.approved?'Arte aprovada. Será usada automaticamente em combate.':'Prévia aguardando aprovação.'):'A forma precisa de uma nova arte V31.'))+'</small>'+ (vis&&!vis.approved?'<small>Conferência inconclusiva: confira o formato e o personagem antes de aprovar. Você também pode gerar outra.</small>':'')+'<p><small>A IA usa a conexão automática do jogo. Não é necessário endereço, chave ou configuração do jogador.</small></p></div>';
+ return '<div class="card am29-studio"><h3>Artes das transformações · IA</h3><p class="muted">A IA combina a aparência aprovada com as características da transformação no seu próprio universo. Gere aqui antes da batalha. Artes em alta qualidade, com anatomia revisada. Seu Modo Sábio aprovado será preservado; as demais formas precisam de uma nova geração.</p><select aria-label="Forma" onchange="selectForm29(this.value)" '+(locked?'disabled':'')+'>'+forms.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===f.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select><div class="am29-preview">'+(src?'<div><small>Arte base aprovada</small><img src="'+src+'" alt="Personagem base"></div>':'<small>Aprove uma imagem base na aba Aparência.</small>')+(vis?'<div><small>'+esc(f.name)+'</small><img src="'+vis.url+'" alt="'+esc(f.name)+'"></div>':'')+'</div><div class="row">'+btn('Gerar com IA','generateForm29(false)',locked||!src,true)+(vis?btn('Gerar novamente','generateForm29(true)',locked||!src):'')+(vis&&!vis.approved?btn('Aprovar arte','approveForm31()',locked||!src,true):'')+(job29?btn('Cancelar','cancelForm29()'):'')+'</div><small role="status">'+esc(notice29||(vis?(vis.approved?'Arte aprovada. Será usada automaticamente em combate.':'Prévia aguardando aprovação.'):'A forma precisa de uma nova arte.'))+'</small>'+ (vis&&!vis.approved?'<small>Conferência inconclusiva: confira anatomia, roupa e identidade antes de aprovar. '+esc((vis.review?.issues||[]).slice(0,2).join(' · '))+' Você também pode gerar outra.</small>':'')+'<p><small>A alta qualidade usa mais da cota gratuita. Gere uma vez e reuse a arte salva; pode demorar alguns minutos. A conexão permanece automática.</small></p></div>';
 }
 visualUI12=()=>previousVisual29()+studio29();
 
@@ -724,7 +785,7 @@ visualUI12=function(){
  const title=amState30==='connected'?'IA integrada · conectada':amState30==='error'?'IA integrada · servidor indisponível':'IA integrada · conectando automaticamente';
  const details='<details '+(amState30==='connected'?'':'open')+'><summary>IA na nuvem · conexão automática</summary><p><b>'+esc(title)+'</b></p><p>O servidor integrado do jogo gera e confere as imagens. Nenhum endereço ou chave é necessário.</p>'+(amError30?'<p class="muted">'+esc(amError30)+'</p>':'')+btn('Verificar conexão','free26Check()',amConnectBusy30||window.AM_FREE22?.status?.().busy)+'<small>O texto e a imagem são enviados à Cloudflare para processamento. A cota gratuita é compartilhada.</small></details>';
  h=h.replace(/<details\b[^>]*><summary>IA na nuvem · celular sem PC<\/summary>[\s\S]*?<\/details>/,details);
- return h.replace('O GitHub só hospeda o jogo. Conecte o Worker abaixo para criar imagens no celular.','O jogo usa a IA integrada automaticamente.').replace('Configure a IA na nuvem abaixo para gerar pelo GitHub sem PC ligado, ou importe uma imagem.','A IA integrada funciona sem configuração do jogador. Também é possível importar uma imagem.').replace('Criação livre · V26','Criação livre · V31').replace('Nenhuma IA conectada',amState30==='error'?'Servidor da IA indisponível':'Conectando à IA integrada');
+ return h.replace('O GitHub só hospeda o jogo. Conecte o Worker abaixo para criar imagens no celular.','O jogo usa a IA integrada automaticamente.').replace('Configure a IA na nuvem abaixo para gerar pelo GitHub sem PC ligado, ou importe uma imagem.','A IA integrada funciona sem configuração do jogador. Também é possível importar uma imagem.').replace('Criação livre · V26','Criação livre · V32').replace('Nenhuma IA conectada',amState30==='error'?'Servidor da IA indisponível':'Conectando à IA integrada');
 };
 const amRenderBefore30=render;
 render=function(){
@@ -734,5 +795,5 @@ render=function(){
 };
 window.AM_AUTO30={endpoint:AM_PUBLIC30+'/api/appearance',status:()=>({state:amState30,error:amError30})};
 
-window.AM_BUILD=VERSION;window.AM_RELEASE='Transformações fiéis · IA automática';document.title='Anime Multiverse — V31 · Transformações fiéis';render();
+window.AM_BUILD=VERSION;window.AM_RELEASE='Transformações · alta qualidade';document.title='Anime Multiverse — V32 · Alta qualidade';render();
 })();
