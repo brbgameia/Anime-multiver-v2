@@ -797,3 +797,88 @@ window.AM_AUTO30={endpoint:AM_PUBLIC30+'/api/appearance',status:()=>({state:amSt
 
 window.AM_BUILD=VERSION;window.AM_RELEASE='Transformações · alta qualidade';document.title='Anime Multiverse — V32 · Alta qualidade';render();
 })();
+/* V33 — XP tome and bulk purchases. Existing characters and AI artwork stay intact. */
+(()=>{
+'use strict';
+const TOME='xp_tome_legendary33', MAX_BUY=100;
+const scrollXp=()=>Math.max(5,p.level*3), tomeXp=()=>10*scrollXp();
+ITEMS[TOME]={name:'Tomo Lendário de XP',rarity:'Lendário',rank:4,
+ desc:'Consumível de treinamento. Concede 10× o XP do Pergaminho de treinamento comum. Respeita os limites de progressão do personagem.'};
+// The legendary tome is a permanent, universal offer. No modification to the
+// four unique, single-unit rotating merchant offers or their probabilities.
+const oldStock=normalStock11;
+normalStock11=function(w,z){return [...new Set([...oldStock(w,z),TOME])]};
+const oldCost=cost11;
+cost11=function(k){return k===TOME?140:oldCost(k)};
+const oldInfo=gearInfo07;
+gearInfo07=function(x){return x===ITEMS[TOME]?(p?tomeXp()+' XP no nível atual · 10× o comum':'10× o XP comum'):oldInfo(x)};
+const oldUse=useItem;
+useItem=function(k){
+ if(k!==TOME)return oldUse(k);
+ if(!p||!itemCount(k))return say('Item não encontrado no inventário.');
+ if(battle)return say('Encerre o combate primeiro.');
+ if(p.level>=1000||p.level>=capLevel()&&p.xp>=xpNeed(p.level))return say('Seu XP está no limite atual. Vença o guardião para continuar.');
+ const amount=tomeXp();
+ if(!take(k))return;
+ const levels=gainXp(amount);
+ p.history.push('Utilizou '+ITEMS[k].name+'.');
+ save();render();
+ say('Tomo utilizado · '+amount+' XP de treinamento'+(levels?' · +'+levels+' nível(is)':'')+' (respeita o limite de progressão).');
+};
+// A gold-marked variant of the player's existing training-scroll illustration,
+// with a distinct x10 label visible in all item cards.
+const oldIcon=itemIcon11;
+itemIcon11=function(k){
+ if(k!==TOME)return oldIcon(k);
+ const src=window.AM_ITEM_ILLUSTRATIONS?.scroll||iconSrc14('scroll');
+ return '<span style="position:relative;display:inline-flex;flex-shrink:0" title="Tomo Lendário de XP · 10×"><img class="item-icon11 icon14 illustrated22" style="border:1px solid #e8be58;filter:sepia(.65) saturate(1.65) brightness(1.12);box-shadow:0 0 7px #e8be5840" src="'+esc(src)+'" alt="Tomo Lendário de XP" loading="lazy" draggable="false"><b style="position:absolute;bottom:1px;right:1px;background:#d6aa48;color:#211b0d;border-radius:4px;padding:1px 4px;font-size:11px;line-height:1.2">×10</b></span>';
+};
+// All permanent offers use an identical purchase limit (including potions).
+const qtyId=(mode,key)=>'qty20-'+String(mode).replace(/[^\w-]/g,'_')+'-'+String(key).replace(/[^\w-]/g,'_');
+const amountOf=(n,max=MAX_BUY)=>Math.max(1,Math.min(max,parseInt(n,10)||1));
+window.shopQty20=(mode,key)=>amountOf(document.getElementById(qtyId(mode,key))?.value,mode==='rot'?1:MAX_BUY);
+window.stepQty20=(id,delta,max=MAX_BUY)=>{
+ const el=document.getElementById(id);if(!el)return;
+ el.value=amountOf((parseInt(el.value,10)||1)+Number(delta),max);
+ el.dispatchEvent(new Event('input',{bubbles:true}));
+};
+window.syncQty20=(id,price,max=MAX_BUY,finish=false)=>{
+ const el=document.getElementById(id),out=document.getElementById(id+'-total');if(!el)return;
+ const v=amountOf(el.value,max);
+ if(el.value!==''||finish)el.value=v;
+ if(out)out.textContent=String(v*price);
+};
+buy11=function(mode,key,qty){
+ if(!available11()||!town11())return say('Comércio disponível em uma cidade, fora de combate.');
+ if(!['normal','rot'].includes(mode))return say('Oferta indisponível.');
+ let m=marketState11(),slot=mode==='rot'?m.stock[Number(key)]:null,k=mode==='rot'?slot?.k:key;
+ if(mode==='rot'&&(!slot||slot.sold)||mode==='normal'&&!normalStock11(p.world,p.zone).includes(k)&&k!=='potion11')return say('Oferta indisponível.');
+ const x=ITEMS[k];
+ if(!x&&k!=='potion11'||x&&rank11(x)>=5)return say('Item indisponível.');
+ let unit=k==='potion11'?8:cost11(k);if(mode==='rot')unit=Math.ceil(unit*1.35);
+ qty=amountOf(qty,mode==='rot'?1:MAX_BUY);
+ const total=unit*qty;
+ if(p.coins<total)return say('Moedas insuficientes: '+p.coins+'/'+total+'.');
+ const zone=p.zone,world=p.world,cycle=m.cycle;
+ modal11('Comprar '+(x?.name||'Poção de cura'),'Quantidade: '+qty+'\nCusto unitário: '+unit+' moedas\nCusto total: '+total+' moedas\nSaldo depois: '+(p.coins-total)+'.',()=>{
+  if(!available11()||p.zone!==zone||p.world!==world||p.coins<total)return say('Compra indisponível.');
+  if(mode==='rot'){let current=marketState11();if(current.cycle!==cycle||current.stock[Number(key)]?.k!==k||current.stock[Number(key)].sold)return say('Oferta já mudou ou foi comprada.');current.stock[Number(key)].sold=true;}
+  if(mode==='normal'&&k!=='potion11'&&!normalStock11(p.world,p.zone).includes(k))return say('Oferta indisponível.');
+  p.coins-=total;
+  if(k==='potion11')p.potions+=qty;else for(let i=0;i<qty;i++)p.inventory.push(k);
+  p.history.push('Comprou '+qty+'× '+(x?.name||'poção')+' em '+zone+'.');
+  save();render();say('Compra concluída: −'+total+' moedas.');
+ });
+};
+offerCard11=function(k,mode,key,sold=false){
+ const x=ITEMS[k],rarity=x?.rarity||'Comum',price=mode==='rot'?Math.ceil((k==='potion11'?8:cost11(k))*1.35):k==='potion11'?8:cost11(k);
+ const qid=qtyId(mode,key),disable=sold||!available11()||p.coins<price;
+ const quantity=mode==='normal'&&!sold?`<div class="qty20"><button type="button" aria-label="Diminuir quantidade" onclick="stepQty20('${qid}',-1,${MAX_BUY})">−</button><input id="${qid}" aria-label="Quantidade" type="number" inputmode="numeric" min="1" max="${MAX_BUY}" value="1" oninput="syncQty20('${qid}',${price},${MAX_BUY})" onchange="syncQty20('${qid}',${price},${MAX_BUY},true)"><button type="button" aria-label="Aumentar quantidade" onclick="stepQty20('${qid}',1,${MAX_BUY})">+</button><small>Total: <b id="${qid}-total">${price}</b> moedas</small></div>`:'';
+ return `<div class="card ${sold?'sold11':''}" style="border-top:2px solid ${rarityColors[rarity]||'#aaa'}"><div class="gear-row11">${itemIcon11(k)}<div><small style="color:${rarityColors[rarity]||'#aaa'}">${rarity}</small><h3>${esc(x?.name||'Poção de cura')}</h3></div></div><p class="gold">${x?gearInfo07(x):'Recupera HP em combate'}</p><small>${esc(x?.desc||'Adiciona uma poção ao estoque.')}</small><div class="price11">${price} moedas</div>${quantity}${btn(sold?'Vendido':mode==='rot'?'Comprar oferta':'Comprar',mode==='rot'?`buy11('${mode}','${key}',1)`:`buy11('${mode}','${key}',shopQty20('${mode}','${key}'))`,disable,true)}${!sold&&p.coins<price?'<small class="muted">Saldo insuficiente</small>':''}${mode==='rot'&&!sold?'<small class="muted">Oferta única do mercador itinerante.</small>':''}</div>`;
+};
+const oldShop=shopUI11;
+shopUI11=function(){return oldShop().replace('Itens básicos locais, sempre disponíveis.','Itens locais e tomos de XP sempre disponíveis. Compre até 100 unidades por vez.')};
+window.AM_BUILD='V33';window.AM_RELEASE='Tomo Lendário de XP · compras em lote';
+document.title='Anime Multiverse — V33 · Tomo Lendário de XP';
+render();
+})();
