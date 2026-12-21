@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atualizar Anime Multiverse</title>
+<style>body{background:#101923;color:#eef5ff;font:16px system-ui,sans-serif;max-width:38rem;margin:12vh auto;padding:20px} h1{font-size:1.5rem} button,a{color:#69d5d3} button{background:#172432;border:1px solid #69d5d3;padding:12px 16px;border-radius:8px;font:inherit;cursor:pointer}</style>
+<h1>Atualizar Anime Multiverse</h1><p id="status" role="status">Renovando apenas os arquivos offline. Seu save não será alterado.</p>
+<button id="retry" hidden>Tentar novamente</button> <a href="./">Voltar ao jogo</a>
+<script>
+async function atualizar(){
+  const scope=new URL('./',location.href).href;
+  try {
+    if('serviceWorker' in navigator){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.filter(r=>r.scope===scope).map(r=>r.unregister()));
+    }
+    if('caches' in window){
+      const prefix='anime-multiverse-pwa-'+scope+'-';
+      await Promise.all((await caches.keys()).filter(k=>k.startsWith(prefix)).map(k=>caches.delete(k)));
+    }
+    location.replace(new URL('./?v=27-escala-v3',location.href).href);
+  } catch(e){
+    document.getElementById('status').textContent='Não foi possível renovar os arquivos offline. Tente novamente com internet.';
+    document.getElementById('retry').hidden=false;
+  }
+}
+document.getElementById('retry').onclick=atualizar;
+atualizar();
+</script></html>
