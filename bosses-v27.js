@@ -278,7 +278,7 @@ function forms28(){
  if(has('stand'))add('stand28','Manifestar Stand','stand');
  if(has('fruitZ')){
   const sp=species28(p.fruitChoice);const n=p.fruitChoice||'Zoan';
-  add('zoan-hybrid',sp==='dragon'?'Dragão — forma híbrida':n+' — forma híbrida','hybrid',{species:sp});
+  add('zoan-hybrid',sp==='dragon'?'Dragão — forma híbrida':/nika/i.test(n)?'Corpo elástico — pré-despertar':n+' — forma híbrida','hybrid',{species:sp});
   if(sp!=='human')add('zoan-full',sp==='dragon'?'Dragão — forma completa':n+' — forma completa','animal',{species:sp});
  }
  if(has('fruitL'))add('logia28',(p.fruitChoice||'Logia')+' — corpo elemental','element');
@@ -330,8 +330,9 @@ async function fingerprint29(src){
  lastSource29=src;lastFingerprint29=h;return h;
 }
 const keepSage32=(owner,f)=>owner.origin==='naruto'&&f.id==='form';
-const formVersion32=(owner,f)=>keepSage32(owner,f)?31:32;
-async function key29(owner,f,src){return (keepSage32(owner,f)?'am31-form-v2:':'am32-form-quality-v1:')+JSON.stringify([owner.free22Id||owner.name,await fingerprint29(src),owner.look,owner.clothes12,owner.story,owner.origin,owner.relic08?.biju,['zoan-full','zoan-hybrid','logia28','awakening'].includes(f.id)?owner.fruitChoice:null,f.id,f.kind,f.species,f.name])}
+const correctedNika35=(owner,f)=>f.id==='zoan-hybrid'&&/nika/i.test(owner.fruitChoice||'');
+const formVersion32=(owner,f)=>keepSage32(owner,f)?31:correctedNika35(owner,f)?35:32;
+async function key29(owner,f,src){return (keepSage32(owner,f)?'am31-form-v2:':correctedNika35(owner,f)?'am35-nika-base:':'am32-form-quality-v1:')+JSON.stringify([owner.free22Id||owner.name,await fingerprint29(src),owner.look,owner.clothes12,owner.story,owner.origin,owner.relic08?.biju,['zoan-full','zoan-hybrid','logia28','awakening'].includes(f.id)?owner.fruitChoice:null,f.id,f.kind,f.species,f.name])}
 async function stored29(owner,f,src){
  if(!src)return null;const key=await key29(owner,f,src);if(artCache29.has(key))return artCache29.get(key);
  if(!loading29.has(key))loading29.set(key,(async()=>{let d=await dbGet14(key);if(d?.version===formVersion32(owner,f)&&validRaster29(d.url)){artCache29.set(key,d);return d}artCache29.set(key,null);return null})().finally(()=>loading29.delete(key)));
@@ -506,7 +507,7 @@ async function identityRef32(src,bg,profile){
   return c.toDataURL('image/png');
  }finally{im.close?.()}
 }
-function profile32(owner,f,pal){
+function profileBase32(owner,f,pal){
  const fruit=String(owner.fruitChoice||''),fr=norm(fruit);
  if(keepSage32(owner,f))return profile31(owner,f,pal);
  // Awakening of a Zoan must inherit its actual species, never generic energy.
@@ -529,6 +530,72 @@ function profile32(owner,f,pal){
  }
  return p;
 }
+
+const elements35=[
+ ['mera','flames and embers, warm red and orange fire',[0,25,45]],
+ ['goro','electricity, branching blue-white lightning, not fire',[210,230]],
+ ['suna','golden dry sand dissolving into granular dust, not rock',[35,45]],
+ ['hie','clear pale-blue ice crystals and angular frost, not water',[195,215]],
+ ['magu','molten magma: dark lava crust with glowing orange-red fissures',[0,25]],
+ ['pika','golden luminous photons and clean angular light trails, not lightning',[45,55]],
+ ['yami','deep black-violet turbulent darkness with gravity-like swirling edges',[265,285]],
+ ['moku','soft white and gray smoke clouds with coherent dissolving limbs',[]],
+ ['gasu','pale green or violet shapeless gas plumes, no solid rock or fog scenery',[125,275]],
+ ['yuki','white powdery snow with compact snowflakes and frost, not ice armor',[195,210]],
+ ['numa','dark brown-green viscous swamp mud, visibly fluid, not stone',[35,90]]
+];
+const para35=[
+ ['mochi','elastic off-white mochi mass shaped into flowing extensions'],
+ ['ito','thin pale thread strands emanating from fingers, compact woven structure'],
+ ['doku','thick dangerous purple liquid poison with coherent fluid tendrils, not serpent anatomy'],
+ ['kage','dark shadow silhouettes connected to the player or cast power, not unrelated bodies'],
+ ['ope','a compact translucent spherical manipulation field and stylized spatial cuts, no scenery'],
+ ['gura','white seismic fracture patterns and compact air cracks around fists, not broken anatomy'],
+ ['bara','intentionally separated floating body segments with clearly matching alignment; exact Chop-Chop power, not accidental disconnected limbs; no injuries'],
+ ['hana','deliberately sprouted duplicate hands or arms attached to visible local ribbon of petals; ordinary original body remains intact; distinguish intentional ability anatomy from accidental malformed limbs'],
+ ['bomu','controlled compact orange explosive bursts from hands or fingertips'],
+ ['supa','forearms transformed into integrated steel blades, no sword stuck through the arm'],
+ ['bane','legs transformed into attached metal-like springs with continuous connection to the hips'],
+ ['noro','concentrated pink slow-beam rings emitted from the hand'],
+ ['doru','creamy solid wax shaped into compact shields or gauntlets'],
+ ['horo','one or a few pale spectral ghosts deliberately summoned beside the unchanged user'],
+ ['nikyu','paw-pad palms and compact pressure bubbles'],
+ ['jiki','metal fragments magnetically arranged into a compact structured assembly, clearly intentional external objects'],
+ ['zushi','purple gravitational rings and controlled levitating fragments, no location or debris landscape'],
+ ['soru','small distinct soul-energy manifestations around the unchanged person, no recognizable canon companion'],
+ ['bari','translucent turquoise geometric barrier panels near crossed fingers'],
+ ['mero','pink heart-shaped energy and localized stylized stone effect, not petrifying the whole player'],
+ ['bisu','brown-gold biscuit shield or soldier-like compact construct, not actual clothing'],
+ ['buki','one arm morphs with clearly connected mechanical weapon anatomy, no detached or duplicated arm']
+];
+function profile32(owner,f,pal){
+ let q=profileBase32(owner,f,pal),fruit=String(owner.fruitChoice||''),fr=norm(fruit),traits=owner.traits||[];
+ if(keepSage32(owner,f))return q;
+ if(correctedNika35(owner,f)){
+  return {...q,style:'human',reserve:[],rule:'Unawakened rubber-body power from the Nika fruit. Show the original person with a lively stretchable human body, one deliberately stretched elastic arm in a coherent pose, natural hair color and actual original outfit. No white hair, no white cloud scarf, no sun-god awakening, no animal morphology. Save the Gear Five visual exclusively for the awakened form.'};
+ }
+ if(f.id==='logia28'||f.id==='awakening'&&traits.includes('fruitL')){
+  const e=elements35.find(x=>fr.startsWith(x[0]+' '));
+  if(e)q={...q,style:'human',reserve:e[2],rule:'Exact Logia: '+fruit+'. Preserve the original person’s face, identity and recognizable costume except where the body intentionally merges into '+e[1]+'. One continuous human silhouette with a few visibly dissolving body regions of this SINGLE element. No animal, new costume, other element or environment.'+(f.id==='awakening'?' For this game adaptation of awakening, intensify only its own elemental manifestation; do not claim a canonical awakening where one is unconfirmed.':'')};
+ }
+ if(f.id==='awakening'&&traits.includes('fruitP')){
+  const e=para35.find(x=>fr.startsWith(x[0]+' '));
+  if(e)q={...q,style:'human',rule:'Awakening of '+fruit+' as an original localized RPG adaptation: '+e[1]+'. Preserve the original user’s recognizable face and overall costume where appropriate, use only this specific fruit, no unrelated transformation or scene.'};
+ }
+ if((f.id==='zoan-hybrid'||f.id==='zoan-full'||f.id==='awakening')&&/orochi|yamata/.test(fr)){
+  const full=f.id==='zoan-full';
+  q={...q,style:full?'animal':'hybrid',rule:full?'One enormous eight-headed mythical serpent. All eight distinct necks visibly join a SINGLE coherent reptilian torso, with a single continuous trailing body and natural scaled anatomy. All eight snake heads visible, no separate creatures, no human rider, no clothes or human torso. Translate the player’s personal eye and hair colors into natural markings and crests.':'One original human-serpent hybrid inspired by the eight-headed mythical model, with a recognizable central player face and several intentionally transformed serpent necks joined seamlessly to a SINGLE coherent reptilian body. Show every neck attachment clearly, no disconnected heads, no unrelated creature or wings; adapted clothing only where compatible.'};
+ }
+ if(f.kind==='animal'||f.kind==='hybrid'){
+  if(f.species==='beast')q.rule+=' The precise model is unspecified in the character record; choose one original coherent species as an RPG adaptation, not an invented canonical fruit model.';
+ }
+ if(f.id==='imu28'){q.rule='Original player visibly retains their own identity while manifesting a cohesive dark supernatural power: towering shadow-like silhouette, an integrated dark mantle with crimson eye-like motifs, controlled ominous energy and one coherent body, with subtle details drawn from the player’s personal design. No unrelated Zoan, no copied canonical face or outfit, no accidental detached appendages.';}
+ if(f.id==='equippedstand28'){const name=norm(f.name),details=[['the world','golden armored humanoid Stand with angular helmet and compact circular details'],['killer queen','pale pink humanoid cat-like Stand with pointed ears and controlled bomb motifs'],['king crimson','red-and-white diamond-patterned humanoid Stand with distinctive forehead face'],['epitaph','King Crimson manifestation with the distinctive small secondary forehead face, expressing short predictive flashes'],['whitesnake','white and dark striped humanoid Stand with disc-like motifs and no unrelated evolution'],['made in heaven','elegant pale humanoid-equine spiritual form with coherent clock-like motifs'],['love train','pale blue and pink D4C-like elongated ears and a compact dimensional light band'],['wonder of u','mysterious sharply dressed humanoid Stand, dark hat and coat, ominous restrained calamity motifs']];const hit=details.find(x=>name.includes(x[0]));if(hit)q.rule='The unchanged original player and ONE separate, clearly visible Stand companion, '+hit[1]+'. The selected Stand power is '+f.name+'. Preserve identifiable Stand visual grammar but use a new illustration and the player’s own recognizable appearance. Do not replace the player with its canonical owner or fuse them into armor.';}
+ if(f.id==='breath3'&&owner.aff)q.rule+=' Use the chosen breathing affinity recorded for this character: '+String(owner.aff).slice(0,80)+'. Keep the visual effect confined to the sword trail.';
+ if(f.id==='hatsu2'&&owner.aff)q.rule+=' Make the localized effect consistent with this character’s recorded Nen affinity: '+String(owner.aff).slice(0,80)+'.';
+ return q;
+}
+
 function brief29(owner,f,pal,bg){
  if(keepSage32(owner,f))return brief31(owner,f,pal,bg);
  const profile=profile32(owner,f,pal);
@@ -569,6 +636,9 @@ function clearMatte31(a,w,h,bg){
  }
  let l=w,t=h,r=-1,b=-1,count=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(a[i+3]<=24){a[i]=a[i+1]=a[i+2]=a[i+3]=0;continue;}l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);count++;}
  if(count<400||r-l<30||b-t<30||count>N*.94)throw Error('A IA não isolou um personagem utilizável. A arte não foi salva; tente novamente.');
+ // After removing the matte, require safe framing: a nontransparent silhouette
+ // reaching an image edge can indicate a clipped weapon, wing, tail or limb.
+ if(l<=0||t<=0||r>=w-1||b>=h-1)throw Error('A IA cortou parte da silhueta na borda. Nenhuma arte foi substituída; gere novamente.');
  return {l,t,r,b,count,removed:N-count};
 }
 async function trim29(src,bg){
@@ -638,6 +708,41 @@ function studio29(){
  return '<div class="card am29-studio"><h3>Artes das transformações · IA</h3><p class="muted">A IA combina a aparência aprovada com as características da transformação no seu próprio universo. Gere aqui antes da batalha. Artes em alta qualidade, com anatomia revisada. Seu Modo Sábio aprovado será preservado; as demais formas precisam de uma nova geração.</p><select aria-label="Forma" onchange="selectForm29(this.value)" '+(locked?'disabled':'')+'>'+forms.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===f.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select><div class="am29-preview">'+(src?'<div><small>Arte base aprovada</small><img src="'+src+'" alt="Personagem base"></div>':'<small>Aprove uma imagem base na aba Aparência.</small>')+(vis?'<div><small>'+esc(f.name)+'</small><img src="'+vis.url+'" alt="'+esc(f.name)+'"></div>':'')+'</div><div class="row">'+btn('Gerar com IA','generateForm29(false)',locked||!src,true)+(vis?btn('Gerar novamente','generateForm29(true)',locked||!src):'')+(vis&&!vis.approved?btn('Aprovar arte','approveForm31()',locked||!src,true):'')+(job29?btn('Cancelar','cancelForm29()'):'')+'</div><small role="status">'+esc(notice29||(vis?(vis.approved?'Arte aprovada. Será usada automaticamente em combate.':'Prévia aguardando aprovação.'):'A forma precisa de uma nova arte.'))+'</small>'+ (vis&&!vis.approved?'<small>Conferência inconclusiva: confira anatomia, roupa e identidade antes de aprovar. '+esc((vis.review?.issues||[]).slice(0,2).join(' · '))+' Você também pode gerar outra.</small>':'')+'<p><small>A alta qualidade usa mais da cota gratuita. Gere uma vez e reuse a arte salva; pode demorar alguns minutos. A conexão permanece automática.</small></p></div>';
 }
 visualUI12=()=>previousVisual29()+studio29();
+
+let artAudit35=null,auditBusy35=false;
+async function inspectSaved35(record){
+ if(!record||!validRaster29(record.url))return {state:'Pendente',reason:'Sem imagem salva'};
+ let im;
+ try{
+  im=await decode29(record.url);const c=document.createElement('canvas'),scale=Math.min(1,160/Math.max(im.width,im.height));
+  c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,c.width,c.height);const a=ctx.getImageData(0,0,c.width,c.height).data;
+  let edge=0,empty=0,visible=0;const w=c.width,h=c.height;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const alpha=a[(y*w+x)*4+3];if(alpha>24)visible++;if(!x||!y||x===w-1||y===h-1){edge++;if(alpha<=24)empty++;}}
+  if(visible<w*h*.015||visible>w*h*.95||empty/edge<.88)return {state:'Revisar',reason:'Recorte/fundo possivelmente incorreto'};
+  if(record.review?.verdict==='fail')return {state:'Revisar',reason:'Rejeitada pela conferência da IA'};
+  if(!record.approved)return {state:'Revisar',reason:'Aprovação pendente'};
+  return {state:'Aprovada',reason:record.manuallyApproved?'Aprovação manual · fundo conferido':'Aprovação registrada · fundo conferido'};
+ }catch{return {state:'Revisar',reason:'Não foi possível abrir o arquivo salvo'};}finally{im?.close?.();}
+}
+window.auditSavedForms35=async function(){
+ if(!p||job29||auditBusy35)return;
+ const owner=p,src=base29(),forms=forms28();if(!src)return say('Aprove a arte base primeiro.');
+ auditBusy35=true;artAudit35={owner,src,rows:[]};render();
+ try{
+  for(const form of forms){const art=await stored29(owner,form,src),result=await inspectSaved35(art);
+   if(p!==owner||base29()!==src){artAudit35=null;return;}artAudit35.rows.push({id:form.id,name:form.name,...result});
+  }
+ }finally{auditBusy35=false;render();}
+};
+const oldAuditUI35=visualUI12;
+visualUI12=function(){
+ const h=oldAuditUI35(),owner=p,src=owner&&base29();if(!owner||!src||!forms28().length)return h;
+ const current=artAudit35?.owner===owner&&artAudit35?.src===src?artAudit35.rows:null;
+ const rows=current?current.map(r=>'<div class="stat"><div><b>'+esc(r.name)+'</b><small class="muted" style="display:block">'+esc(r.reason)+'</small></div><b class="'+(r.state==='Aprovada'?'accent':'gold')+'">'+esc(r.state)+'</b></div>').join(''):'';
+ return h+'<div class="card"><h3>Conferência das artes salvas</h3><p class="muted">Verifica arquivos, transparência e aprovação registrada das formas desbloqueadas. Não gera imagens e não gasta cota; a fidelidade visual depende da conferência da IA ou da sua aprovação.</p>'+btn(auditBusy35?'Conferindo…':'Conferir todas as formas','auditSavedForms35()',auditBusy35||!!job29,true)+(rows?'<div style="margin-top:10px">'+rows+'</div>':'')+'</div>';
+};
+
 
 const oldPlayerVisual28=playerVisual15;
 let renderingCombat28=false;
@@ -951,5 +1056,207 @@ resolveEnemy15=function(e){
 };
 window.AM_BUILD='V34';window.AM_RELEASE='Aplicação de SP em lote · artes individuais';
 document.title='Anime Multiverse — V34 · Atributos e ilustrações';
+render();
+})();
+
+/* V35 — catalog completion, endgame progression and safe bulk XP. */
+(function(){
+'use strict';
+const map35={
+  "naruto|canon:Chinoike": "./assets-v27/canon-v35/naruto-chinoike.webp",
+  "naruto|canon:Ranmaru": "./assets-v27/canon-v35/naruto-ranmaru.webp",
+  "naruto|canon:Yugito": "./assets-v27/canon-v35/naruto-yugito.webp",
+  "naruto|canon:Yagura": "./assets-v27/canon-v35/naruto-yagura.webp",
+  "naruto|canon:Rōshi": "./assets-v27/canon-v35/naruto-roshi.webp",
+  "naruto|canon:Han": "./assets-v27/canon-v35/naruto-han.webp",
+  "naruto|canon:Utakata": "./assets-v27/canon-v35/naruto-utakata.webp",
+  "naruto|canon:Fū": "./assets-v27/canon-v35/naruto-fu.webp",
+  "naruto|canon:Killer B": "./assets-v27/canon-v35/naruto-killer-b.webp",
+  "naruto|canon:Naruto": "./assets-v27/canon-v35/naruto-naruto.webp",
+  "jojo|canon:Rohan": "./assets-v27/canon-v35/jojo-rohan.webp",
+  "op|canon:Ace": "./assets-v27/canon-v35/op-ace.webp",
+  "op|canon:Aokiji": "./assets-v27/canon-v35/op-aokiji.webp",
+  "op|canon:Akainu": "./assets-v27/canon-v35/op-akainu.webp",
+  "op|canon:Kizaru": "./assets-v27/canon-v35/op-kizaru.webp",
+  "op|canon:Smoker": "./assets-v27/canon-v35/op-smoker.webp",
+  "op|canon:Caesar Clown": "./assets-v27/canon-v35/op-caesar-clown.webp",
+  "op|canon:Monet": "./assets-v27/canon-v35/op-monet.webp",
+  "op|canon:Caribou": "./assets-v27/canon-v35/op-caribou.webp",
+  "op|canon:Law": "./assets-v27/canon-v35/op-law.webp",
+  "op|canon:Barba Branca": "./assets-v27/canon-v35/op-barba-branca.webp",
+  "op|canon:Buggy": "./assets-v27/canon-v35/op-buggy.webp",
+  "op|canon:Robin": "./assets-v27/canon-v35/op-robin.webp",
+  "op|canon:Mr. 5": "./assets-v27/canon-v35/op-mr-5.webp",
+  "op|canon:Daz Bones": "./assets-v27/canon-v35/op-daz-bones.webp",
+  "op|canon:Bellamy": "./assets-v27/canon-v35/op-bellamy.webp",
+  "op|canon:Foxy": "./assets-v27/canon-v35/op-foxy.webp",
+  "op|canon:Mr. 3": "./assets-v27/canon-v35/op-mr-3.webp",
+  "op|canon:Perona": "./assets-v27/canon-v35/op-perona.webp",
+  "op|canon:Kuma": "./assets-v27/canon-v35/op-kuma.webp",
+  "op|canon:Kid": "./assets-v27/canon-v35/op-kid.webp",
+  "op|canon:Fujitora": "./assets-v27/canon-v35/op-fujitora.webp",
+  "op|canon:Big Mom": "./assets-v27/canon-v35/op-big-mom.webp",
+  "op|canon:Bartolomeo": "./assets-v27/canon-v35/op-bartolomeo.webp",
+  "op|canon:Hancock": "./assets-v27/canon-v35/op-hancock.webp",
+  "op|canon:Cracker": "./assets-v27/canon-v35/op-cracker.webp",
+  "op|canon:Baby 5": "./assets-v27/canon-v35/op-baby-5.webp",
+  "op|canon:Marco": "./assets-v27/canon-v35/op-marco.webp",
+  "op|canon:Yamato": "./assets-v27/canon-v35/op-yamato.webp",
+  "op|canon:King": "./assets-v27/canon-v35/op-king.webp",
+  "op|canon:Queen": "./assets-v27/canon-v35/op-queen.webp",
+  "op|canon:Jack": "./assets-v27/canon-v35/op-jack.webp",
+  "op|canon:Sengoku": "./assets-v27/canon-v35/op-sengoku.webp",
+  "op|canon:Chopper": "./assets-v27/canon-v35/op-chopper.webp",
+  "op|canon:Jabra": "./assets-v27/canon-v35/op-jabra.webp",
+  "op|canon:Kaku": "./assets-v27/canon-v35/op-kaku.webp",
+  "op|canon:Orochi": "./assets-v27/canon-v35/op-orochi.webp"
+};
+const paths35=new Map();
+for(const [key,src] of Object.entries(map35)){
+ if(!visual15Entries.has(key)||valid16(visual15Builtins.get(key)))continue;
+ paths35.set(key,src);visual15Builtins.set(key,src);
+}
+const beforeResolve35=resolveEnemy15;
+resolveEnemy15=function(e){
+ if(e.sup27||!e.canonName)return beforeResolve35(e);
+ const key=enemyKey14(e),src=paths35.get(key);
+ if(!src||valid16(enemyArt14.get(key)))return beforeResolve35(e);
+ return {src,html:visual15Image(src,e.name,key,false),status:'Ilustração individual · '+W[e.world].name};
+};
+
+// The legacy mythical collection includes a replica, not the true Infinity item.
+if(ITEMS.db_zeno){
+ ITEMS.db_zeno.name="Réplica do botão de Zen'ō";
+ ITEMS.db_zeno.desc='Relíquia de coleção. O verdadeiro Botão de Apagamento Infinity é exclusivo do Supremo Zenō no nível 1000.';
+ if(SPECIAL08.db_zeno){SPECIAL08.db_zeno.name=ITEMS.db_zeno.name;SPECIAL08.db_zeno.desc=ITEMS.db_zeno.desc;}
+}
+// Rebalance regular Mythical gear without turning quest materials, fruit,
+// body parts, keys and collections into generic stat sticks.
+for(const x of Object.values(ITEMS)){
+ if(x.rarity!=='Mítico'||x.sup27||!x.slot)continue;
+ const initial=(x.dmg||0)+(x.mag||0)+(x.def||0)+(x.res||0);
+ if(!initial)continue;
+ for(const k of ['dmg','mag','def','res'])if(x[k]>0)x[k]=Math.ceil(x[k]*1.35);
+ // Magic-focused weapons retain their role instead of becoming identical.
+ if(x.slot==='weapon'&&x.dmg+x.mag<33){
+  const k=x.mag>x.dmg?'mag':'dmg';x[k]+=33-(x.dmg+x.mag);
+ }
+}
+const supreme=window.AM_SUPREME27;
+const scale=[{l:150,stat:36,power:235,cost:36,cd:4},{l:300,stat:60,power:455,cost:40,cd:4},{l:450,stat:86,power:680,cost:44,cd:4},{l:600,stat:114,power:910,cost:48,cd:4},{l:750,stat:148,power:1140,cost:52,cd:4},{l:900,stat:185,power:1380,cost:56,cd:4}];
+for(const [id,x] of Object.entries(supreme.items)){
+ const inf=x.rank===6,entry=inf?{stat:560,power:2800,cost:92,cd:5}:scale.find(a=>a.l===x.min);
+ const stats=entry.stat,skill=x.skill;
+ // Primary equipment bonuses plus role-based secondary attributes.
+ x.dmg=x.slot==='weapon'?stats:0;
+ x.mag=x.slot==='charm'?stats:skill.kind==='magic'&&x.slot==='weapon'?Math.round(stats*.85):0;
+ x.def=x.slot==='armor'?stats:0;
+ x.res=x.slot==='armor'?Math.round(stats*.75):0;
+ // Support skills remain useful but have longer cooldown than raw attack.
+ skill.power=id==='sup27_db_1000_0'?3400:skill.effect==='heal'?Math.round(entry.power*.82):entry.power;
+ skill.cost=entry.cost+(skill.effect==='heal'?8:skill.effect==='time'||skill.effect==='stun'?6:0)+(id==='sup27_db_1000_0'?18:0);
+ skill.cd=entry.cd+(skill.effect==='heal'||skill.effect==='time'||skill.effect==='stun'?1:0)+(id==='sup27_db_1000_0'?1:0);
+ // Preserve each character's named attack, item and exclusive drop rates.
+ skill.desc='Técnica exclusiva de '+supreme.data[x.sup27].name+'; exige o espólio equipado.';
+ if(id==='sup27_db_1000_0')skill.desc='Apagamento universal: ataque especial massivo, não elimina inimigos automaticamente. Exige o Botão de Apagamento equipado.';
+}
+function syncSup35(){
+ if(!p||!Array.isArray(p.skills))return false;
+ let changed=false;
+ for(const s of p.skills){
+  const x=supreme.items[s?.supItem27];if(!x)continue;
+  for(const [k,v] of Object.entries(x.skill))if(s[k]!==v){s[k]=v;changed=true;}
+ }
+ return changed;
+}
+const prevInit35=initPlayer;
+initPlayer=function(){prevInit35();if(syncSup35())save();};
+if(syncSup35())save();
+// Document actual numbers in the inventory/catalog without changing the drop table.
+const prevInfo35=gearInfo07;
+gearInfo07=function(x){
+ const text=prevInfo35(x);
+ if(x?.sup27&&x.skill)return [text,'Técnica: '+x.skill.power+' poder · '+x.skill.cost+' EN · recarga '+x.skill.cd,'Nv. '+x.min].filter(Boolean).join(' · ');
+ return text;
+};
+
+// XP consumption plans use the current level for each successive tome, just
+// like individual use. Stop at the progression cap and never consume the rest.
+const XP35=Object.freeze({scroll:1,xp_tome_legendary33:10}),MAX35=100;
+function canXP35(k){return Object.prototype.hasOwnProperty.call(XP35,k);}
+function planXP35(k,quantity){
+ if(!p||!canXP35(k)||!Number.isInteger(quantity)||quantity<1||quantity>MAX35)return null;
+ let level=p.level,xp=p.xp,used=0,offered=0,credit=0,levels=0;
+ const max= Math.min(quantity,itemCount(k)),cap=capLevel();
+ for(let i=0;i<max;i++){
+  if(level>=1000||level>=cap&&xp>=xpNeed(level))break;
+  let amount=XP35[k]*Math.max(5,level*3),previous=xp,spent=0;offered+=amount;xp+=amount;
+  while(level<cap&&level<1000&&xp>=xpNeed(level)){
+   let need=xpNeed(level);xp-=need;spent+=need;level++;levels++;
+  }
+  if(level>=cap)xp=Math.min(xp,xpNeed(level));
+  if(level===1000)xp=0;
+  credit+=spent+xp-previous;used++;
+ }
+ return {used,offered,credit,levels,level,xp,cap,remaining:itemCount(k)-used};
+}
+const maxQty35=k=>Math.max(1,Math.min(MAX35,itemCount(k)));
+function id35(k){return 'xp-qty35-'+k;}
+function chosen35(k){
+ let v=Number(document.getElementById(id35(k))?.value);
+ return Number.isInteger(v)&&v>=1&&v<=maxQty35(k)?v:null;
+}
+window.xpQuantity35=function(k,quantity){
+ if(!p||!canXP35(k))return;
+ const el=document.getElementById(id35(k)),out=document.getElementById(id35(k)+'-summary');
+ if(!el||!out)return;
+ if(quantity!==undefined)el.value=Math.min(maxQty35(k),Math.max(1,Number(quantity)||1));
+ const n=chosen35(k);
+ if(n===null){out.textContent='Escolha uma quantidade de 1 a '+maxQty35(k)+'.';return;}
+ const q=planXP35(k,n);
+ out.textContent=q.used?'Consumirá '+q.used+'/'+n+' · +'+q.credit.toLocaleString('pt-BR')+' XP efetivo'+(q.levels?' · +'+q.levels+' nível(is)':'')+(q.used<n?' · restante preservado pelo limite':''):'Limite de XP atingido; nenhum item será consumido.';
+};
+window.consumeXP35=function(k,quantity){
+ if(!p||!canXP35(k))return;
+ if(battle)return say('Encerre o combate primeiro.');
+ if(quantity===undefined)quantity=chosen35(k);
+ if(!Number.isInteger(quantity)||quantity<1||quantity>MAX35||quantity>itemCount(k))return say('Escolha de 1 a '+Math.min(MAX35,itemCount(k))+' itens disponíveis.');
+ const q=planXP35(k,quantity);
+ if(!q?.used)return say('Limite de XP atingido. Nenhum item foi consumido.');
+ const owner=p,fromLevel=p.level,fromXp=p.xp,fromCap=capLevel();
+ const apply=()=>{
+  if(p!==owner||battle||p.level!==fromLevel||p.xp!==fromXp||capLevel()!==fromCap||itemCount(k)<quantity)return say('O inventário ou nível mudou. Revise a quantidade e tente novamente.');
+  let used=0,levels=0;
+  for(let i=0;i<q.used;i++){
+   if(p.level>=1000||p.level>=capLevel()&&p.xp>=xpNeed(p.level)||!take(k))break;
+   // The gain is computed before each consumption at the current level.
+   levels+=gainXp(Math.max(5,p.level*3)*XP35[k]);used++;
+  }
+  if(!used)return say('Nenhum item consumido.');
+  p.history.push('Utilizou '+used+'× '+ITEMS[k].name+' · '+q.credit+' XP efetivo.');
+  save();render();say('Usou '+used+' item(ns) · +'+q.credit+' XP'+(levels?' · +'+levels+' nível(is)':'')+(used<quantity?' · restante preservado':'')+'.');
+ };
+ if(quantity===1)return apply();
+ const desc='Consumir '+q.used+' de '+quantity+' selecionados. +'+q.credit.toLocaleString('pt-BR')+' XP efetivo. '+(q.levels?'Nível final: '+q.level+'. ':'')+(q.used<quantity?'Os itens restantes ficarão no inventário devido ao limite do guardião. ':'')+(q.offered>q.credit?'O último item pode ultrapassar o limite; o excedente de XP não é acumulado.':'');
+ return modal11('Treinamento em lote — '+ITEMS[k].name,desc,apply);
+};
+const oldUse35=useItem;
+useItem=function(k){if(canXP35(k))return consumeXP35(k,1);return oldUse35(k);};
+const oldInv35=inventoryUI;
+inventoryUI=function(){
+ let h=oldInv35();
+ if(!p)return h;
+ for(const k of Object.keys(XP35)){
+  if(!itemCount(k))continue;
+  const n=maxQty35(k),q=planXP35(k,1),locked=!!battle||!q?.used,disabled=battle?'disabled':'';
+  const part='<div class="xp35"><label for="'+id35(k)+'">Quantidade para usar (até '+n+')</label><div class="xp35-quick">'+[1,10,100].map(v=>'<button type="button" '+(battle||v>n?'disabled':'')+' onclick="xpQuantity35(\''+k+'\','+v+')">'+v+'</button>').join('')+'<button type="button" '+disabled+' onclick="xpQuantity35(\''+k+'\','+n+')">Máx.</button></div><input id="'+id35(k)+'" aria-label="Quantidade de '+esc(ITEMS[k].name)+'" type="number" min="1" max="'+n+'" value="1" inputmode="numeric" '+disabled+' oninput="xpQuantity35(\''+k+'\')"><small id="'+id35(k)+'-summary" role="status">'+(q?.used?'Consumirá 1 · +'+q.credit.toLocaleString('pt-BR')+' XP efetivo':'Limite de XP atingido; nenhum item será consumido.')+'</small>'+btn('Usar quantidade',"consumeXP35('"+k+"')",locked,true)+'</div>';
+  const re=new RegExp('<button[^>]*onclick="useItem\\(\''+k+'\'\\)"[^>]*>[\\s\\S]*?<\\/button>');
+  h=h.replace(re,part);
+ }
+ return h;
+};
+const statsBefore35=statsUI;statsUI=function(){return statsBefore35()+'<div class="card"><h3>Bônus de equipamento</h3><p>'+gearStat07('dmg')+' dano físico · '+gearStat07('mag')+' ATK mágico · '+gearStat07('def')+' DEF física · '+gearStat07('res')+' DEF mágica</p><p>'+esc(EFFECTS[weaponEffect07()]||'')+'</p></div>'};
+const css=document.createElement('style');css.textContent='.xp35{display:grid;gap:7px;border:1px solid #355069;border-radius:9px;padding:9px;margin:8px 0}.xp35-quick{display:flex;gap:6px;flex-wrap:wrap}.xp35-quick button{flex:1;min-width:38px}.xp35 input{width:100%;box-sizing:border-box}';document.head.appendChild(css);
+window.AM_BUILD='V35';window.AM_RELEASE='Caças completas · balanceamento · tomos em lote';document.title='Anime Multiverse — V35 · Caças e progressão';
 render();
 })();
