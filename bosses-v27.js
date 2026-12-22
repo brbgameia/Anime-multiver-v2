@@ -1880,15 +1880,17 @@ const ownJJK41=(owner,id)=>dnaTrait40(owner,'jjk',id);
 function cursed41(owner){return dnaWorldKnown40(owner,'jjk')&&!ownJJK41(owner,'heaven')&&!dnaRace40(owner,'jjk','Humano sem energia amaldiçoada');}
 function oldPaths41(owner){return [...new Set([...(owner.traits||[]),...(owner.dna40?.jjk?.traits||[])].filter(isPath41))];}
 function skillSpec41(path,i){
- const e=progression41[path]?.[i-1];if(!e||path==='shadows')return null;
+ const e=progression41[path]?.[i-1];if(!e)return null;
+ if(path==='shadows')return {name:'Invocação: '+e.name,kind:'magic',cost:e.cost,power:0,cd:1,effect:'none',source:'jjk',desc:'Invoca '+e.name+' como aliado com '+e.pct+'% dos atributos do jogador. '+e.role+'. Também disponível no painel Dez Sombras.',innate41:{path:'shadows',stage:i,summon:i}};
  return {name:e.name,kind:'magic',cost:e.cost,power:e.power,cd:e.cd,effect:e.effect,source:'jjk',desc:e.desc,innate41:{path,stage:i,fixedDamage:e.fixedDamage||0,bleed:e.bleed||0,infinity:path==='limitless'&&i===2}};
 }
-function skillPower41(owner,spec){if(spec.innate41.fixedDamage)return 700;if(spec.effect==='shield')return 0;return Math.round(spec.power+owner.level*(spec.innate41.path==='limitless'&&spec.innate41.stage===4?.95:.48));}
+function skillPower41(owner,spec){if(spec.innate41.fixedDamage)return 700;if(spec.innate41.summon||spec.effect==='shield')return 0;return Math.round(spec.power+owner.level*(spec.innate41.path==='limitless'&&spec.innate41.stage===4?.95:.48));}
 function identify41(s){
  if(s?.innate41&&isPath41(s.innate41.path)&&Number.isInteger(s.innate41.stage))return {path:s.innate41.path,stage:s.innate41.stage};
  if(s?.source!=='jjk'||s.supItem27||s.custom39||s.custom38||s.custom14)return null;
  const n=norm(s.name);
- if(n===norm('Shikigami: cães divinos')||n===norm('Invocação: Cães Divinos'))return {path:'shadows',stage:1};
+ if(n===norm('Shikigami: cães divinos'))return {path:'shadows',stage:1};
+ for(let i=0;i<summonList41.length;i++)if(n===norm('Invocação: '+summonList41[i].name))return {path:'shadows',stage:i+1};
  for(const path of ['limitless','bloodcurse'])for(let i=0;i<progression41[path].length;i++)if(n===norm(progression41[path][i].name))return {path,stage:i+1};
  return null;
 }
@@ -1897,7 +1899,7 @@ function installSkill41(owner,path,stage,allowNew=true){
  const spec=skillSpec41(path,stage);if(!spec)return false;
  const known=owner.skills.find(s=>{const x=identify41(s);return x?.path===path&&x.stage===stage});
  if(known){Object.assign(known,spec,{power:skillPower41(owner,spec)});return true;}
- if(!allowNew||owner.skills.length>=120)return false;
+ if(!allowNew||owner.skills.length>=120&&(path!=='shadows'||owner.skills.length>=131))return false;
  const s={...spec,power:skillPower41(owner,spec)};owner.skills.push(s);
  if(Array.isArray(owner.activeSkills)){const i=owner.activeSkills.indexOf(null);if(i>=0)owner.activeSkills[i]=owner.skills.length-1;}
  return true;
@@ -1925,11 +1927,7 @@ function syncInnate41(owner){
  }
  for(const s of owner.skills){
   const id=identify41(s);if(!id)continue;
-  if(id.path==='shadows'){
-   Object.assign(s,{name:'Invocação: Cães Divinos',kind:'magic',cost:summonList41[0].cost,power:0,cd:1,effect:'none',source:'jjk',desc:'Invoca os Cães Divinos como aliado real. Também disponível no painel de invocações.',innate41:{path:'shadows',stage:1,summon:1}});
-  }else{
-   const spec=skillSpec41(id.path,id.stage);if(spec)Object.assign(s,spec,{power:skillPower41(owner,spec)});
-  }
+  const spec=skillSpec41(id.path,id.stage);if(spec)Object.assign(s,spec,{power:skillPower41(owner,spec)});
  }
  // Invalid imported/legacy skills remain in the library, but cannot be equipped
  // or cast; never change the indices of the player's other techniques.
@@ -1975,7 +1973,21 @@ const oldInit41=initPlayer;initPlayer=function(){oldInit41();if(p&&syncInnate41(
 const oldGain41=gainXp;gainXp=function(x){const n=oldGain41(x);if(n>0)syncInnate41(p);return n;};
 const oldRender41=render;render=function(){if(p&&!battle&&syncInnate41(p))save();return oldRender41();};
 const oldValid41=valid;valid=function(q){
- if(!oldValid41(q))return false;if(q.innate41===undefined)return true;
+ if(Array.isArray(q?.skills)&&q.skills.length>120){
+  if(q.skills.length>131||q.innate41?.path!=='shadows')return false;
+  const stages=new Set(),ordinary=[],summons=[];
+  for(const s of q.skills){
+   const id=identify41(s);
+   if(id?.path==='shadows'){
+    if(s.source!=='jjk'||s.supItem27||s.custom39||s.custom38||s.custom14||id.stage<1||id.stage>q.innate41.stage||id.stage>11||stages.has(id.stage))return false;
+    stages.add(id.stage);summons.push(s);
+   }else ordinary.push(s);
+  }
+  // Run existing validation on every skill, in bounded groups. The extra slots
+  // are only for distinct unlocked summons, not a larger general skill cap.
+  if(ordinary.length>120||!oldValid41({...q,skills:q.skills.slice(0,120)})||!oldValid41({...q,skills:q.skills.slice(120)}))return false;
+ }else if(!oldValid41(q))return false;
+ if(q.innate41===undefined)return true;
  const x=q.innate41;return !!x&&isPath41(x.path)&&Number.isInteger(x.stage)&&x.stage>=1&&x.stage<=progression41[x.path].length;
 };
 function exclusiveReason41(owner,raw){
@@ -2001,9 +2013,13 @@ function skillReason41(owner,s){
  if(progression41[x.path]?.[x.stage-1]?.reverse&&!ownJJK41(owner,'regen'))return 'Exige Técnica reversa';
  return '';
 }
-const previousCost41=costOf;costOf=function(s){return p&&skillReason41(p,s)?maxEn()+1:previousCost41(s);};
+const previousCost41=costOf;costOf=function(s){return p&&skillReason41(p,s)?maxEn()+1:s?.innate41?.summon?summonList41[s.innate41.summon-1]?.cost??s.cost:previousCost41(s);};
 const previousEquip41=equipSkill;equipSkill=function(i,slot){if(p&&skillReason41(p,p.skills[i]))return say(skillReason41(p,p.skills[i]));return previousEquip41(i,slot);};
-const prevCard41=skillCard;skillCard=function(s){const h=prevCard41(s),x=identify41(s);return x?h+'<small class="'+(skillReason41(p,s)?'gold':'accent')+'">'+esc(skillReason41(p,s)||paths41[x.path]+' · evolução '+x.stage)+'</small>':h;};
+const prevCard41=skillCard;skillCard=function(s){
+ const x=identify41(s),row=x?.path==='shadows'?summonList41[x.stage-1]:null,why=x?skillReason41(p,s):'';
+ if(row)return '<div class="card"><img class="jjk41-thumb" src="./assets-v27/shikigami-v41/'+row.id+'.webp" alt="'+esc(row.name)+'" loading="lazy"><h3>'+esc(s.name)+'</h3><span class="tag">Invocação</span> <span class="tag">'+row.cost+' energia</span><p>'+esc(s.desc)+'</p><small class="'+(why?'gold':'accent')+'">'+esc(why||'Dez Sombras · evolução '+x.stage+' · '+row.pct+'% dos atributos')+'</small></div>';
+ const h=prevCard41(s);return x?h+'<small class="'+(why?'gold':'accent')+'">'+esc(why||paths41[x.path]+' · evolução '+x.stage)+'</small>':h;
+};
 function innateUI41(){
  if(!dnaWorldKnown40(p,'jjk'))return '';
  const state=p.innate41,known=state?.path||oldPaths41(p)[0],buttons=Object.entries(paths41).map(([path,label])=>{const row=progression41[path][0],why=known===path?'Escolhida':stageReason41(p,path,1);return '<div class="card"><h3>'+esc(label)+'</h3><p class="muted">'+progression41[path].length+' evoluções · início '+row.sp+' SP · Nv. '+row.lv+'</p><small>'+esc(why||'Escolha permanente')+'</small><div>'+btn(known===path?'Escolhida':'Escolher técnica',"learnInnate41('"+path+"',1)",!!why||!!battle, !why)+'</div></div>'}).join('');
@@ -2077,12 +2093,23 @@ function summonSprite41(b){
 const prevBattle41=battleUI;battleUI=function(){
  let h=prevBattle41();if(!battle)return h;
  const ally=summonSprite41(battle);if(ally){const tag=/<div class="fighter" id="enemySprite"/;if(tag.test(h))h=h.replace(tag,ally+'<div class="fighter" id="enemySprite"');else h+=ally;}
- return h+summonBattleUI41(battle);
+ if(battle.ended)return h;
+ // Present the summon selector beside the equipped skills, not at the bottom.
+ const panel=summonBattleUI41(battle);
+ if(panel){const tag=/<h3 style="margin-top:12px">Habilidades equipadas/;if(tag.test(h))h=h.replace(tag,panel+'$&');else h+=panel;}
+ // Use the same energy and readiness rules for the dedicated skill button and
+ // the selector. Summoning is not a zero-power direct attack.
+ h=h.replace(/<button\b[^>]*onclick="act\('skill',(\d+)\)"[^>]*>[\s\S]*?<\/button>/g,(html,i)=>{
+  const s=p.skills[Number(i)],n=s?.innate41?.summon,row=summonList41[n-1];if(!row)return html;
+  const why=summonReason41(battle,n)||skillReason41(p,s)||(battle.cd[i]>0?'CD '+battle.cd[i]:'');
+  return '<button class="action" onclick="act(\'skill\','+i+')" '+(why?'disabled':'')+'><span>'+esc(s.name)+'<small>'+esc(why||row.pct+'% dos atributos · Invocação')+'</small></span><span>'+row.cost+' EN</span></button>';
+ });
+ return h;
 };
 const style41=document.createElement('style');style41.textContent='.jjk41-thumb{width:100%;height:116px;object-fit:contain;display:block;filter:drop-shadow(0 4px 6px #0008)}.jjk41-ally{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:#142437dd;border:1px solid #e58aab66;border-radius:12px;padding:9px;min-width:0;order:3}.jjk41-ally>img{height:145px;width:42%;object-fit:contain;filter:drop-shadow(0 5px 6px #0008)}.jjk41-ally>div{flex:1;min-width:0}.jjk41-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px}.jjk41-panel select{flex:1;min-width:135px}.jjk41-panel .row{flex-wrap:wrap}@media(max-width:480px){.jjk41-ally>img{height:100px}.jjk41-stats{grid-template-columns:1fr}}';document.head.appendChild(style41);
 window.AM_JJK41={isPath:isPath41,paths:paths41,summons:summonList41,progression:progression41,choose:learnStage41,reason:stageReason41,sync:syncInnate41,skillReason:skillReason41,stats:summonStats41,summonReason:summonReason41,summon:summon41,dismiss:dismiss41,active:activeSummon41,attack:companionAct41,target:targetSummon41,damage:summonDamaged41,end:companionEnd41};
 if(p&&syncInnate41(p))save();
 
-window.AM_BUILD='V41';window.AM_RELEASE='Técnicas inatas · Dez Sombras';document.title='Anime Multiverse — V41 · Técnicas inatas';
+window.AM_BUILD='V42';window.AM_RELEASE='Dez Sombras · invocações individuais';document.title='Anime Multiverse — V42 · Dez Sombras';
 render();
 })();
