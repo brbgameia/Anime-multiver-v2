@@ -384,7 +384,7 @@ function forms28(){
    if(!seen.has(id))add(id,t[0],kind,{dnaOrigin40:w,dnaTrait40:t[3],dnaRace40:x.race,dnaAff40:x.aff});
   }
  }
- return out;
+ return out.filter(f=>!window.AM_NG46||window.AM_NG46.formReady(p,f));
 }
 const normalizeForm28=()=>battle?.form&&forms28().find(f=>f.id===battle.amForm28);
 // Art is composed at runtime: the approved raster stays untouched, while original
@@ -899,8 +899,8 @@ battleUI=function(){
  return h;
 };
 // Existing V07/V09 action pipeline, with only the four modifiers substituted.
-function actCore36(type,index){let b=battle;if(!b||b.ended)return;const mods=activeFormStats36();let e=b.e,guard=false,dodge=false,skip=false,cast=false,infinity=false,oldCD={...b.cd},out=0,J=window.AM_JJK41,D=window.AM_DOMAIN44;if(type==='skill'){let s=p.skills[index],F=window.AM_FORGE39,custom=!!s?.custom39;if(!s||b.cd[index]>0||p.en<costOf(s)||custom&&!F.can(b,s,index)||J?.skillReason(p,s)||s.innate41?.summon&&J?.summonReason(b,s.innate41.summon))return;p.en-=s.innate41?.summon?0:costOf(s);b.cd[index]=s.cd;cast=true;if(custom)F.record(b,index);let bonus=Math.floor((p.stats.agi+p.stats.ctl)/8)+((has('eye1')||has('observation'))?2:0)+p.implants.filter(x=>x.slot==='eye').length+(weaponEffect07()==='precision'?2:0),roll=roll20(),dc=5+(e.intent==='guard'?4:0)+Math.min(3,Math.floor(e.l/100)),focus=b.focus||0,base=custom?F.base(s):s.power+(s.kind==='physical'?p.stats.atk:p.stats.mag)*.82+p.level*.65+(s.kind==='physical'?gearStat07('dmg'):gearStat07('mag')*.82),dmg=Math.max(1,Math.round(base*(1+(s.kind==='physical'?mods.physical:mods.supernatural)/100)*(1+focus*.22)*(F?.attack(b)||1)*(D?.attack(b)||1)-(F?F.def(b,e):e.def)*(D?.def(b)??1)*(s.supItem27&&window.AM_SUPREME27?.items[s.supItem27]?.rank===6?.25:weaponEffect07()==='pierce'?.6:1)));if(b.last===index)b.repeat++;else b.repeat=0;b.last=index;b.focus=0;if(s.innate41?.summon){if(!J?.summon(b,s.innate41.summon))return;}else if(s.innate41?.fixedDamage===700){e.hp=Math.max(0,e.hp-700);out=700;log(s.name+': 700 de dano fixo.');}else if(custom&&!s.forge39.damageEnabled){F.apply(b,s);log(s.name+' ativou seus efeitos.');}else if(s.effect==='heal'){let n=Math.min(maxHp()-p.hp,Math.round(base));p.hp+=n;log(s.name+' restaurou '+n+' HP.');sfx('heal')}else if(s.effect==='shield'){guard=true;if(norm(s.name)==='dominio simples')b.simpleDomain44=true;if(s.innate41?.infinity)infinity=true;log(s.name+' ergueu uma proteção.')}else if(s.effect==='domain'&&!e.energy){log('O domínio não reconhece um alvo sem energia amaldiçoada.')}else if(e.logia&&s.kind==='physical'&&!has('armament')&&weaponEffect07()!=='seastone'){log('O ataque atravessou a Logia. Tente outra técnica.')}else if(e.spiritual&&s.kind==='physical'&&p.origin!=='bleach'&&p.equip.charm!=='charm'&&ITEMS[p.equip.charm]?.world!=='bleach'){log('O golpe não alcançou a entidade espiritual. Use um talismã ou energia compatível.')}else if(s.effect!=='domain'&&roll!==20&&(roll===1||roll+bonus+focus+(F?.hitBonus(b)||0)<dc)){log(`${s.name}: d20 ${roll} + ${bonus+focus} contra ${dc}. Errou!`)}else{if(roll===20){dmg=Math.round(dmg*1.5);log('20 natural! Acerto crítico.')}if(e.intent==='guard')dmg=Math.max(1,Math.round(dmg*.4));if(e.mechanic==='adaptação'||b.repeat>=2){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-b.repeat*.17)));if(b.repeat>=2)log('O inimigo antecipou a técnica repetida.')}if(custom)dmg=Math.min(s.forge39.directCap,dmg);e.hp=Math.max(0,e.hp-dmg);out=dmg;if(custom)F.apply(b,s);else if(weaponProc07(e,b,dmg))skip=true;log(`${s.name}: ${dmg} de dano (d20 ${roll}).`);if(s.innate41?.bleed)e.bleed=Math.max(e.bleed||0,s.innate41.bleed);if(s.effect==='burn')e.burn=3;if(s.effect==='poison')e.poison=3;if(['stun','time'].includes(s.effect)&&!e.stunImmune){skip=true;e.stunImmune=3;log('A ação inimiga foi interrompida.')}if(s.effect==='drain'){let n=Math.min(e.en,Math.max(4,Math.floor(s.cost/2)));e.en-=n;p.en=Math.min(maxEn(),p.en+n);log('Drenou '+n+' de energia.')}}}else if(type==='domain44'){if(!D?.cast(b,p.skills[index]))return;}else if(type==='summon41'){if(!J?.summon(b,index))return;}else if(type==='dismiss41'){if(!J?.dismiss(b))return;}else if(type==='guard'){guard=true;b.focus=Math.min(2,(b.focus||0)+1);log('Defesa preparada. +1 foco.')}else if(type==='dodge'){dodge=true;log('Você prepara uma esquiva.')}else if(type==='focus'){b.focus=Math.min(2,(b.focus||0)+1);p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.1));log('Você concentra a energia e prepara o próximo golpe.')}else if(type==='recover'){p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.32+p.stats.rec*.4));log('Você recupera energia.')}else if(type==='potion'){if(!p.potions)return;p.potions--;p.hp=Math.min(maxHp(),p.hp+Math.ceil(maxHp()*.45));log('Usou uma poção.');sfx('heal')}else if(type==='izanagi'){let eye=p.implants.find(x=>x.slot==='armEye'&&!x.spent);if(!eye||p.origin!=='naruto'||p.en<25||b.izanagi)return;eye.spent=true;p.en-=25;b.izanagi=true;log('Izanagi preparado. Um Sharingan do braço foi sacrificado.')}else return;if(type!=='skill'){b.last=-1;b.repeat=0}for(let k of ['burn','poison','bleed'])if(e.hp>0&&e[k]>0){let n=Math.max(1,Math.round(e.max*(k==='burn'?.035:.025)));e.hp=Math.max(0,e.hp-n);e[k]--;log((k==='bleed'?'Sangramento':effectName(k))+' causou '+n+' de dano.')}
-const F=window.AM_FORGE39;F?.tick(b);if(D?.tick(b,skip))skip=true;const allyAction=J?.attack(b);if(allyAction?.skip)skip=true;if(e.sup27&&window.supremeAdvance27?.(e))skip=true;if(!skip&&e.hp>0&&F?.skip(b))skip=true;if(F?.shield(b))guard=true;if(e.hp>0&&!skip){let it=e.intent,damage=0;if((F?.silence(b)||D?.silence(b))&&it==='heavy')it='strike';if(it==='guard'){log(e.name+' manteve a defesa.')}else if(it==='charge'){e.en=Math.min(100,e.en+30);log(e.name+' recuperou energia.')}else if(it==='heal'){let h=Math.min(e.max-e.hp,Math.ceil(e.max*(e.burn||(e.demon&&weaponEffect07()==='nichirin')?.025:.12)));e.hp+=h;log(e.name+' recuperou '+h+' HP.')}else{let heavy=it==='heavy'&&e.en>=20;if(heavy)e.en-=20;let mult=heavy?1.9:it==='feint'?.9:1;let domain=heavy&&e.mechanic==='domínio';if(domain&&(!(window.AM_DNA40?.hasWorld(p,'jjk')||p.origin==='jjk')||has('heaven')||window.AM_DNA40?.hasRace(p,'jjk','Humano sem energia amaldiçoada'))){mult=1;log('O acerto garantido não reconhece sua energia; o adversário usa um golpe comum.')}const ally=J?.target(b,domain);let r=roll20(),ev=7+Math.min(5,Math.floor((ally?ally.stats.agi:p.stats.agi)/8));if(dodge&&!ally)ev+=7;ev+=(F?.accuracy(b)||0)+(D?.accuracy(b)||0);let dodged=!domain&&r!==20&&(r===1||r<ev);if(dodged)log(`${e.name} errou (d20 ${r}, defesa ${ev}).`);else{if(ally){damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)-(ally.stats.def+ally.stats.res*.45)*.4)*(r===20?1.4:1)));J.damage(b,ally,damage);}else{damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)*(D?.enemyScale(b)??1)-(p.stats.def*(1+mods.defense/100)+p.stats.res*(1+mods.resistance/100)*.45)*.4-(gearStat07('def')*(1+mods.defense/100)+(gearStat07('res')*(1+mods.resistance/100)*(heavy?.65:.2)))*.4)*(infinity?.10:guard?(it==='feint'?.6:.25):1)*(r===20?1.4:1)));if(b.izanagi){b.izanagi=false;damage=0;log('Izanagi reescreveu o dano recebido.')}p.hp=Math.max(0,p.hp-damage);log(`${e.name} ${heavy?'executou '+(e.mechanic||'um golpe pesado'):'atacou'}: ${damage} de dano.`);if(heavy&&damage>0&&e.sup27)window.supremeStrike27?.(e,damage,guard)}}}}else if(skip)log('O adversário não conseguiu agir.');F?.end(b);J?.end(b);D?.end(b);if(e.stunImmune>0)e.stunImmune--;if(b.form){let c=Math.ceil(maxEn()*.08);if(p.en<c){b.form=false;log('A forma terminou por falta de energia.')}else p.en-=c}p.en=Math.min(maxEn(),p.en+Math.max(1,Math.floor(maxEn()*.02+p.stats.rec*.1)));Object.keys(oldCD).forEach(i=>{if(!(type==='skill'&&String(index)===i))b.cd[i]=Math.max(0,oldCD[i]-1)});b.turn++;if(e.hp<=0){b.ended=true;let xp=e.l*(e.boss?8:1);if(e.sup27){window.supremeWin27(e)}else if(e.boss){p.cleared++;p.history.push('Derrotou '+e.name+'.');p.zone=W[p.world].zones[Math.min(9,Math.floor(p.cleared/10))];p.potions+=2}p.coins+=e.l*(e.boss?5:1);if(!b.raid44){p.kills++;p.questKills++;}let lv=gainXp(xp);p.loot=lootTable(e);log(`Vitória! +${xp} XP. ${lv?'+'+lv*3+' SP. ':''}${p.loot.length?'Espólios disponíveis.':'Nenhum espólio desta vez.'}`)}else if(p.hp<=0){b.ended=true;log('Você caiu. Um aliado o levará à cidade.')}else e.intent=intention(b);save();render();if(cast){$('playerSprite')?.classList.add('cast');if(out)$('enemySprite')?.classList.add('hit');sfx(out?'hit':'heal')}}
+function actCore36(type,index){let b=battle;if(!b||b.ended)return;const mods=activeFormStats36();let e=b.e,guard=false,dodge=false,skip=false,cast=false,infinity=false,oldCD={...b.cd},out=0,J=window.AM_JJK41,D=window.AM_DOMAIN44,N=window.AM_NG46;if(type==='skill'){let s=p.skills[index],F=window.AM_FORGE39,custom=!!s?.custom39;if(!s||b.cd[index]>0||p.en<costOf(s)||custom&&!F.can(b,s,index)||J?.skillReason(p,s)||s.innate41?.summon&&J?.summonReason(b,s.innate41.summon))return;p.en-=s.innate41?.summon?0:costOf(s);b.cd[index]=s.cd;cast=true;if(custom)F.record(b,index);let bonus=Math.floor((p.stats.agi+p.stats.ctl)/8)+((has('eye1')||has('observation'))?2:0)+p.implants.filter(x=>x.slot==='eye').length+(weaponEffect07()==='precision'?2:0),roll=roll20(),dc=5+(e.intent==='guard'?4:0)+Math.min(3,Math.floor(e.l/100)),focus=b.focus||0,base=(custom?F.base(s):(N?.skillPower(p,s)??s.power)+(s.kind==='physical'?p.stats.atk:p.stats.mag)*.82+p.level*.65+(s.kind==='physical'?gearStat07('dmg'):gearStat07('mag')*.82))*(N?.power(p)||1),dmg=Math.max(1,Math.round(base*(1+(s.kind==='physical'?mods.physical:mods.supernatural)/100)*(1+focus*.22)*(F?.attack(b)||1)*(D?.attack(b)||1)-(F?F.def(b,e):e.def)*(D?.def(b)??1)*(s.supItem27&&window.AM_SUPREME27?.items[s.supItem27]?.rank===6?.25:weaponEffect07()==='pierce'?.6:1)));if(b.last===index)b.repeat++;else b.repeat=0;b.last=index;b.focus=0;if(s.innate41?.summon){if(!J?.summon(b,s.innate41.summon))return;}else if(s.innate41?.fixedDamage===700){e.hp=Math.max(0,e.hp-700);out=700;log(s.name+': 700 de dano fixo.');}else if(custom&&!s.forge39.damageEnabled){F.apply(b,s);log(s.name+' ativou seus efeitos.');}else if(s.effect==='heal'){let n=Math.min(maxHp()-p.hp,Math.round(base));p.hp+=n;log(s.name+' restaurou '+n+' HP.');sfx('heal')}else if(s.effect==='shield'){guard=true;if(norm(s.name)==='dominio simples')b.simpleDomain44=true;if(s.innate41?.infinity)infinity=true;log(s.name+' ergueu uma proteção.')}else if(s.effect==='domain'&&!e.energy){log('O domínio não reconhece um alvo sem energia amaldiçoada.')}else if(e.logia&&s.kind==='physical'&&!has('armament')&&weaponEffect07()!=='seastone'){log('O ataque atravessou a Logia. Tente outra técnica.')}else if(e.spiritual&&s.kind==='physical'&&p.origin!=='bleach'&&p.equip.charm!=='charm'&&ITEMS[p.equip.charm]?.world!=='bleach'){log('O golpe não alcançou a entidade espiritual. Use um talismã ou energia compatível.')}else if(s.effect!=='domain'&&roll!==20&&(roll===1||roll+bonus+focus+(F?.hitBonus(b)||0)<dc)){log(`${s.name}: d20 ${roll} + ${bonus+focus} contra ${dc}. Errou!`)}else{if(roll===20){dmg=Math.round(dmg*1.5);log('20 natural! Acerto crítico.')}if(e.intent==='guard')dmg=Math.max(1,Math.round(dmg*.4));if(e.mechanic==='adaptação'||b.repeat>=2){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-b.repeat*.17)));if(b.repeat>=2)log('O inimigo antecipou a técnica repetida.')}if(custom)dmg=Math.min(s.forge39.directCap,dmg);e.hp=Math.max(0,e.hp-dmg);out=dmg;if(custom)F.apply(b,s);else if(weaponProc07(e,b,dmg))skip=true;N?.techApply(b,s);log(`${s.name}: ${dmg} de dano (d20 ${roll}).`);if(s.innate41?.bleed)e.bleed=Math.max(e.bleed||0,s.innate41.bleed);if(s.effect==='burn')e.burn=3;if(s.effect==='poison')e.poison=3;if(['stun','time'].includes(s.effect)&&!e.stunImmune){skip=true;e.stunImmune=3;log('A ação inimiga foi interrompida.')}if(s.effect==='drain'){let n=Math.min(e.en,Math.max(4,Math.floor(s.cost/2)));e.en-=n;p.en=Math.min(maxEn(),p.en+n);log('Drenou '+n+' de energia.')}}}else if(type==='domain44'){if(!D?.cast(b,p.skills[index]))return;}else if(type==='summon41'){if(!J?.summon(b,index))return;}else if(type==='dismiss41'){if(!J?.dismiss(b))return;}else if(type==='guard'){guard=true;b.focus=Math.min(2,(b.focus||0)+1);log('Defesa preparada. +1 foco.')}else if(type==='dodge'){dodge=true;log('Você prepara uma esquiva.')}else if(type==='focus'){b.focus=Math.min(2,(b.focus||0)+1);p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.1));log('Você concentra a energia e prepara o próximo golpe.')}else if(type==='recover'){p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.32+p.stats.rec*.4));log('Você recupera energia.')}else if(type==='potion'){if(!p.potions)return;p.potions--;p.hp=Math.min(maxHp(),p.hp+Math.ceil(maxHp()*.45));log('Usou uma poção.');sfx('heal')}else if(type==='izanagi'){let eye=p.implants.find(x=>x.slot==='armEye'&&!x.spent);if(!eye||p.origin!=='naruto'||p.en<25||b.izanagi)return;eye.spent=true;p.en-=25;b.izanagi=true;log('Izanagi preparado. Um Sharingan do braço foi sacrificado.')}else return;if(type!=='skill'){b.last=-1;b.repeat=0}for(let k of ['burn','poison','bleed'])if(e.hp>0&&e[k]>0){let n=Math.max(1,Math.round(e.max*(k==='burn'?.035:.025)));e.hp=Math.max(0,e.hp-n);e[k]--;log((k==='bleed'?'Sangramento':effectName(k))+' causou '+n+' de dano.')}
+const F=window.AM_FORGE39;F?.tick(b);if(D?.tick(b,skip))skip=true;const allyAction=J?.attack(b);if(allyAction?.skip)skip=true;if(e.sup27&&window.supremeAdvance27?.(e))skip=true;if(!skip&&e.hp>0&&F?.skip(b))skip=true;if(F?.shield(b))guard=true;if(e.hp>0&&!skip){let it=e.intent,damage=0;if((F?.silence(b)||D?.silence(b))&&it==='heavy')it='strike';if(it==='guard'){log(e.name+' manteve a defesa.')}else if(it==='charge'){e.en=Math.min(100,e.en+30);log(e.name+' recuperou energia.')}else if(it==='heal'){let h=Math.min(e.max-e.hp,Math.ceil(e.max*(e.burn||(e.demon&&weaponEffect07()==='nichirin')?.025:.12)));e.hp+=h;log(e.name+' recuperou '+h+' HP.')}else{let heavy=it==='heavy'&&e.en>=20;if(heavy)e.en-=20;let mult=heavy?1.9:it==='feint'?.9:1;let domain=heavy&&e.mechanic==='domínio';if(domain&&(!(window.AM_DNA40?.hasWorld(p,'jjk')||p.origin==='jjk')||has('heaven')||window.AM_DNA40?.hasRace(p,'jjk','Humano sem energia amaldiçoada'))){mult=1;log('O acerto garantido não reconhece sua energia; o adversário usa um golpe comum.')}const ally=J?.target(b,domain);let r=roll20(),ev=7+Math.min(5,Math.floor((ally?ally.stats.agi:p.stats.agi)/8));if(dodge&&!ally)ev+=7;ev+=(F?.accuracy(b)||0)+(D?.accuracy(b)||0);let dodged=!domain&&r!==20&&(r===1||r<ev);if(dodged)log(`${e.name} errou (d20 ${r}, defesa ${ev}).`);else{if(ally){damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)-(ally.stats.def+ally.stats.res*.45)*.4)*(r===20?1.4:1)));J.damage(b,ally,damage);}else{damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)*(D?.enemyScale(b)??1)-(p.stats.def*(1+mods.defense/100)+p.stats.res*(1+mods.resistance/100)*.45)*.4*(N?.power(p)||1)-(gearStat07('def')*(1+mods.defense/100)+(gearStat07('res')*(1+mods.resistance/100)*(heavy?.65:.2)))*.4*(N?.power(p)||1))*(infinity?.10:guard?(it==='feint'?.6:.25):1)*(r===20?1.4:1)));if(b.izanagi){b.izanagi=false;damage=0;log('Izanagi reescreveu o dano recebido.')}p.hp=Math.max(0,p.hp-damage);log(`${e.name} ${heavy?'executou '+(e.mechanic||'um golpe pesado'):'atacou'}: ${damage} de dano.`);if(heavy&&damage>0&&e.sup27)window.supremeStrike27?.(e,damage,guard)}}}}else if(skip)log('O adversário não conseguiu agir.');F?.end(b);J?.end(b);D?.end(b);if(e.stunImmune>0)e.stunImmune--;if(b.form){let c=Math.ceil(maxEn()*.08);if(p.en<c){b.form=false;log('A forma terminou por falta de energia.')}else p.en-=c}p.en=Math.min(maxEn(),p.en+Math.max(1,Math.floor(maxEn()*.02+p.stats.rec*.1)));Object.keys(oldCD).forEach(i=>{if(!(type==='skill'&&String(index)===i))b.cd[i]=Math.max(0,oldCD[i]-1)});b.turn++;if(e.hp<=0){b.ended=true;let xp=e.l*(e.boss?8:1);if(e.sup27){window.supremeWin27(e)}else if(e.boss){p.cleared++;p.history.push('Derrotou '+e.name+'.');p.zone=W[p.world].zones[Math.min(9,Math.floor(p.cleared/10))];p.potions+=2}p.coins+=e.l*(e.boss?5:1);if(!b.raid44){p.kills++;p.questKills++;}let lv=gainXp(xp);p.loot=lootTable(e);log(`Vitória! +${xp*(N?.xpMult(p)||1)} XP. ${lv?'+'+lv*3+' SP. ':''}${p.loot.length?'Espólios disponíveis.':'Nenhum espólio desta vez.'}`)}else if(p.hp<=0){b.ended=true;log('Você caiu. Um aliado o levará à cidade.')}else e.intent=intention(b);save();render();if(cast){$('playerSprite')?.classList.add('cast');if(out)$('enemySprite')?.classList.add('hit');sfx(out?'hit':'heal')}}
 act=function(type,index){if(!battle||battle.ended)return;let oldTurn=battle.turn,oldHP=p.hp,oldEnemy=battle.e.hp,skill=p.skills[index];if(type==='skill'&&!p.activeSkills.includes(index))return;actCore36(type,index);if(!battle||battle.turn===oldTurn&&!battle.ended)return;let a=$('playerSprite'),b=$('enemySprite');if(type==='skill')a?.classList.add(skill?.kind==='physical'?'lunge09':'cast09');else if(type==='guard'||type==='dodge')a?.classList.add(type==='guard'?'guard09':'dodge09');else a?.classList.add('cast09');if(battle.e.hp<oldEnemy)b?.classList.add('hurt09');if(p.hp<oldHP)a?.classList.add('hurt09');if(battle.ended)(p.hp<=0?a:b)?.classList.add('defeat09')};
 const beforeAct28=act;
 act=function(type,index){
@@ -1319,15 +1319,15 @@ function canXP35(k){return Object.prototype.hasOwnProperty.call(XP35,k);}
 function planXP35(k,quantity){
  if(!p||!canXP35(k)||!Number.isInteger(quantity)||quantity<1||quantity>MAX35)return null;
  let level=p.level,xp=p.xp,used=0,offered=0,credit=0,levels=0;
- const max= Math.min(quantity,itemCount(k)),cap=capLevel();
+ const max= Math.min(quantity,itemCount(k)),cap=capLevel(),maxLv=maxLevel46(p);
  for(let i=0;i<max;i++){
-  if(level>=1000||level>=cap&&xp>=xpNeed(level))break;
-  let amount=XP35[k]*Math.max(5,level*3),previous=xp,spent=0;offered+=amount;xp+=amount;
-  while(level<cap&&level<1000&&xp>=xpNeed(level)){
+  if(level>=maxLv||level>=cap&&xp>=xpNeed(level))break;
+  let amount=XP35[k]*Math.max(5,level*3)*xpMultiplier46(p),previous=xp,spent=0;offered+=amount;xp+=amount;
+  while(level<cap&&level<maxLv&&xp>=xpNeed(level)){
    let need=xpNeed(level);xp-=need;spent+=need;level++;levels++;
   }
   if(level>=cap)xp=Math.min(xp,xpNeed(level));
-  if(level===1000)xp=0;
+  if(level===maxLv)xp=0;
   credit+=spent+xp-previous;used++;
  }
  return {used,offered,credit,levels,level,xp,cap,remaining:itemCount(k)-used};
@@ -1360,7 +1360,7 @@ window.consumeXP35=function(k,quantity){
   if(p!==owner||battle||p.level!==fromLevel||p.xp!==fromXp||capLevel()!==fromCap||itemCount(k)<quantity)return say('O inventário ou nível mudou. Revise a quantidade e tente novamente.');
   let used=0,levels=0;
   for(let i=0;i<q.used;i++){
-   if(p.level>=1000||p.level>=capLevel()&&p.xp>=xpNeed(p.level)||!take(k))break;
+   if(p.level>=maxLevel46(p)||p.level>=capLevel()&&p.xp>=xpNeed(p.level)||!take(k))break;
    // The gain is computed before each consumption at the current level.
    levels+=gainXp(Math.max(5,p.level*3)*XP35[k]);used++;
   }
@@ -1497,7 +1497,8 @@ function autoName38(owner,parsed){
 // V39: literal recipes, level budgets, and independent battle statuses.
 const limits39=[[1,20,0],[50,40,1],[150,100,1],[250,200,2],[400,330,3],[550,600,3],[750,1000,4],[850,2000,5],[950,3000,5],[1000,6000,6]];
 function cap39(level){
- const l=clamp(Math.floor(Number(level)||1),1,1000);
+ const l=clamp(Math.floor(Number(level)||1),1,2500);
+ if(l>1000)return {level:l,damage:6000+8*(l-1000),effects:Math.min(10,6+Math.floor((l-1000)/250))};
  let a=limits39[0],b=a;
  for(const x of limits39){if(x[0]<=l)a=x;else{b=x;break;}}
  return {level:l,damage:b[0]>a[0]?Math.floor(a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0])):a[1],effects:a[2]};
@@ -2036,7 +2037,7 @@ const prevTraits41=traitsUI;traitsUI=()=>prevTraits41()+innateUI41();
 // duplication, no permanent alterations of player stats, no endless respawn.
 function summonStats41(owner,n){
  const row=summonList41[n-1];if(!row)return null;
- const scale=v=>Math.round(Number(v)*row.pct)/100;
+ const scale=v=>Math.round(Number(v)*row.pct*(window.AM_NG46?.power(owner)||1))/100;
  const stats=Object.fromEntries(Object.entries(ST).map(([k])=>[k,scale(owner.stats[k]||0)]));
  return {stats,maxHp:Math.max(1,Math.round(scale(owner.baseHp+owner.stats.hp*5))),maxEn:Math.max(1,Math.round(scale(100+owner.stats.en*5))),pct:row.pct};
 }
@@ -2479,8 +2480,8 @@ window.AM_RAID44={data:RAID44,items:limited44,omni:omni45,drops:raidDrops45,star
 // Custom domains: the existing cloud forge supplies a structured recipe, while
 // the game enforces damage, energy, duration and effect limits locally.
 const DOMAIN44_EFFECTS={burn:'Queimadura',poison:'Veneno',bleed:'Sangramento',stun:'Atordoamento',freeze:'Congelamento',time:'Parada temporal',confusion:'Confusão',silence:'Silêncio',weaken:'Fraqueza',vulnerable:'Vulnerabilidade',blind:'Cegueira',slow:'Lentidão',drain:'Drenagem',heal:'Cura',regen:'Regeneração',shield:'Proteção',buffAttack:'Ataque aumentado',buffDefense:'Defesa aumentada',buffSpeed:'Agilidade aumentada'};
-const HAS_DOMAIN44=owner=>cursed41(owner)&&ownJJK41(owner,'domain');
-const domainCost44=owner=>Math.max(1,Math.ceil((100+owner.stats.en*5)*.30));
+const HAS_DOMAIN44=owner=>cursed41(owner)&&ownJJK41(owner,'domain')&&(!window.AM_NG46?.tier(owner)||owner.level>=40);
+const domainCost44=owner=>Math.max(1,Math.ceil((100+owner.stats.en*5)*.30*(window.AM_NG46?.power(owner)||1)));
 function duration44(desc){const t=norm(desc),m=t.match(/(?:dominio\s+(?:dura|durante)|duracao\s*(?:de|:)?|mantem\s+(?:por)?)[^0-9]{0,10}(\d+)\s*turno/);return m?clamp(Number(m[1]),2,4):3;}
 function domainBudget44(owner,profile){
  const cap=AM_FORGE39.cap(owner.level),recipe=profile.recipe,base=budget39(owner,recipe),arr=recipe.effects.filter(e=>Object.hasOwn(DOMAIN44_EFFECTS,e.id)).slice(0,cap.effects);
@@ -2605,7 +2606,263 @@ const renderBefore44=render;render=function(){
 };
 const style44=document.createElement('style');style44.textContent='.omni45-card{border-top:2px solid #83fff1;box-shadow:0 0 12px #83fff116}.omni45-icon{filter:drop-shadow(0 0 5px #83fff166)}.limited44-card{border-top:2px solid #f4d884}.limited44-icon{filter:drop-shadow(0 0 5px #ecd17766)}.domain44-card{border-top:2px solid #ae8bff}.arena09.domain44-player{box-shadow:inset 0 0 55px #5c2d9d77;border:2px solid #b48cff}.arena09.domain44-enemy{box-shadow:inset 0 0 55px #a5223577;border:2px solid #f07183}.domain44-card textarea{min-height:90px}';document.head.append(style44);
 
-window.AM_BUILD='V45';window.AM_RELEASE='Raids Limited e Omniversal';document.title='Anime Multiverse — V45 · Raids Omniversal';
+// V46 — New Game+ progression and account-bound equipment ascension.
+const NG46=[1000,1250,1500,1750,2000,2500];
+function ngTier46(owner=p){return Number.isInteger(owner?.ng46?.tier)&&owner.ng46.tier>=1&&owner.ng46.tier<=5?owner.ng46.tier:0;}
+function maxLevel46(owner=p){return NG46[ngTier46(owner)];}
+const xpMultiplier46=owner=>ngTier46(owner)+1;
+const enemyMultiplier46=owner=>2**ngTier46(owner);
+const power46=owner=>1.65**ngTier46(owner);
+const previousCap46=capLevel;
+capLevel=()=>p?Math.min(maxLevel46(p),10*(p.cleared+1)):1000;
+const hpBefore46=maxHp,enBefore46=maxEn;
+maxHp=()=>Math.round(hpBefore46()*power46(p));
+maxEn=()=>Math.round(enBefore46()*power46(p));
+const gainBefore46=gainXp;
+gainXp=function(x){
+ if(!ngTier46(p))return gainBefore46(x);
+ if(!Number.isFinite(x)||x<=0||p.level>=maxLevel46(p))return 0;
+ let n=0;p.xp+=Math.round(x*xpMultiplier46(p));const cap=capLevel(),max=maxLevel46(p);
+ while(p.level<cap&&p.level<max&&p.xp>=xpNeed(p.level)){p.xp-=xpNeed(p.level);p.level++;p.sp+=3;n++;}
+ if(p.level>=cap)p.xp=Math.min(p.xp,xpNeed(p.level));if(p.level>=max)p.xp=0;
+ if(n){sync39(p);syncInnate41(p);}
+ return n;
+};
+const itemMin46=k=>Math.max(1,Number(ITEMS[k]?.min)||1);
+function traitMin46(owner,w,id){return W[w]?.traits.find(t=>t[3]===id)?.[1]||1;}
+function skillMin46(owner,s){
+ if(!s)return 1;
+ if(s.supItem27||s.limitedItem44)return itemMin46(s.supItem27||s.limitedItem44);
+ if(s.innate41){const row=progression41[s.innate41.path]?.[s.innate41.stage-1];return row?.lv||1;}
+ if(s.custom39)return 1; // forged skills rescale using the existing recipe budget
+ let min=Math.max(1,Number(s.level)||1);
+ const worlds=Object.hasOwn(W,s.source)?[s.source]:[owner.origin,...Object.keys(owner.dna40||{})];
+ for(const w of new Set(worlds)){
+  const match=CANON[w]?.find(t=>norm(t[0])===norm(s.name));
+  if(match)min=Math.max(min,traitMin46(owner,w,match[1]));
+ }
+ for(const r of Object.values(SPECIAL08)){if(typeof r.value!=='string')continue;const v=r.value.split('~');if((r.action==='teach'&&norm(v[0])===norm(s.name))||(r.action==='fruit'&&norm(v[2]||'')===norm(s.name)))min=Math.max(min,r.min||1);}
+ return min;
+}
+function formMin46(owner,f){
+ if(f.id==='equippedstand28'||f.id==='imu28')return itemMin46(owner.equip?.charm);
+ if(f.id==='biju28')return 40;
+ if(f.id==='awakening')return 80;
+ if(['zoan-hybrid','zoan-full','logia28'].includes(f.id)){const r=Object.values(SPECIAL08).find(r=>r.action==='fruit'&&norm(String(r.value).split('~')[1]||'')===norm(owner.fruitChoice||''));return Math.max(r?.min||1,traitMin46(owner,'op',f.id==='logia28'?'fruitL':'fruitZ'));}
+ if(f.id==='stand28')return traitMin46(owner,'jojo','stand');
+ const w=f.dnaOrigin40||owner.origin,id=f.dnaTrait40||f.id;
+ return Math.max(traitMin46(owner,w,id),id==='rinnesharingan'?400:id==='susanoo'?70:1);
+}
+function formReady46(owner,f){return !ngTier46(owner)||owner.level>=formMin46(owner,f);}
+function skillReason46(owner,s){return ngTier46(owner)&&owner.level<skillMin46(owner,s)?'Reativa no Nv. '+skillMin46(owner,s):'';}
+const oldCost46=costOf;costOf=s=>skillReason46(p,s)?maxEn()+1:oldCost46(s);
+const oldSkillCard46=skillCard;skillCard=s=>oldSkillCard46(s)+(skillReason46(p,s)?'<small class="gold">'+esc(skillReason46(p,s))+'</small>':'')+techCard46(p,s);
+const oldEquipSkill46=equipSkill;equipSkill=(i,slot)=>skillReason46(p,p.skills[i])?say(skillReason46(p,p.skills[i])):oldEquipSkill46(i,slot);
+const oldReason41_46=summonReason41;summonReason41=function(b,n){
+ if(ngTier46(p)&&p.level<(summonList41[n-1]?.lv||1))return 'Shikigami reativa no Nv. '+summonList41[n-1].lv;
+ return oldReason41_46(b,n);
+};
+const oldUse46=useItem;useItem=function(k){
+ if(ngTier46(p)&&p.level<itemMin46(k))return say('Item reativa no Nv. '+itemMin46(k));
+ return oldUse46(k);
+};
+const gearReady46=(owner,k)=>!ngTier46(owner)||owner.level>=itemMin46(k);
+function ascLevel46(owner,k){return owner?.ng46?.ascended?.[k]||0;}
+function ascMul46(owner,k){return 1+.25*ascLevel46(owner,k);}
+const tierGear46=x=>x?.slot&&['Mítico','Limited','Infinity','Omniversal'].includes(x.rarity);
+const gearBefore46=gearStat07;
+gearStat07=function(stat){if(!ngTier46(p))return gearBefore46(stat);return Object.values(p.equip||{}).reduce((n,k)=>n+(gearReady46(p,k)?Math.round((ITEMS[k]?.[stat]||0)*ascMul46(p,k)):0),0);};
+const weaponBefore46=weapon07;weapon07=()=>gearReady46(p,p.equip?.weapon)?weaponBefore46():{};
+function skillPower46(owner,s){const k=s.supItem27||s.limitedItem44;return s.power*(k?ascMul46(owner,k):1);}
+const oldInfo46=gearInfo07;
+gearInfo07=function(x){const h=oldInfo46(x);if(!ngTier46(p)||!x?.slot)return h;const id=Object.keys(p.ng46.ascended||{}).find(k=>ITEMS[k]===x);return id?h+' · Ascensão +'+ascLevel46(p,id)+' ('+Math.round((ascMul46(p,id)-1)*100)+'% atributos e poder próprio)':h;};
+function ascCost46(owner,k){const n=ascLevel46(owner,k)+1;return {sp:25*n,coins:500*n};}
+function ascReason46(owner,k){
+ const x=ITEMS[k],n=ascLevel46(owner,k),c=ascCost46(owner,k);
+ if(!ngTier46(owner)||!tierGear46(x))return 'Disponível no New Game+ para equipamentos Mítico ou superior.';
+ if(battle)return 'Encerre o combate.';
+ if(n>=ngTier46(owner))return 'Limite desta jornada atingido.';
+ if(owner.level<itemMin46(k))return 'Exige nível '+itemMin46(k);
+ if(itemCount(k)<2)return 'Exige uma cópia adicional.';
+ if(owner.sp<c.sp||owner.coins<c.coins)return 'Exige '+c.sp+' SP e '+c.coins+' moedas.';
+ return '';
+}
+window.ascend46=function(k){if(!p)return;let why=ascReason46(p,k);if(why)return say(why);
+ const owner=p,n=ascLevel46(p,k),cost=ascCost46(p,k);
+ modal11('Ascender '+ITEMS[k].name,'Consome uma cópia adicional, '+cost.sp+' SP e '+cost.coins+' moedas. +25% de atributos e poder da técnica própria por estágio. O original permanece.',()=>{
+  if(p!==owner||ascLevel46(p,k)!==n||ascReason46(p,k))return;
+  if(!take(k))return;p.sp-=cost.sp;p.coins-=cost.coins;p.ng46.ascended??={};p.ng46.ascended[k]=n+1;p.history.push('Ascendeu '+ITEMS[k].name+' +'+(n+1)+'.');save();render();say('Ascensão concluída!');
+ });
+};
+const oldEnemy46=enemyData;
+enemyData=function(boss){
+ const e=oldEnemy46(boss),m=enemyMultiplier46(p);
+ if(m===1)return e;
+ // Relic hunts were previously capped at 1000; let them track the new player level.
+ if(!boss&&p.level>1000&&e.l===1000){const r=p.level/e.l;e.l=p.level;e.max=Math.round(e.max*r);e.hp=e.max;e.atk=Math.round(e.atk*r);e.def=Math.round(e.def*r);}
+ e.max=Math.max(1,Math.round(e.max*m));e.hp=e.max;e.atk=Math.max(1,Math.round(e.atk*m));e.def=Math.round(e.def*m);e.ng46=ngTier46(p);
+ return e;
+};
+const oldStartSup46=window.startSupreme27;
+window.startSupreme27=function(id){
+ const prior=battle;
+ oldStartSup46(id);
+ if(battle&&battle!==prior&&battle.e.sup27===id&&ngTier46(p)){
+  const e=battle.e,m=enemyMultiplier46(p);e.max=Math.round(e.max*m);e.hp=e.max;e.baseAtk27=Math.round(e.baseAtk27*m);e.baseDef27=Math.round(e.baseDef27*m);
+  e.atk=Math.round(e.atk*m);e.def=Math.round(e.def*m);e.ng46=ngTier46(p);
+  render();
+ }
+};
+const oldEncounter46=encounter;
+encounter=function(isBoss){
+ if(!ngTier46(p))return oldEncounter46(isBoss);
+ if(battle||p.hp<=0)return say('Descanse antes de lutar.');
+ if(p.loot.length){say('Recolha ou descarte os espólios anteriores.');tab='inventory';render();return;}
+ if(p.scene)return say('Resolva o encontro narrado primeiro.');
+ if(isBoss&&(p.level<capLevel()||p.cleared>=Math.ceil(maxLevel46(p)/10)))return;
+ const e=enemyData(isBoss);battle={e,turn:1,cd:{},log:[e.name+' apareceu! · NG+'+ngTier46(p)+' · atributos ×'+enemyMultiplier46(p)],form:false,guard:false,ended:false,focus:0,izanagi:false,last:-1,repeat:0};
+ e.intent=intention(battle);tab='battle';render();
+};
+function reasonRebirth46(owner=p){
+ if(!owner)return 'Crie um personagem.';
+ if(ngTier46(owner)>=5)return 'Última jornada atingida.';
+ if(battle||owner.scene||owner.loot?.length||owner.raid44?.active||owner.hp<=0)return 'Encerre o combate, evento e espólios primeiro.';
+ if(owner.level<maxLevel46(owner))return 'Alcance Nv. '+maxLevel46(owner)+'.';
+ if((owner.raid44?.wins?.apocalypse45||0)<=(owner.ng46?.apocalypseBaseline||0))return 'Conclua Apocalipse Multiversal nesta jornada.';
+ return '';
+}
+function rebirth46(){
+ const why=reasonRebirth46(p);if(why)return say(why);
+ const owner=p,prev=ngTier46(owner),n=prev+1;
+ modal11('Iniciar New Game+'+n,'Sua jornada voltará ao Nv. 1. Guardiões e XP reiniciam; atributos, SP, equipamentos, inventário, DNAs, poderes, artes e histórico são preservados. Itens e poderes com requisitos ficarão inativos até recuperar o nível. A dificuldade aumenta permanentemente.',()=>{
+  if(owner!==p||ngTier46(p)!==prev||reasonRebirth46(p))return;
+  const old=p.ng46,baseline=p.raid44?.wins?.apocalypse45||0;
+  p.ng46={tier:n,apocalypseBaseline:baseline,ascended:{...(old?.ascended||{})},techniques:structuredClone(old?.techniques||{}),journeys:[...(old?.journeys||[]),{tier:prev,level:p.level,guardians:p.cleared}].slice(-5)};
+  p.level=1;p.cleared=0;p.xp=0;p.world=p.origin;p.zone=W[p.origin].zones[0];p.scene=null;p.loot=[];p.chapter=0;p.training=null;
+  for(const [slot,k] of Object.entries(p.equip||{}))if(!gearReady46(p,k))delete p.equip[slot];
+  p.hp=maxHp();p.en=maxEn();sync39(p);syncInnate41(p);p.history.push('Renascimento · New Game+'+n+' iniciado.');
+  tab='ng46';preview=null;save();render();say('New Game+'+n+' iniciado!');
+ });
+}
+window.rebirth46=rebirth46;
+// NG+ technique refinement uses the same validated combat-status engine as the forge.
+const TECH46={
+ weaken:{id:'weaken',turns:2,amount:15,chance:100,total:0,label:'Fraqueza · -15% dano inimigo por 2 turnos'},
+ vulnerable:{id:'vulnerable',turns:2,amount:15,chance:100,total:0,label:'Vulnerabilidade · -15% defesa por 2 turnos'},
+ blind:{id:'blind',turns:2,amount:0,chance:100,total:0,label:'Cegueira · reduz precisão por 2 turnos'},
+ slow:{id:'slow',turns:2,amount:0,chance:100,total:0,label:'Lentidão · reduz precisão por 2 turnos'},
+ drain:{id:'drain',turns:1,amount:10,chance:100,total:0,label:'Drenagem · 10 EN do alvo'},
+ shield:{id:'shield',turns:1,amount:0,chance:100,total:0,label:'Proteção · defende a próxima ação'},
+ buffAttack:{id:'buffAttack',turns:2,amount:15,chance:100,total:0,label:'Ataque aumentado · +15% por 2 turnos'},
+ regen:{id:'regen',turns:2,amount:8,chance:100,total:0,label:'Regeneração · 8% HP por turno, 2 turnos'}
+};
+const eligibleTech46=s=>!!s&&!s.supItem27&&!s.limitedItem44&&!s.innate41&&!['heal','shield','domain','stand'].includes(s.effect)&&(!s.custom39||s.forge39?.damageEnabled&&!s.recipe39?.effects?.some(x=>x.id==='domain'));
+function baseTechEffects46(s){return s.custom39?(s.forge39?.effects||[]).map(e=>e.id):s.effect==='none'?[]:[s.effect];}
+function techState46(owner,i){const s=owner.skills[i],a=owner.ng46?.techniques?.[i];return a?.name===s?.name?a.effects:[];}
+function techEffects46(owner,s){
+ if(!ngTier46(owner)||!eligibleTech46(s))return [];
+ const i=owner.skills.indexOf(s);if(i<0)return [];
+ const existing=baseTechEffects46(s),room=Math.max(0,AM_FORGE39.cap(owner.level).effects-existing.length);
+ return techState46(owner,i).filter(k=>Object.hasOwn(TECH46,k)&&!existing.includes(k)).slice(0,Math.min(room,ngTier46(owner))).map(k=>TECH46[k]);
+}
+function techReason46(owner,i,k){
+ const s=owner.skills[i],a=techState46(owner,i);
+ if(!ngTier46(owner)||!eligibleTech46(s)||!Object.hasOwn(TECH46,k))return 'Selecione uma técnica ofensiva compatível.';
+ if(battle)return 'Encerre o combate.';
+ if(skillReason46(owner,s))return skillReason46(owner,s);
+ if(a.length>=ngTier46(owner))return 'Limite de evolução deste NG+ atingido.';
+ if(a.includes(k)||baseTechEffects46(s).includes(k))return 'Efeito já presente.';
+ if(baseTechEffects46(s).length+a.length>=AM_FORGE39.cap(owner.level).effects)return 'Aumente seu nível para liberar outro efeito.';
+ const cost=15*(a.length+1);
+ if(owner.sp<cost||owner.coins<300*(a.length+1))return 'Exige '+cost+' SP e '+300*(a.length+1)+' moedas.';
+ return '';
+}
+let techPick46=0,techEffectPick46='weaken';
+window.pickTech46=function(i){techPick46=Number(i);render();};
+window.pickTechEffect46=function(k){if(Object.hasOwn(TECH46,k)){techEffectPick46=k;render();}};
+window.refineTech46=function(i,k){
+ if(!p||!Number.isInteger(i))return;
+ const why=techReason46(p,i,k);if(why)return say(why);
+ const owner=p,s=p.skills[i],n=techState46(p,i).length;
+ modal11('Evoluir '+s.name,'Adiciona '+TECH46[k].label+'. Custa '+15*(n+1)+' SP e '+300*(n+1)+' moedas. Efeitos de evolução têm intervalo de 3 turnos por técnica.',()=>{
+  if(p!==owner||p.skills[i]!==s||techState46(p,i).length!==n||techReason46(p,i,k))return;
+  const a=techState46(p,i);p.ng46.techniques??={};p.ng46.techniques[i]={name:s.name,effects:[...a,k]};
+  p.sp-=15*(n+1);p.coins-=300*(n+1);p.history.push('Evoluiu '+s.name+' — '+fx39[k][0]+'.');save();render();say('Técnica evoluída!');
+ });
+};
+function applyTech46(b,s){
+ const effects=techEffects46(p,s);if(!effects.length)return;
+ const i=p.skills.indexOf(s);b.techReady46??={};if((b.techReady46[i]||0)>b.turn)return;
+ b.techReady46[i]=b.turn+3;apply39(b,{forge39:{effects}});log('Evolução de técnica ativada.');
+}
+function techCard46(owner,s){
+ if(!ngTier46(owner)||!s)return '';const i=owner.skills.indexOf(s);if(i<0)return '';
+ const a=techState46(owner,i);if(!a.length)return '';
+ const active=techEffects46(owner,s).map(e=>e.id);
+ return '<small class="accent">Evolução: '+a.map(k=>esc(fx39[k][0])+(active.includes(k)?'':' (dormente)')).join(' · ')+'</small>';
+}
+function techUI46(){
+ if(!ngTier46(p))return '<h2>Evolução de técnicas</h2><div class="card">Disponível após o primeiro renascimento.</div>';
+ const candidates=p.skills.map((s,i)=>({s,i})).filter(x=>eligibleTech46(x.s));
+ if(!candidates.length)return '<h2>Evolução de técnicas</h2><div class="card">Nenhuma técnica ofensiva compatível.</div>';
+ if(!candidates.some(x=>x.i===techPick46))techPick46=candidates[0].i;
+ const s=p.skills[techPick46],why=techReason46(p,techPick46,techEffectPick46),a=techState46(p,techPick46);
+ return '<h2>Evolução de técnicas</h2><div class="card ng46-card"><p>Adicione efeitos exclusivos às técnicas ofensivas, respeitando os limites por nível. Cada NG+ permite um novo efeito por técnica; ativa após acertar, com intervalo de 3 turnos. Técnicas de itens evoluem pela ascensão.</p><label>Técnica</label><select onchange="pickTech46(this.value)">'+candidates.map(({s,i})=>'<option value="'+i+'" '+(i===techPick46?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select><label>Efeito</label><select onchange="pickTechEffect46(this.value)">'+Object.entries(TECH46).map(([k,e])=>'<option value="'+k+'" '+(k===techEffectPick46?'selected':'')+'>'+esc(e.label)+'</option>').join('')+'</select><p>Estágio '+a.length+'/'+ngTier46(p)+' · '+15*(a.length+1)+' SP · '+300*(a.length+1)+' moedas</p>'+techCard46(p,s)+btn('Evoluir técnica',"refineTech46("+techPick46+",'"+techEffectPick46+"')",!!why,!why)+(why?'<small style="display:block">'+esc(why)+'</small>':'')+'</div>';
+}
+function validTech46(q){
+ const x=q.ng46.techniques;if(x===undefined)return true;
+ if(!x||typeof x!=='object'||Array.isArray(x)||!Array.isArray(q.skills))return false;
+ return Object.entries(x).every(([i,a])=>/^\d+$/.test(i)&&Number(i)<q.skills.length&&a?.name===q.skills[i]?.name&&Array.isArray(a.effects)&&a.effects.length>=1&&a.effects.length<=q.ng46.tier&&new Set(a.effects).size===a.effects.length&&a.effects.every(k=>Object.hasOwn(TECH46,k))&&eligibleTech46(q.skills[i]));
+}
+function ngUI46(){
+ const n=ngTier46(p),why=reasonRebirth46(p),state=p.ng46,items=Object.keys(ITEMS).filter(k=>tierGear46(ITEMS[k])&&itemCount(k)>0);
+ const main='<h2>New Game+</h2><div class="card ng46-card"><h3>'+(n?'Jornada NG+'+n:'Jornada original')+'</h3><p>Nv. '+p.level+'/'+maxLevel46(p)+' · '+p.cleared+'/'+maxLevel46(p)/10+' guardiões · XP ×'+xpMultiplier46(p)+'</p><p>Inimigos ×'+enemyMultiplier46(p)+' · bônus permanente de dano, defesa, HP e energia ×'+power46(p).toFixed(2)+'</p><p class="muted">Conclua Apocalipse Multiversal nesta jornada e alcance o nível máximo. Renascimento preserva seus atributos, SP, inventário, técnicas, DNAs, artes e ascensões; volta ao Nv. 1.</p>'+btn(n===5?'Última jornada':'Iniciar NG+'+(n+1),'rebirth46()',!!why,!why)+(why?'<small style="display:block">'+esc(why)+'</small>':'')+'</div>';
+ const timeline='<div class="card"><h3>Progressão</h3><div class="ng46-table">'+NG46.map((lv,i)=>'<div class="stat"><b>'+(i?'NG+'+i:'Normal')+'</b><small>Nv. '+lv+' · Inimigos ×'+2**i+' · XP ×'+(i+1)+'</small>'+(i===n?'<span class="tag">Atual</span>':'')+'</div>').join('')+'</div></div>';
+ const asc='<h2>Ascensão de equipamentos</h2><p class="muted">Mítico, Limited, Infinity e Omniversal. +25% de atributos e poder da habilidade exclusiva por estágio. Máximo: estágio igual ao NG+ atual. Cada ascensão consome uma cópia adicional, SP e moedas.</p>'+(n?'<div class="skillgrid">'+(items.length?items.map(k=>{const x=ITEMS[k],a=ascLevel46(p,k),c=ascCost46(p,k),why=ascReason46(p,k);return '<div class="card ng46-card"><div class="gear-row11">'+itemIcon11(k)+'<div><b>'+esc(x.name)+'</b><br><small style="color:'+rarityColors[x.rarity]+'">'+esc(x.rarity)+' · +'+a+'/'+n+'</small></div></div><p>'+esc(gearInfo07(x))+'</p><small>Possui '+itemCount(k)+' · '+c.sp+' SP · '+c.coins+' moedas</small>'+btn('Ascender +'+(a+1),"ascend46('"+k+"')",!!why,!why)+(why?'<small style="display:block">'+esc(why)+'</small>':'')+'</div>'}).join(''):'<p>Nenhum equipamento compatível no inventário.</p>')+'</div>':'<div class="card">Disponível após o primeiro renascimento.</div>');
+ return main+timeline+asc+techUI46();
+}
+const beforeSide46=side;side=function(){
+ let h=beforeSide46();if(!ngTier46(p))return h;
+ const barOld=bar(p.xp,p.level===1000?1:xpNeed(p.level),'xp',p.level===1000?'Nível máximo':'Experiência');
+ const barNew=bar(p.xp,p.level>=maxLevel46(p)?1:xpNeed(p.level),'xp',p.level>=maxLevel46(p)?'Nível máximo':'Experiência');
+ return h.replace(barOld,barNew).replace('NÍVEL '+p.level,'NÍVEL '+p.level+' · NG+'+ngTier46(p));
+};
+const beforeWorld46=worldUI;
+worldUI=function(){
+ let h=beforeWorld46();if(!ngTier46(p))return h;
+ if(p.cleared>=100&&p.cleared<maxLevel46(p)/10&&p.level>=capLevel()&&!battle&&!p.scene&&!p.loot.length)
+  h=h.replace(/<button\b[^>]*onclick="encounter\(true\)"[^>]*>[\s\S]*?<\/button>/,btn('Desafiar guardião','encounter(true)',false,true));
+ if(p.cleared>=maxLevel46(p)/10)h=h.replace(/<button\b[^>]*onclick="encounter\(true\)"[^>]*>[\s\S]*?<\/button>/,btn('Todos os guardiões vencidos','encounter(true)',true));
+ return '<div class="card ng46-card"><b>New Game+'+ngTier46(p)+'</b> · Nv. '+p.level+'/'+maxLevel46(p)+' · Guardiões '+p.cleared+'/'+maxLevel46(p)/10+' · XP ×'+xpMultiplier46(p)+'</div>'+h;
+};
+const beforeBattle46=battleUI;battleUI=function(){
+ let h=beforeBattle46();if(!ngTier46(p)||!battle)return h;
+ h=h.replace(/<button\b[^>]*onclick="act\('skill',(\d+)\)"[^>]*>[\s\S]*?<\/button>/g,(html,i)=>{const s=p.skills[Number(i)],why=skillReason46(p,s);return why?'<button class="action" onclick="act(\'skill\','+i+')" disabled><span>'+esc(s.name)+'<small>'+esc(why)+'</small></span></button>':html;});
+ return '<div class="card ng46-card"><small>NG+'+ngTier46(p)+' · Inimigos ×'+enemyMultiplier46(p)+'</small></div>'+h;
+};
+const beforeValid46=valid;valid=function(q){
+ if(q?.ng46===undefined)return beforeValid46(q);
+ const g=q.ng46,t=g?.tier;
+ if(!Number.isInteger(t)||t<1||t>5||!Number.isInteger(q.level)||q.level<1||q.level>NG46[t]||!Number.isInteger(q.cleared)||q.cleared<0||q.cleared>NG46[t]/10||q.level>Math.min(NG46[t],(q.cleared+1)*10))return false;
+ if(!Number.isInteger(g.apocalypseBaseline)||g.apocalypseBaseline<0||g.apocalypseBaseline>(q.raid44?.wins?.apocalypse45||0))return false;
+ if(!g.ascended||typeof g.ascended!=='object'||Array.isArray(g.ascended)||!Object.entries(g.ascended).every(([k,n])=>Object.hasOwn(ITEMS,k)&&tierGear46(ITEMS[k])&&Number.isInteger(n)&&n>=1&&n<=t))return false;
+ if(!Array.isArray(g.journeys)||g.journeys.length!==t||!g.journeys.every((x,i)=>x.tier===i&&x.level===NG46[i]&&Number.isInteger(x.guardians)&&x.guardians>=0&&x.guardians<=NG46[i]/10))return false;
+ if(!validTech46(q))return false;
+ return beforeValid46({...q,level:Math.min(q.level,1000),cleared:Math.min(q.cleared,100)});
+};
+const beforeRender46=render;render=function(){
+ beforeRender46();if(!p)return;
+ document.querySelector('.tabs')?.insertAdjacentHTML('beforeend','<button class="'+(tab==='ng46'?'active':'')+'" onclick="go(\'ng46\')">New Game+</button>');
+ if(tab==='ng46'&&$('content'))$('content').innerHTML=ngUI46();
+};
+window.AM_NG46={tier:ngTier46,max:maxLevel46,xpMult:xpMultiplier46,enemyMult:enemyMultiplier46,power:power46,formReady:formReady46,formMin:formMin46,skillReason:skillReason46,skillPower:skillPower46,techApply:applyTech46,techEffects:techEffects46,techReason:techReason46,reason:reasonRebirth46,asc:ascLevel46,ascReason:ascReason46,ui:ngUI46};
+window.AM_JJK41.summonReason=summonReason41;
+const style46=document.createElement('style');style46.textContent='.ng46-card{border-top:2px solid #a88bff}.ng46-card .gear-row11{margin:8px 0}.ng46-card button{margin-top:8px}.ng46-table .stat{gap:8px;flex-wrap:wrap}';document.head.append(style46);
+// Existing HTML loads saves before this script. A prior schema rejects level >1000;
+// recover the exact stored save only after the expanded schema is available.
+if(!p){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved?.ng46&&valid(saved)){p=saved;battle=null;tab='world';initPlayer();p.hp=clamp(p.hp,1,maxHp());p.en=clamp(p.en,0,maxEn());save();}}catch{}}
+
+window.AM_BUILD='V46';window.AM_RELEASE='New Game+ · Renascimento e Ascensão';document.title='Anime Multiverse — V46 · New Game+';
 
 render();
 })();
