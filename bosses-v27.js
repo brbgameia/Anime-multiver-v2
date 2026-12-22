@@ -920,6 +920,28 @@ for(const e of visual15Entries.values()){
   if(valid16(art))visual15Builtins.set(e.key,art);
  }
 }
+const newCanon34={
+  "hxh|canon:Tonpa": "./assets-v27/canon-v34/hxh-tonpa.webp",
+  "hxh|canon:Hanzo": "./assets-v27/canon-v34/hxh-hanzo.webp",
+  "hxh|canon:Uvogin": "./assets-v27/canon-v34/hxh-uvogin.webp",
+  "hxh|canon:Feitan": "./assets-v27/canon-v34/hxh-feitan.webp",
+  "hxh|canon:Genthru": "./assets-v27/canon-v34/hxh-genthru.webp",
+  "hxh|canon:Morel": "./assets-v27/canon-v34/hxh-morel.webp",
+  "jojo|canon:Dio Brando": "./assets-v27/canon-v34/jojo-dio-brando.webp",
+  "jojo|canon:Straizo": "./assets-v27/canon-v34/jojo-straizo.webp",
+  "ds|canon:Demônio das mãos": "./assets-v27/canon-v34/ds-demonio-das-maos.webp",
+  "ds|canon:Kyogai": "./assets-v27/canon-v34/ds-kyogai.webp",
+  "ds|canon:Rui": "./assets-v27/canon-v34/ds-rui.webp",
+  "ds|canon:Enmu": "./assets-v27/canon-v34/ds-enmu.webp",
+  "jojo|canon:Wamuu": "./assets-v27/canon-v34/jojo-wamuu.webp",
+  "jojo|canon:Hol Horse": "./assets-v27/canon-v34/jojo-hol-horse.webp",
+  "naruto|canon:Shisui": "./assets-v27/canon-v34/naruto-shisui.webp",
+  "naruto|canon:Nagato": "./assets-v27/canon-v34/naruto-nagato.webp"
+};
+for(const [key,src] of Object.entries(newCanon34)){
+ if(!visual15Entries.has(key)||valid16(visual15Builtins.get(key)))continue;
+ canonicalPaths.set(key,src);visual15Builtins.set(key,src);
+}
 const oldResolve34=resolveEnemy15;
 resolveEnemy15=function(e){
  if(e.sup27||!e.canonName)return oldResolve34(e);
