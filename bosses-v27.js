@@ -899,8 +899,8 @@ battleUI=function(){
  return h;
 };
 // Existing V07/V09 action pipeline, with only the four modifiers substituted.
-function actCore36(type,index){let b=battle;if(!b||b.ended)return;const mods=activeFormStats36();let e=b.e,guard=false,dodge=false,skip=false,cast=false,infinity=false,oldCD={...b.cd},out=0,J=window.AM_JJK41;if(type==='skill'){let s=p.skills[index],F=window.AM_FORGE39,custom=!!s?.custom39;if(!s||b.cd[index]>0||p.en<costOf(s)||custom&&!F.can(b,s,index)||J?.skillReason(p,s)||s.innate41?.summon&&J?.summonReason(b,s.innate41.summon))return;p.en-=s.innate41?.summon?0:costOf(s);b.cd[index]=s.cd;cast=true;if(custom)F.record(b,index);let bonus=Math.floor((p.stats.agi+p.stats.ctl)/8)+((has('eye1')||has('observation'))?2:0)+p.implants.filter(x=>x.slot==='eye').length+(weaponEffect07()==='precision'?2:0),roll=roll20(),dc=5+(e.intent==='guard'?4:0)+Math.min(3,Math.floor(e.l/100)),focus=b.focus||0,base=custom?F.base(s):s.power+(s.kind==='physical'?p.stats.atk:p.stats.mag)*.82+p.level*.65+(s.kind==='physical'?gearStat07('dmg'):gearStat07('mag')*.82),dmg=Math.max(1,Math.round(base*(1+(s.kind==='physical'?mods.physical:mods.supernatural)/100)*(1+focus*.22)*(F?.attack(b)||1)-(F?F.def(b,e):e.def)*(s.supItem27&&window.AM_SUPREME27?.items[s.supItem27]?.rank===6?.25:weaponEffect07()==='pierce'?.6:1)));if(b.last===index)b.repeat++;else b.repeat=0;b.last=index;b.focus=0;if(s.innate41?.summon){if(!J?.summon(b,s.innate41.summon))return;}else if(s.innate41?.fixedDamage===700){e.hp=Math.max(0,e.hp-700);out=700;log(s.name+': 700 de dano fixo.');}else if(custom&&!s.forge39.damageEnabled){F.apply(b,s);log(s.name+' ativou seus efeitos.');}else if(s.effect==='heal'){let n=Math.min(maxHp()-p.hp,Math.round(base));p.hp+=n;log(s.name+' restaurou '+n+' HP.');sfx('heal')}else if(s.effect==='shield'){guard=true;if(s.innate41?.infinity)infinity=true;log(s.name+' ergueu uma proteção.')}else if(s.effect==='domain'&&!e.energy){log('O domínio não reconhece um alvo sem energia amaldiçoada.')}else if(e.logia&&s.kind==='physical'&&!has('armament')&&weaponEffect07()!=='seastone'){log('O ataque atravessou a Logia. Tente outra técnica.')}else if(e.spiritual&&s.kind==='physical'&&p.origin!=='bleach'&&p.equip.charm!=='charm'&&ITEMS[p.equip.charm]?.world!=='bleach'){log('O golpe não alcançou a entidade espiritual. Use um talismã ou energia compatível.')}else if(s.effect!=='domain'&&roll!==20&&(roll===1||roll+bonus+focus+(F?.hitBonus(b)||0)<dc)){log(`${s.name}: d20 ${roll} + ${bonus+focus} contra ${dc}. Errou!`)}else{if(roll===20){dmg=Math.round(dmg*1.5);log('20 natural! Acerto crítico.')}if(e.intent==='guard')dmg=Math.max(1,Math.round(dmg*.4));if(e.mechanic==='adaptação'||b.repeat>=2){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-b.repeat*.17)));if(b.repeat>=2)log('O inimigo antecipou a técnica repetida.')}if(custom)dmg=Math.min(s.forge39.directCap,dmg);e.hp=Math.max(0,e.hp-dmg);out=dmg;if(custom)F.apply(b,s);else if(weaponProc07(e,b,dmg))skip=true;log(`${s.name}: ${dmg} de dano (d20 ${roll}).`);if(s.innate41?.bleed)e.bleed=Math.max(e.bleed||0,s.innate41.bleed);if(s.effect==='burn')e.burn=3;if(s.effect==='poison')e.poison=3;if(['stun','time'].includes(s.effect)&&!e.stunImmune){skip=true;e.stunImmune=3;log('A ação inimiga foi interrompida.')}if(s.effect==='drain'){let n=Math.min(e.en,Math.max(4,Math.floor(s.cost/2)));e.en-=n;p.en=Math.min(maxEn(),p.en+n);log('Drenou '+n+' de energia.')}}}else if(type==='summon41'){if(!J?.summon(b,index))return;}else if(type==='dismiss41'){if(!J?.dismiss(b))return;}else if(type==='guard'){guard=true;b.focus=Math.min(2,(b.focus||0)+1);log('Defesa preparada. +1 foco.')}else if(type==='dodge'){dodge=true;log('Você prepara uma esquiva.')}else if(type==='focus'){b.focus=Math.min(2,(b.focus||0)+1);p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.1));log('Você concentra a energia e prepara o próximo golpe.')}else if(type==='recover'){p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.32+p.stats.rec*.4));log('Você recupera energia.')}else if(type==='potion'){if(!p.potions)return;p.potions--;p.hp=Math.min(maxHp(),p.hp+Math.ceil(maxHp()*.45));log('Usou uma poção.');sfx('heal')}else if(type==='izanagi'){let eye=p.implants.find(x=>x.slot==='armEye'&&!x.spent);if(!eye||p.origin!=='naruto'||p.en<25||b.izanagi)return;eye.spent=true;p.en-=25;b.izanagi=true;log('Izanagi preparado. Um Sharingan do braço foi sacrificado.')}else return;if(type!=='skill'){b.last=-1;b.repeat=0}for(let k of ['burn','poison','bleed'])if(e.hp>0&&e[k]>0){let n=Math.max(1,Math.round(e.max*(k==='burn'?.035:.025)));e.hp=Math.max(0,e.hp-n);e[k]--;log((k==='bleed'?'Sangramento':effectName(k))+' causou '+n+' de dano.')}
-const F=window.AM_FORGE39;F?.tick(b);const allyAction=J?.attack(b);if(allyAction?.skip)skip=true;if(e.sup27&&window.supremeAdvance27?.(e))skip=true;if(!skip&&e.hp>0&&F?.skip(b))skip=true;if(F?.shield(b))guard=true;if(e.hp>0&&!skip){let it=e.intent,damage=0;if(F?.silence(b)&&it==='heavy')it='strike';if(it==='guard'){log(e.name+' manteve a defesa.')}else if(it==='charge'){e.en=Math.min(100,e.en+30);log(e.name+' recuperou energia.')}else if(it==='heal'){let h=Math.min(e.max-e.hp,Math.ceil(e.max*(e.burn||(e.demon&&weaponEffect07()==='nichirin')?.025:.12)));e.hp+=h;log(e.name+' recuperou '+h+' HP.')}else{let heavy=it==='heavy'&&e.en>=20;if(heavy)e.en-=20;let mult=heavy?1.9:it==='feint'?.9:1;let domain=heavy&&e.mechanic==='domínio';if(domain&&(!(window.AM_DNA40?.hasWorld(p,'jjk')||p.origin==='jjk')||has('heaven')||window.AM_DNA40?.hasRace(p,'jjk','Humano sem energia amaldiçoada'))){mult=1;log('O acerto garantido não reconhece sua energia; o adversário usa um golpe comum.')}const ally=J?.target(b,domain);let r=roll20(),ev=7+Math.min(5,Math.floor((ally?ally.stats.agi:p.stats.agi)/8));if(dodge&&!ally)ev+=7;ev+=F?.accuracy(b)||0;let dodged=!domain&&r!==20&&(r===1||r<ev);if(dodged)log(`${e.name} errou (d20 ${r}, defesa ${ev}).`);else{if(ally){damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)-(ally.stats.def+ally.stats.res*.45)*.4)*(r===20?1.4:1)));J.damage(b,ally,damage);}else{damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)-(p.stats.def*(1+mods.defense/100)+p.stats.res*(1+mods.resistance/100)*.45)*.4-(gearStat07('def')*(1+mods.defense/100)+(gearStat07('res')*(1+mods.resistance/100)*(heavy?.65:.2)))*.4)*(infinity?.10:guard?(it==='feint'?.6:.25):1)*(r===20?1.4:1)));if(b.izanagi){b.izanagi=false;damage=0;log('Izanagi reescreveu o dano recebido.')}p.hp=Math.max(0,p.hp-damage);log(`${e.name} ${heavy?'executou '+(e.mechanic||'um golpe pesado'):'atacou'}: ${damage} de dano.`);if(heavy&&damage>0&&e.sup27)window.supremeStrike27?.(e,damage,guard)}}}}else if(skip)log('O adversário não conseguiu agir.');F?.end(b);J?.end(b);if(e.stunImmune>0)e.stunImmune--;if(b.form){let c=Math.ceil(maxEn()*.08);if(p.en<c){b.form=false;log('A forma terminou por falta de energia.')}else p.en-=c}p.en=Math.min(maxEn(),p.en+Math.max(1,Math.floor(maxEn()*.02+p.stats.rec*.1)));Object.keys(oldCD).forEach(i=>{if(!(type==='skill'&&String(index)===i))b.cd[i]=Math.max(0,oldCD[i]-1)});b.turn++;if(e.hp<=0){b.ended=true;let xp=e.l*(e.boss?8:1);if(e.sup27){window.supremeWin27(e)}else if(e.boss){p.cleared++;p.history.push('Derrotou '+e.name+'.');p.zone=W[p.world].zones[Math.min(9,Math.floor(p.cleared/10))];p.potions+=2}p.coins+=e.l*(e.boss?5:1);p.kills++;p.questKills++;let lv=gainXp(xp);p.loot=lootTable(e);log(`Vitória! +${xp} XP. ${lv?'+'+lv*3+' SP. ':''}${p.loot.length?'Espólios disponíveis.':'Nenhum espólio desta vez.'}`)}else if(p.hp<=0){b.ended=true;log('Você caiu. Um aliado o levará à cidade.')}else e.intent=intention(b);save();render();if(cast){$('playerSprite')?.classList.add('cast');if(out)$('enemySprite')?.classList.add('hit');sfx(out?'hit':'heal')}}
+function actCore36(type,index){let b=battle;if(!b||b.ended)return;const mods=activeFormStats36();let e=b.e,guard=false,dodge=false,skip=false,cast=false,infinity=false,oldCD={...b.cd},out=0,J=window.AM_JJK41,D=window.AM_DOMAIN44;if(type==='skill'){let s=p.skills[index],F=window.AM_FORGE39,custom=!!s?.custom39;if(!s||b.cd[index]>0||p.en<costOf(s)||custom&&!F.can(b,s,index)||J?.skillReason(p,s)||s.innate41?.summon&&J?.summonReason(b,s.innate41.summon))return;p.en-=s.innate41?.summon?0:costOf(s);b.cd[index]=s.cd;cast=true;if(custom)F.record(b,index);let bonus=Math.floor((p.stats.agi+p.stats.ctl)/8)+((has('eye1')||has('observation'))?2:0)+p.implants.filter(x=>x.slot==='eye').length+(weaponEffect07()==='precision'?2:0),roll=roll20(),dc=5+(e.intent==='guard'?4:0)+Math.min(3,Math.floor(e.l/100)),focus=b.focus||0,base=custom?F.base(s):s.power+(s.kind==='physical'?p.stats.atk:p.stats.mag)*.82+p.level*.65+(s.kind==='physical'?gearStat07('dmg'):gearStat07('mag')*.82),dmg=Math.max(1,Math.round(base*(1+(s.kind==='physical'?mods.physical:mods.supernatural)/100)*(1+focus*.22)*(F?.attack(b)||1)*(D?.attack(b)||1)-(F?F.def(b,e):e.def)*(D?.def(b)??1)*(s.supItem27&&window.AM_SUPREME27?.items[s.supItem27]?.rank===6?.25:weaponEffect07()==='pierce'?.6:1)));if(b.last===index)b.repeat++;else b.repeat=0;b.last=index;b.focus=0;if(s.innate41?.summon){if(!J?.summon(b,s.innate41.summon))return;}else if(s.innate41?.fixedDamage===700){e.hp=Math.max(0,e.hp-700);out=700;log(s.name+': 700 de dano fixo.');}else if(custom&&!s.forge39.damageEnabled){F.apply(b,s);log(s.name+' ativou seus efeitos.');}else if(s.effect==='heal'){let n=Math.min(maxHp()-p.hp,Math.round(base));p.hp+=n;log(s.name+' restaurou '+n+' HP.');sfx('heal')}else if(s.effect==='shield'){guard=true;if(norm(s.name)==='dominio simples')b.simpleDomain44=true;if(s.innate41?.infinity)infinity=true;log(s.name+' ergueu uma proteção.')}else if(s.effect==='domain'&&!e.energy){log('O domínio não reconhece um alvo sem energia amaldiçoada.')}else if(e.logia&&s.kind==='physical'&&!has('armament')&&weaponEffect07()!=='seastone'){log('O ataque atravessou a Logia. Tente outra técnica.')}else if(e.spiritual&&s.kind==='physical'&&p.origin!=='bleach'&&p.equip.charm!=='charm'&&ITEMS[p.equip.charm]?.world!=='bleach'){log('O golpe não alcançou a entidade espiritual. Use um talismã ou energia compatível.')}else if(s.effect!=='domain'&&roll!==20&&(roll===1||roll+bonus+focus+(F?.hitBonus(b)||0)<dc)){log(`${s.name}: d20 ${roll} + ${bonus+focus} contra ${dc}. Errou!`)}else{if(roll===20){dmg=Math.round(dmg*1.5);log('20 natural! Acerto crítico.')}if(e.intent==='guard')dmg=Math.max(1,Math.round(dmg*.4));if(e.mechanic==='adaptação'||b.repeat>=2){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-b.repeat*.17)));if(b.repeat>=2)log('O inimigo antecipou a técnica repetida.')}if(custom)dmg=Math.min(s.forge39.directCap,dmg);e.hp=Math.max(0,e.hp-dmg);out=dmg;if(custom)F.apply(b,s);else if(weaponProc07(e,b,dmg))skip=true;log(`${s.name}: ${dmg} de dano (d20 ${roll}).`);if(s.innate41?.bleed)e.bleed=Math.max(e.bleed||0,s.innate41.bleed);if(s.effect==='burn')e.burn=3;if(s.effect==='poison')e.poison=3;if(['stun','time'].includes(s.effect)&&!e.stunImmune){skip=true;e.stunImmune=3;log('A ação inimiga foi interrompida.')}if(s.effect==='drain'){let n=Math.min(e.en,Math.max(4,Math.floor(s.cost/2)));e.en-=n;p.en=Math.min(maxEn(),p.en+n);log('Drenou '+n+' de energia.')}}}else if(type==='domain44'){if(!D?.cast(b,p.skills[index]))return;}else if(type==='summon41'){if(!J?.summon(b,index))return;}else if(type==='dismiss41'){if(!J?.dismiss(b))return;}else if(type==='guard'){guard=true;b.focus=Math.min(2,(b.focus||0)+1);log('Defesa preparada. +1 foco.')}else if(type==='dodge'){dodge=true;log('Você prepara uma esquiva.')}else if(type==='focus'){b.focus=Math.min(2,(b.focus||0)+1);p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.1));log('Você concentra a energia e prepara o próximo golpe.')}else if(type==='recover'){p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.32+p.stats.rec*.4));log('Você recupera energia.')}else if(type==='potion'){if(!p.potions)return;p.potions--;p.hp=Math.min(maxHp(),p.hp+Math.ceil(maxHp()*.45));log('Usou uma poção.');sfx('heal')}else if(type==='izanagi'){let eye=p.implants.find(x=>x.slot==='armEye'&&!x.spent);if(!eye||p.origin!=='naruto'||p.en<25||b.izanagi)return;eye.spent=true;p.en-=25;b.izanagi=true;log('Izanagi preparado. Um Sharingan do braço foi sacrificado.')}else return;if(type!=='skill'){b.last=-1;b.repeat=0}for(let k of ['burn','poison','bleed'])if(e.hp>0&&e[k]>0){let n=Math.max(1,Math.round(e.max*(k==='burn'?.035:.025)));e.hp=Math.max(0,e.hp-n);e[k]--;log((k==='bleed'?'Sangramento':effectName(k))+' causou '+n+' de dano.')}
+const F=window.AM_FORGE39;F?.tick(b);if(D?.tick(b,skip))skip=true;const allyAction=J?.attack(b);if(allyAction?.skip)skip=true;if(e.sup27&&window.supremeAdvance27?.(e))skip=true;if(!skip&&e.hp>0&&F?.skip(b))skip=true;if(F?.shield(b))guard=true;if(e.hp>0&&!skip){let it=e.intent,damage=0;if((F?.silence(b)||D?.silence(b))&&it==='heavy')it='strike';if(it==='guard'){log(e.name+' manteve a defesa.')}else if(it==='charge'){e.en=Math.min(100,e.en+30);log(e.name+' recuperou energia.')}else if(it==='heal'){let h=Math.min(e.max-e.hp,Math.ceil(e.max*(e.burn||(e.demon&&weaponEffect07()==='nichirin')?.025:.12)));e.hp+=h;log(e.name+' recuperou '+h+' HP.')}else{let heavy=it==='heavy'&&e.en>=20;if(heavy)e.en-=20;let mult=heavy?1.9:it==='feint'?.9:1;let domain=heavy&&e.mechanic==='domínio';if(domain&&(!(window.AM_DNA40?.hasWorld(p,'jjk')||p.origin==='jjk')||has('heaven')||window.AM_DNA40?.hasRace(p,'jjk','Humano sem energia amaldiçoada'))){mult=1;log('O acerto garantido não reconhece sua energia; o adversário usa um golpe comum.')}const ally=J?.target(b,domain);let r=roll20(),ev=7+Math.min(5,Math.floor((ally?ally.stats.agi:p.stats.agi)/8));if(dodge&&!ally)ev+=7;ev+=(F?.accuracy(b)||0)+(D?.accuracy(b)||0);let dodged=!domain&&r!==20&&(r===1||r<ev);if(dodged)log(`${e.name} errou (d20 ${r}, defesa ${ev}).`);else{if(ally){damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)-(ally.stats.def+ally.stats.res*.45)*.4)*(r===20?1.4:1)));J.damage(b,ally,damage);}else{damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)*(D?.enemyScale(b)??1)-(p.stats.def*(1+mods.defense/100)+p.stats.res*(1+mods.resistance/100)*.45)*.4-(gearStat07('def')*(1+mods.defense/100)+(gearStat07('res')*(1+mods.resistance/100)*(heavy?.65:.2)))*.4)*(infinity?.10:guard?(it==='feint'?.6:.25):1)*(r===20?1.4:1)));if(b.izanagi){b.izanagi=false;damage=0;log('Izanagi reescreveu o dano recebido.')}p.hp=Math.max(0,p.hp-damage);log(`${e.name} ${heavy?'executou '+(e.mechanic||'um golpe pesado'):'atacou'}: ${damage} de dano.`);if(heavy&&damage>0&&e.sup27)window.supremeStrike27?.(e,damage,guard)}}}}else if(skip)log('O adversário não conseguiu agir.');F?.end(b);J?.end(b);D?.end(b);if(e.stunImmune>0)e.stunImmune--;if(b.form){let c=Math.ceil(maxEn()*.08);if(p.en<c){b.form=false;log('A forma terminou por falta de energia.')}else p.en-=c}p.en=Math.min(maxEn(),p.en+Math.max(1,Math.floor(maxEn()*.02+p.stats.rec*.1)));Object.keys(oldCD).forEach(i=>{if(!(type==='skill'&&String(index)===i))b.cd[i]=Math.max(0,oldCD[i]-1)});b.turn++;if(e.hp<=0){b.ended=true;let xp=e.l*(e.boss?8:1);if(e.sup27){window.supremeWin27(e)}else if(e.boss){p.cleared++;p.history.push('Derrotou '+e.name+'.');p.zone=W[p.world].zones[Math.min(9,Math.floor(p.cleared/10))];p.potions+=2}p.coins+=e.l*(e.boss?5:1);if(!b.raid44){p.kills++;p.questKills++;}let lv=gainXp(xp);p.loot=lootTable(e);log(`Vitória! +${xp} XP. ${lv?'+'+lv*3+' SP. ':''}${p.loot.length?'Espólios disponíveis.':'Nenhum espólio desta vez.'}`)}else if(p.hp<=0){b.ended=true;log('Você caiu. Um aliado o levará à cidade.')}else e.intent=intention(b);save();render();if(cast){$('playerSprite')?.classList.add('cast');if(out)$('enemySprite')?.classList.add('hit');sfx(out?'hit':'heal')}}
 act=function(type,index){if(!battle||battle.ended)return;let oldTurn=battle.turn,oldHP=p.hp,oldEnemy=battle.e.hp,skill=p.skills[index];if(type==='skill'&&!p.activeSkills.includes(index))return;actCore36(type,index);if(!battle||battle.turn===oldTurn&&!battle.ended)return;let a=$('playerSprite'),b=$('enemySprite');if(type==='skill')a?.classList.add(skill?.kind==='physical'?'lunge09':'cast09');else if(type==='guard'||type==='dodge')a?.classList.add(type==='guard'?'guard09':'dodge09');else a?.classList.add('cast09');if(battle.e.hp<oldEnemy)b?.classList.add('hurt09');if(p.hp<oldHP)a?.classList.add('hurt09');if(battle.ended)(p.hp<=0?a:b)?.classList.add('defeat09')};
 const beforeAct28=act;
 act=function(type,index){
@@ -1029,6 +1029,7 @@ render=function(){
   amConnectTimer30=setTimeout(()=>{amConnectTimer30=null;connectAuto30(false)},0)
  }return out;
 };
+window.AM_CLOUD44={forge:async(data)=>{const cfg=cfg29();if(!cfg)throw Error('IA não conectada');return (await cloud29(cfg,'/forge',data)).recipe;}};
 window.AM_AUTO30={endpoint:AM_PUBLIC30+'/api/appearance',status:()=>({state:amState30,error:amError30})};
 
 window.AM_BUILD=VERSION;window.AM_RELEASE='Transformações · alta qualidade';document.title='Anime Multiverse — V32 · Alta qualidade';render();
@@ -1624,7 +1625,7 @@ async function interpret39(useLocal=false){
  try{
   let result;
   if(useLocal){const raw=await modelText(system,JSON.stringify(data));result=JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));}
-  else{const cfg=cfg29();if(!cfg)throw Error('IA não conectada');result=(await cloud29(cfg,'/forge',data)).recipe;}
+  else{result=await window.AM_CLOUD44.forge(data);}
   if(!result||!Array.isArray(result.effects))throw Error('Resposta inválida');
   if(p===owner&&!battle&&JSON.stringify(getInput39())===JSON.stringify(input))propose39(input,result,'Descrição interpretada pela IA; números e limites conferidos pelo jogo.');
  }catch{if(p===owner&&!battle&&JSON.stringify(getInput39())===JSON.stringify(input))propose39(input,null,'IA indisponível ou sem cota. Análise offline aplicada; confira as condições.');}
@@ -2131,7 +2132,212 @@ const style43=document.createElement('style');
 style43.textContent='.arena09.am43-wide{grid-template-columns:minmax(0,1fr) minmax(0,var(--am43-enemy,1fr))!important}.arena09.am43-wide .fighter{min-width:0}.arena09.am43-wide #enemySprite .enemy14{width:100%;max-width:100%;object-fit:contain;object-position:center bottom}@media(max-width:600px){.arena09.am43-wide{grid-template-columns:minmax(0,1fr) minmax(0,var(--am43-mobile,1fr))!important;gap:6px}.arena09.am43-wide .fighter{padding:6px}}';
 document.head.append(style43);
 window.AM_SIZE43={ratios:enemyRatios43,fit:enemyArena43};
-window.AM_BUILD='V43';window.AM_RELEASE='Sprites proporcionais · Infinity 16%';document.title='Anime Multiverse — V43 · Supremos';
+// V44 — multiverse raid expeditions and independent domain battles.
+const RAID44={
+ rift:{name:'Ruptura dos Portais',min:750,bosses:['naruto_600','op_600','jjk_750'],item:'limited44_blade'},
+ eclipse:{name:'Eclipse dos Mundos',min:900,bosses:['ds_750','bleach_900','jojo_900','db_900'],item:'limited44_armor'},
+ genesis:{name:'Colapso do Multiverso',min:1000,bosses:['hxh_1000','naruto_1000','jjk_1000','op_1000','db_1000'],item:'limited44_compass'}
+};
+const limited44={
+ limited44_blade:{name:'Lâmina da Fenda Dimensional',slot:'weapon',dmg:305,mag:0,def:0,res:0,kind:'physical',power:1820,cost:72,cd:5,effect:'none',attack:'Ruptura entre Mundos',icon:'blade',raid:'rift',desc:'Corta a fronteira entre dimensões. Técnica de grande dano e penetração de defesa.'},
+ limited44_armor:{name:'Égide do Eclipse',slot:'armor',dmg:0,mag:0,def:325,res:244,kind:'magic',power:1900,cost:76,cd:6,effect:'stun',attack:'Pulso do Eclipse',icon:'armor',raid:'eclipse',desc:'Armadura que libera um impacto cósmico capaz de interromper o inimigo.'},
+ limited44_compass:{name:'Bússola do Multiverso',slot:'charm',dmg:0,mag:375,def:0,res:0,kind:'magic',power:2130,cost:85,cd:5,effect:'drain',attack:'Convergência de Universos',icon:'compass',raid:'genesis',desc:'Canaliza uma convergência dimensional de grande dano e drena energia do alvo.'}
+};
+rarityColors.Limited='#f4d884';
+if(!RARITIES.includes('Limited'))RARITIES.splice(RARITIES.indexOf('Infinity'),0,'Limited');
+for(const [k,x] of Object.entries(limited44)){
+ const r=RAID44[x.raid];
+ ITEMS[k]={name:x.name,rarity:'Limited',rank:5.5,slot:x.slot,dmg:x.dmg,mag:x.mag,def:x.def,res:x.res,effect:x.slot==='weapon'?'pierce':'none',min:r.min,desc:x.desc,sources:['Raid: '+r.name],limited44:true,raid44:x.raid,skill:{name:x.attack,kind:x.kind,power:x.power,cost:x.cost,cd:x.cd,effect:x.effect,source:'multiverse',desc:x.desc+' Exige o item Limited equipado.'}};
+}
+const iconBefore44=itemIcon11;itemIcon11=function(k){return limited44[k]?'<img class="item-icon11 icon14 illustrated22 limited44-icon" src="./assets-v27/itens/limited-v44/'+limited44[k].icon+'.webp" alt="'+esc(ITEMS[k].name)+'" draggable="false">':iconBefore44(k);};
+const infoBefore44=gearInfo07;gearInfo07=function(x){return x?.limited44?[infoBefore44(x),x.skill.name+' · '+x.skill.power+' poder · '+x.skill.cost+' EN · '+x.skill.cd+' CD · Nv. '+x.min].filter(Boolean).join(' · '):infoBefore44(x);};
+const sourceBefore44=sourceLabel08;sourceLabel08=x=>x?.limited44?x.sources[0]+' · exclusivo de conclusão':sourceBefore44(x);
+const priceBefore44=sellPrice11;sellPrice11=k=>limited44[k]?Math.round(ITEMS[k].min*2):priceBefore44(k);
+const useBefore44=useItem;useItem=function(k){
+ const x=ITEMS[k];if(!x?.limited44)return useBefore44(k);
+ if(!p||battle||!itemCount(k))return;
+ if(p.level<x.min)return say('Exige nível '+x.min);
+ let i=p.skills.findIndex(s=>s.limitedItem44===k);
+ if(i<0&&p.skills.length>=120)return say('Biblioteca de técnicas cheia.');
+ p.equip[x.slot]=k;if(i<0){p.skills.push({...x.skill,limitedItem44:k});i=p.skills.length-1;}
+ if(p.activeSkills.includes(null)&&!p.activeSkills.includes(i))p.activeSkills[p.activeSkills.indexOf(null)]=i;
+ save();render();say(x.name+' equipado. Técnica exclusiva na aba Habilidades.');
+};
+const costBefore44=costOf;costOf=s=>s?.limitedItem44&&!Object.values(p.equip).includes(s.limitedItem44)?maxEn()+1:costBefore44(s);
+const cardBefore44=skillCard;skillCard=s=>cardBefore44(s)+(s?.limitedItem44?'<small class="gold">'+esc(Object.values(p.equip).includes(s.limitedItem44)?'Limited · técnica exclusiva':'Equipe '+ITEMS[s.limitedItem44]?.name+' para usar.')+'</small>':'');
+function syncLimited44(owner){if(!owner)return;for(const s of owner.skills){const x=ITEMS[s.limitedItem44];if(x?.limited44)Object.assign(s,x.skill);}}
+function raidState44(owner=p){if(!owner.raid44||typeof owner.raid44!=='object')owner.raid44={wins:{},active:null};owner.raid44.wins??={};return owner.raid44;}
+function raidReason44(id){const r=RAID44[id];if(!r)return 'Raid inválida';if(!p||battle||p.scene||p.loot.length||p.hp<=0||raidState44().active)return 'Termine o combate, evento ou espólios antes.';return p.level<r.min?'Exige nível '+r.min:'';}
+function restoreRaid44(owner=p){const s=raidState44(owner),a=s.active;if(!a)return;owner.world=a.home.world;owner.zone=a.home.zone;s.active=null;}
+function startStage44(){
+ const a=raidState44().active,r=RAID44[a?.id],boss=AM_SUPREME27.data[r?.bosses[a?.step]];if(!a||!boss)return false;
+ p.world=boss.w;p.zone=W[boss.w].zones[Math.min(9,Math.floor(p.cleared/10))];
+ startSupreme27(boss.id);
+ if(!battle)return false;
+ battle.raid44={id:a.id,step:a.step,won:false,reward:false};save();render();return true;
+}
+window.startRaid44=function(id){
+ const why=raidReason44(id);if(why)return say(why);
+ const s=raidState44();s.active={id,step:0,home:{world:p.world,zone:p.zone}};
+ if(!startStage44()){restoreRaid44();save();return say('Não foi possível iniciar a raid.');}
+};
+const winBefore44=window.supremeWin27;
+window.supremeWin27=function(e){
+ const a=battle?.raid44;if(!a)return winBefore44(e);
+ if(a.won)return;a.won=true;
+ const r=RAID44[a.id];p.history.push('Raid '+r.name+': derrotou '+e.name+'.');
+ if(a.step===r.bosses.length-1){const state=raidState44(),n=(state.wins[a.id]||0)+1;state.wins[a.id]=n;a.reward=n===1||Math.random()<.25;p.history.push('Concluiu '+r.name+'.');log('Raid concluída! '+(a.reward?'Espólio Limited encontrado.':'Nenhum Limited nesta repetição.'));}
+};
+const lootBefore44=lootTable;lootTable=function(e){const a=battle?.raid44;if(a&&battle.e===e){return a.reward?[RAID44[a.id].item]:[];}return lootBefore44(e);};
+const endBefore44=endBattle;
+endBattle=function(){
+ const b=battle,a=b?.raid44;if(!a||!b.ended)return endBefore44();
+ const state=raidState44(),r=RAID44[a.id],won=a.won&&b.e.hp<=0&&p.hp>0;
+ if(won&&a.step<r.bosses.length-1&&state.active?.id===a.id){
+  battle=null;state.active.step=a.step+1;
+  p.hp=Math.min(maxHp(),p.hp+Math.ceil(maxHp()*.20));p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.20));
+  if(startStage44()){log('Entre etapas: recuperou 20% da vida e energia máximas.');render();return;}
+ }
+ restoreRaid44();battle=null;if(p.hp<=0){p.hp=Math.max(1,Math.floor(maxHp()*.25));p.en=Math.max(p.en,Math.floor(maxEn()*.25));}
+ tab='raids44';save();render();
+};
+window.abandonRaid44=function(){if(!battle?.raid44)return;const owner=p,b=battle;modal11('Abandonar raid','Perde o progresso da sequência e não recebe a recompensa final.',()=>{if(owner!==p||battle!==b)return;restoreRaid44();battle=null;tab='raids44';save();render();say('Raid abandonada.');});};
+function raidUI44(){
+ return '<h2>Raids multiversais</h2><p class="muted">Supremos de mundos diferentes em sequência, todas as três fases. Entre etapas: +20% de HP e energia máximos. Sem espólios individuais; o Limited é garantido na primeira conclusão e tem 25% de chance nas seguintes.</p><div class="skillgrid">'+Object.entries(RAID44).map(([id,r])=>{const x=ITEMS[r.item],why=raidReason44(id);return '<div class="card limited44-card"><small class="gold">RAID · NV. '+r.min+'</small><h3>'+esc(r.name)+'</h3><p>'+r.bosses.map(k=>esc(AM_SUPREME27.data[k].name)+' (Nv. '+AM_SUPREME27.data[k].l+')').join(' → ')+'</p><small>Conclusões: '+(raidState44().wins[id]||0)+'</small><div class="gear-row11">'+itemIcon11(r.item)+'<div><b>'+esc(x.name)+'</b><br><small class="gold">Limited · '+esc(x.skill.name)+'</small></div></div><p class="muted">'+esc(gearInfo07(x))+'</p>'+btn(why||'Iniciar raid',"startRaid44('"+id+"')",!!why,!why)+'</div>';}).join('')+'</div>';
+}
+function raidPanel44(b){const a=b?.raid44;if(!a)return '';const r=RAID44[a.id];return '<div class="card limited44-card"><small class="gold">RAID MULTIVERSAL · '+(a.step+1)+'/'+r.bosses.length+'</small><h3>'+esc(r.name)+'</h3><p>'+r.bosses.map((k,i)=>(i<a.step?'✓ ':i===a.step?'► ':'')+esc(AM_SUPREME27.data[k].name)).join(' · ')+'</p>'+(!b.ended?btn('Abandonar raid','abandonRaid44()'):'<small>'+esc(a.won&&a.step<r.bosses.length-1?'Continuar para o próximo Supremo · +20% HP/EN':'Encerrar raid')+'</small>')+'</div>';}
+window.AM_RAID44={data:RAID44,items:limited44,start:startRaid44,reason:raidReason44,state:raidState44,restore:restoreRaid44};
+
+// Custom domains: the existing cloud forge supplies a structured recipe, while
+// the game enforces damage, energy, duration and effect limits locally.
+const DOMAIN44_EFFECTS={burn:'Queimadura',poison:'Veneno',bleed:'Sangramento',stun:'Atordoamento',freeze:'Congelamento',time:'Parada temporal',confusion:'Confusão',silence:'Silêncio',weaken:'Fraqueza',vulnerable:'Vulnerabilidade',blind:'Cegueira',slow:'Lentidão',drain:'Drenagem',heal:'Cura',regen:'Regeneração',shield:'Proteção',buffAttack:'Ataque aumentado',buffDefense:'Defesa aumentada',buffSpeed:'Agilidade aumentada'};
+const HAS_DOMAIN44=owner=>cursed41(owner)&&ownJJK41(owner,'domain');
+const domainCost44=owner=>Math.max(1,Math.ceil((100+owner.stats.en*5)*.30));
+function duration44(desc){const t=norm(desc),m=t.match(/(?:dominio\s+(?:dura|durante)|duracao\s*(?:de|:)?|mantem\s+(?:por)?)[^0-9]{0,10}(\d+)\s*turno/);return m?clamp(Number(m[1]),2,4):3;}
+function domainBudget44(owner,profile){
+ const cap=AM_FORGE39.cap(owner.level),recipe=profile.recipe,base=budget39(owner,recipe),arr=recipe.effects.filter(e=>Object.hasOwn(DOMAIN44_EFFECTS,e.id)).slice(0,cap.effects);
+ const effects=arr.map(e=>({id:e.id,turns:clamp(Number(e.turns)||profile.duration,1,profile.duration),amount:clamp(Number(e.amount)||25,1,['heal','regen'].includes(e.id)?12:e.id==='drain'?20:35),chance:clamp(Number(e.chance)||100,1,100)}));
+ const hasDOT=effects.some(e=>['burn','poison','bleed'].includes(e.id));
+ const total=Math.min(cap.damage,Math.max(0,base.power)+(hasDOT?Math.floor(cap.damage*(recipe.damage?.20:.60)):0));
+ return {name:profile.name,desc:profile.desc,duration:profile.duration,effects,total,mode:profile.mode||'offline',unmapped:Array.isArray(recipe.unmapped)?recipe.unmapped.slice(0,10):[],cost:domainCost44(owner)};
+}
+function buildDomain44(owner,name,desc,ai=null,mode='offline'){
+ if(!HAS_DOMAIN44(owner))return {reason:'Desbloqueie Expansão de domínio de Jujutsu.'};
+ if(!name||name.length>55||!desc||desc.length>900)return {reason:'Nome de até 55 e descrição de até 900 caracteres.'};
+ const z=AM_FORGE39.build(owner,'Expansão de domínio. '+desc,name,ai);if(z.reason)return {reason:z.reason};
+ const duration=duration44(desc);
+ const recipe={...z.recipe39,effects:z.recipe39.effects.filter(e=>Object.hasOwn(DOMAIN44_EFFECTS,e.id)).slice(0,19)};
+ if(!recipe.damage&&!recipe.effects.length)return {reason:'Descreva dano ou pelo menos um efeito de combate.'};
+ const profile={name,desc,duration,recipe,mode};return {profile,spec:domainBudget44(owner,profile)};
+}
+function defaultDomain44(owner){const cap=AM_FORGE39.cap(owner.level);return {name:'Barreira amaldiçoada',desc:'Expansão básica: acerto garantido e enfraquecimento do adversário.',duration:3,effects:[{id:'weaken',amount:15,turns:3,chance:100}],total:Math.floor(cap.damage*.60),cost:domainCost44(owner),mode:'padrão'};}
+function domainSpec44(owner=p){return owner.domain44?domainBudget44(owner,owner.domain44):defaultDomain44(owner);}
+let domainDraft44=null,domainPending44=false;
+const domainText44=s=>s.effects.map(e=>DOMAIN44_EFFECTS[e.id]+' · '+e.turns+' turno(s)'+(e.chance<100?' · '+e.chance+'% chance':'')+(['heal','regen','shield','weaken','vulnerable','drain','buffAttack','buffDefense'].includes(e.id)?' · até '+e.amount+'%':'')).join(' | ');
+function specCard44(s){return '<div class="card domain44-card"><h3>'+esc(s.name)+'</h3><p>'+esc(s.desc)+'</p><small class="gold">'+s.total+' dano total garantido · '+s.duration+' turnos · '+s.cost+' EN (30% da energia máxima) · 1 expansão/combate</small><p class="muted">'+esc(domainText44(s)||'Sem efeitos adicionais')+'</p><small>Interpretação: '+esc(s.mode)+'</small>'+(s.unmapped?.length?'<p class="gold">Mecânicas não implementadas: '+esc(s.unmapped.join('; '))+'</p>':'')+'</div>';}
+function domainUI44(){
+ if(!HAS_DOMAIN44(p))return '<h2>Expansão de domínio</h2><p>Exige origem ou DNA Jujutsu, energia amaldiçoada e a característica Expansão de domínio (Nv. 40).</p>'+btn('Ver características',"go('traits')");
+ const d=domainDraft44?.owner===p?domainDraft44:null;
+ return '<h2>Expansões de domínio</h2><p class="muted">Crie seu domínio exclusivo. A IA interpreta a descrição; o jogo limita dano total e efeitos pelo nível. Duração entre 2 e 4 turnos, uso único por combate. Personalizar ou substituir: 15 SP.</p>'+specCard44(domainSpec44())+'<label>Nome</label><input id="domain44-name" maxlength="55" value="'+esc(d?.name||p.domain44?.name||'')+'" placeholder="Ex.: Jardim do Crepúsculo"><label>Descrição</label><textarea id="domain44-desc" maxlength="900" placeholder="Causa dano sobrenatural, enfraquece a defesa e drena energia por 3 turnos.">'+esc(d?.desc||p.domain44?.desc||'')+'</textarea><div class="row">'+btn(domainPending44?'Interpretando…':'Gerar com IA','prepareDomain44(true)',domainPending44||!!battle,true)+btn('Analisar offline','prepareDomain44(false)',domainPending44||!!battle)+'</div>'+(d?.notice?'<p class="muted">'+esc(d.notice)+'</p>':'')+(d?.built?.spec?specCard44(d.built.spec)+btn('Aprender domínio · 15 SP','learnDomain44()',p.sp<15||!!battle,true):d?.built?.reason?'<p class="gold">'+esc(d.built.reason)+'</p>':'');
+}
+window.prepareDomain44=async function(useAI){
+ if(!p||battle||domainPending44||!HAS_DOMAIN44(p))return;
+ const owner=p,name=String($('domain44-name')?.value||'').trim(),desc=String($('domain44-desc')?.value||'').trim(),d=domainDraft44={owner,name,desc,built:null,notice:''};
+ if(!name||name.length>55||!desc||desc.length>900){d.built={reason:'Preencha nome e descrição.'};render();return;}
+ let ai=null,mode='offline';domainPending44=!!useAI;render();
+ try{if(useAI){const result=await window.AM_CLOUD44.forge({description:'Expansão de domínio. '+desc,name,level:owner.level,origin:owner.origin,race:owner.race,affinity:owner.aff,traits:[...owner.traits,...Object.entries(owner.dna40||{}).flatMap(([w,x])=>[w+':'+x.race,...x.traits.map(t=>w+':'+t)])]});if(!Array.isArray(result?.effects))throw Error('Resposta inválida');ai=result;mode='IA';d.notice='Descrição interpretada pela IA e balanceada pelo jogo.';}}
+ catch{d.notice='IA indisponível. Análise offline aplicada.';}
+ finally{domainPending44=false;if(p===owner&&domainDraft44===d&&!battle){d.built=buildDomain44(owner,name,desc,ai,mode);render();}}
+};
+window.learnDomain44=function(){const d=domainDraft44;if(!d||d.owner!==p||battle||p.sp<15||!d.built?.profile||!HAS_DOMAIN44(p))return;const owner=p;modal11('Aprender domínio','Custa 15 SP. Substitui o domínio personalizado anterior, se houver.',()=>{if(p!==owner||battle||p.sp<15||!HAS_DOMAIN44(p))return;p.sp-=15;p.domain44=d.built.profile;p.history.push('Criou o domínio '+p.domain44.name+'.');domainDraft44=null;save();render();});};
+const ENEMY_DOMAINS44=[[/mahito/i,'Autoencarnação da Perfeição'],[/jogo/i,'Caixão da Montanha de Ferro'],[/kenjaku/i,'Útero Profuso'],[/gojo/i,'Vazio Ilimitado'],[/sukuna/i,'Santuário Malevolente'],[/dagon/i,'Horizonte do Skandha Cativante'],[/naoya/i,'Palácio Lunar da Célula Temporal'],[/yuta/i,'Amor Mútuo Autêntico'],[/higuruma/i,'Sentença Mortal'],[/hakari/i,'Aposta Mortal']];
+function enemyDomain44(e){if(e.world!=='jjk')return null;const canon=ENEMY_DOMAINS44.find(([re])=>re.test(e.canonName||e.name));return canon?canon[1]:/dom[ií]nio/i.test(e.mechanic||'')?'Domínio do adversário':null;}
+function domainReason44(b){if(!b||b.ended||b.amPending28||b.amAnimating28)return 'Fora de combate';if(!HAS_DOMAIN44(p))return 'Exige Expansão de domínio';if(b.playerDomainUsed44)return 'Domínio já usado neste combate';if(p.en<domainCost44(p))return 'Energia insuficiente';return '';}
+function domainLive44(spec,side){return {side,name:spec.name,left:spec.duration,duration:spec.duration,total:spec.total,remaining:spec.total,effects:spec.effects.filter(e=>e.chance>=100||Math.random()*100<e.chance)};}
+function clash44(b,incoming){
+ const old=b.domain44;if(!old||old.side===incoming.side){b.domain44=incoming;return;}
+ const playerScore=roll20()+Math.floor(p.level/100)+Math.min(14,Math.floor((p.stats.ctl+p.stats.mag)/Math.max(16,p.level*.8)))+(ownJJK41(p,'barrier')?2:0)+(ownJJK41(p,'openDomain')?3:0);
+ const enemyScore=roll20()+Math.floor(b.e.l/100)+(b.e.phase27||1)+(/sukuna|gojo/i.test(b.e.name)?3:0);
+ log('CONFRONTO DE DOMÍNIOS! '+playerScore+' (você) × '+enemyScore+' (adversário).');
+ if(playerScore===enemyScore){b.domain44=null;log('Empate: os dois domínios se desfizeram.');return;}
+ const winner=playerScore>enemyScore?'player':'enemy';b.domain44=winner===incoming.side?incoming:old;log('Domínio dominante: '+b.domain44.name+'.');
+}
+function castDomain44(b,s=null){
+ const why=domainReason44(b);if(why){say(why);return false;}
+ p.en-=domainCost44(p);b.playerDomainUsed44=true;
+ let spec=domainSpec44();
+ if(s?.custom39){const v=buildDomain44(p,s.name,s.desc);if(v.spec)spec=v.spec;}
+ log('EXPANSÃO DE DOMÍNIO — '+spec.name+'!');clash44(b,domainLive44(spec,'player'));return true;
+}
+function effect44(b,id){const d=b?.domain44;if(d?.side!=='player')return null;const age=d.duration-d.left;return d.effects.find(e=>e.id===id&&age<e.turns)||null;}
+function amount44(b,...ids){return Math.max(0,...ids.map(id=>effect44(b,id)?.amount||0))/100;}
+function domainTick44(b,skip){
+ const e=b.e;if(e.hp<=0)return false;let skipEnemy=false;
+ const name=enemyDomain44(e);
+ if(name&&!skip&&!b.enemyDomainUsed44&&b.turn>=2&&(e.intent==='heavy'||b.turn>=3)&&e.en>=35&&cursed41(p)){
+  b.enemyDomainUsed44=true;e.en-=35;skipEnemy=true;log(e.name+' expandiu '+name+'!');
+  clash44(b,domainLive44({name,duration:3,total:0,effects:[]},'enemy'));
+ }
+ const d=b.domain44;if(!d)return skipEnemy;
+ if(d.side==='enemy'){
+  const n=Math.min(p.hp,Math.max(1,Math.round(Math.min(maxHp()*.15,e.atk*.70)*(b.simpleDomain44?.30:1))));p.hp=Math.max(0,p.hp-n);log(d.name+': '+n+' de dano garantido.');return skipEnemy;
+ }
+ if(d.remaining>0&&e.hp>0){
+  // The ward does not recognize Heavenly Restriction targets.
+  if(e.world==='jjk'&&(!e.energy||/toji|maki/i.test(e.canonName||e.name))){log('O domínio não reconhece a energia do alvo.');}
+  else{const n=Math.ceil(d.remaining/d.left);d.remaining-=n;e.hp=Math.max(0,e.hp-n);log(d.name+': '+n+' de dano garantido.');}
+ }
+ if(effect44(b,'heal')||effect44(b,'regen')){const n=Math.min(maxHp()-p.hp,Math.ceil(maxHp()*amount44(b,'heal','regen')));p.hp+=n;if(n)log('Domínio restaurou '+n+' HP.');}
+ if(effect44(b,'drain')){const n=Math.min(e.en,Math.ceil(100*amount44(b,'drain')));e.en-=n;p.en=Math.min(maxEn(),p.en+n);if(n)log('Domínio drenou '+n+' EN.');}
+ if(!e.stunImmune&&(effect44(b,'stun')||effect44(b,'freeze')||effect44(b,'time')||(effect44(b,'confusion')&&Math.random()<.35))){e.stunImmune=3;skipEnemy=true;log('O domínio interrompeu a ação adversária.');}
+ return skipEnemy;
+}
+function domainEnd44(b){b.simpleDomain44=false;if(b.domain44&&--b.domain44.left<=0){log('O domínio '+b.domain44.name+' se desfez.');b.domain44=null;}}
+const DOMAIN44={build:buildDomain44,spec:domainSpec44,reason:domainReason44,cast:castDomain44,tick:domainTick44,end:domainEnd44,clash:clash44,enemy:enemyDomain44,attack:b=>1+amount44(b,'buffAttack'),def:b=>1-amount44(b,'vulnerable'),enemyScale:b=>1-Math.min(.5,amount44(b,'weaken')+amount44(b,'buffDefense','shield')),accuracy:b=>(effect44(b,'blind')?2:0)+(effect44(b,'slow')?2:0)+(effect44(b,'buffSpeed')?2:0),silence:b=>!!effect44(b,'silence')};
+window.AM_DOMAIN44=DOMAIN44;
+function domainPanel44(b){
+ if(!b||b.ended)return '';const d=b.domain44,can=HAS_DOMAIN44(p),why=domainReason44(b);
+ if(!can&&!d&&!enemyDomain44(b.e))return '';
+ return '<div class="card domain44-card"><h3>Expansões de domínio</h3>'+(d?'<p><b>'+esc(d.name)+'</b> · '+(d.side==='player'?'seu domínio':'domínio inimigo')+' · '+d.left+' turno(s)</p>':'<small>Nenhum domínio ativo.</small>')+(can?'<div class="row">'+btn(d?.side==='enemy'?'Confrontar domínio':'Expandir '+esc(domainSpec44().name),"act('domain44')",!!why,true)+'<small>'+esc(why||domainCost44(p)+' EN · uma vez por combate')+'</small></div>':'')+'</div>';
+}
+function isDomainSkill44(s){return !!(s&&(s.effect==='domain'||s.custom39&&s.recipe39?.effects?.some(e=>e.id==='domain'))&&!s.supItem27&&!s.limitedItem44&&HAS_DOMAIN44(p));}
+const actBefore44=act;act=function(type,index){
+ const b=battle;if(type==='skill'&&b&&!b.ended){
+  const s=p.skills[index];if(isDomainSkill44(s)){
+   if(!p.activeSkills.includes(index)||b.cd[index]>0)return;
+   return actBefore44('domain44',index);
+  }
+ }
+ return actBefore44(type,index);
+};
+const battleBefore44=battleUI;battleUI=function(){
+ let h=battleBefore44();if(!battle)return h;const d=battle.domain44,pan=domainPanel44(battle);
+ if(d)h=h.replace(/class="arena tactical arena09 /,'class="arena tactical arena09 domain44-'+d.side+' ');
+ if(pan){const tag=/<h3 style="margin-top:12px">Habilidades equipadas/;h=tag.test(h)?h.replace(tag,pan+'$&'):h+pan;}
+ if(!battle.ended)h=h.replace(/<button\b[^>]*onclick="act\('skill',(\d+)\)"[^>]*>[\s\S]*?<\/button>/g,(html,i)=>{
+  const s=p.skills[Number(i)];if(!isDomainSkill44(s))return html;
+  const why=domainReason44(battle)||(battle.cd[i]>0?'CD '+battle.cd[i]:'');
+  return '<button class="action" onclick="act(\'skill\','+i+')" '+(why?'disabled':'')+'><span>'+esc(s.name)+'<small>'+esc(why||'Expansão · 1 uso/combate')+'</small></span><span>'+domainCost44(p)+' EN</span></button>';
+ });
+ if(battle.raid44){const a=battle.raid44;if(battle.ended)h=h.replace(/(<button\b[^>]*onclick="endBattle\(\)"[^>]*>)Continuar(<\/button>)/,'$1'+(a.won&&a.step<RAID44[a.id].bosses.length-1?'Próximo Supremo':'Encerrar raid')+'$2');h=raidPanel44(battle)+h;}
+ return h;
+};
+const validBefore44=valid;valid=function(q){
+ if(!validBefore44(q))return false;
+ if(q.domain44!==undefined){const a=q.domain44,r=a?.recipe;if(!a||typeof a.name!=='string'||a.name.length>55||typeof a.desc!=='string'||a.desc.length>900||!Number.isInteger(a.duration)||a.duration<2||a.duration>4||!r||!Array.isArray(r.effects)||r.effects.length>19||!r.effects.every(e=>Object.hasOwn(DOMAIN44_EFFECTS,e.id)&&Number.isInteger(e.turns)&&e.turns>=1&&e.turns<=20&&Number.isFinite(e.chance)&&e.chance>=1&&e.chance<=100)||typeof r.damage!=='boolean'||!Number.isInteger(r.tier)||r.tier<0||r.tier>3)return false;}
+ if(q.raid44!==undefined){const s=q.raid44;if(!s||!s.wins||typeof s.wins!=='object'||!Object.entries(s.wins).every(([k,v])=>RAID44[k]&&Number.isInteger(v)&&v>=0))return false;
+  const a=s.active;if(a&&(!RAID44[a.id]||!Number.isInteger(a.step)||a.step<0||a.step>=RAID44[a.id].bosses.length||!W[a.home?.world]||typeof a.home?.zone!=='string'))return false;
+ }return true;
+};
+const renderBefore44=render;render=function(){
+ if(p){syncLimited44(p);if(!battle&&p.raid44?.active){restoreRaid44();save();}}
+ renderBefore44();if(!p)return;
+ const tabs=document.querySelector('.tabs');tabs?.insertAdjacentHTML('beforeend','<button class="'+(tab==='raids44'?'active':'')+'" onclick="go(\'raids44\')">Raids</button>'+(dnaWorldKnown40(p,'jjk')?'<button class="'+(tab==='domains44'?'active':'')+'" onclick="go(\'domains44\')">Domínios</button>':''));
+ if(tab==='raids44'&&$('content'))$('content').innerHTML=raidUI44();if(tab==='domains44'&&$('content'))$('content').innerHTML=domainUI44();
+};
+const style44=document.createElement('style');style44.textContent='.limited44-card{border-top:2px solid #f4d884}.limited44-icon{filter:drop-shadow(0 0 5px #ecd17766)}.domain44-card{border-top:2px solid #ae8bff}.arena09.domain44-player{box-shadow:inset 0 0 55px #5c2d9d77;border:2px solid #b48cff}.arena09.domain44-enemy{box-shadow:inset 0 0 55px #a5223577;border:2px solid #f07183}.domain44-card textarea{min-height:90px}';document.head.append(style44);
+
+window.AM_BUILD='V44';window.AM_RELEASE='Raids multiversais · Domínios';document.title='Anime Multiverse — V44 · Raids e Domínios';
 
 render();
 })();
