@@ -319,6 +319,7 @@ const standTable36={
 };
 const fallback36=[18,18,12,12];
 function formStats36(owner,f){
+ if(f?.fusion47)return f.stats;
  if(f?.dnaOrigin40)return formStats36({...owner,origin:f.dnaOrigin40,race:f.dnaRace40,aff:f.dnaAff40,traits:[...owner.traits,...(owner.dna40?.[f.dnaOrigin40]?.traits||[])]},{...f,id:f.dnaTrait40,dnaOrigin40:null});
  if(!f)return {physical:0,supernatural:0,defense:0,resistance:0};
  let v=formTable36[f.id==='form'?owner.origin+':form':f.id],fr=norm(owner.fruitChoice||''),key=fr.split(' ')[0],traits=owner.traits||[];
@@ -384,7 +385,8 @@ function forms28(){
    if(!seen.has(id))add(id,t[0],kind,{dnaOrigin40:w,dnaTrait40:t[3],dnaRace40:x.race,dnaAff40:x.aff});
   }
  }
- return out.filter(f=>!window.AM_NG46||window.AM_NG46.formReady(p,f));
+ const ready=out.filter(f=>!window.AM_NG46||window.AM_NG46.formReady(p,f));
+ return ready.concat(window.AM_FUSION47?.forms(p,ready)||[]);
 }
 const normalizeForm28=()=>battle?.form&&forms28().find(f=>f.id===battle.amForm28);
 // Art is composed at runtime: the approved raster stays untouched, while original
@@ -431,8 +433,8 @@ async function fingerprint29(src){
 }
 const keepSage32=(owner,f)=>owner.origin==='naruto'&&f.id==='form';
 const correctedNika35=(owner,f)=>f.id==='zoan-hybrid'&&/nika/i.test(owner.fruitChoice||'');
-const formVersion32=(owner,f)=>keepSage32(owner,f)?31:correctedNika35(owner,f)?35:32;
-async function key29(owner,f,src){return (keepSage32(owner,f)?'am31-form-v2:':correctedNika35(owner,f)?'am35-nika-base:':'am32-form-quality-v1:')+JSON.stringify([owner.free22Id||owner.name,await fingerprint29(src),owner.look,owner.clothes12,owner.story,owner.origin,owner.relic08?.biju,['zoan-full','zoan-hybrid','logia28','awakening'].includes(f.id)?owner.fruitChoice:null,f.id,f.kind,f.species,f.name])}
+const formVersion32=(owner,f)=>f.fusion47?47:keepSage32(owner,f)?31:correctedNika35(owner,f)?35:32;
+async function key29(owner,f,src){return (f.fusion47?'am47-fusion-v1:':keepSage32(owner,f)?'am31-form-v2:':correctedNika35(owner,f)?'am35-nika-base:':'am32-form-quality-v1:')+JSON.stringify([owner.free22Id||owner.name,await fingerprint29(src),owner.look,owner.clothes12,owner.story,owner.origin,owner.relic08?.biju,['zoan-full','zoan-hybrid','logia28','awakening'].includes(f.id)?owner.fruitChoice:null,f.id,f.kind,f.species,f.name,...(f.fusion47?[f.parts.map(x=>[x.id,x.name,x.kind,x.species,x.dnaOrigin40,x.dnaTrait40]),owner.fruitChoice,owner.equip?.charm]:[])])}
 async function stored29(owner,f,src){
  if(!src)return null;const key=await key29(owner,f,src);if(artCache29.has(key))return artCache29.get(key);
  if(!loading29.has(key))loading29.set(key,(async()=>{let d=await dbGet14(key);if(d?.version===formVersion32(owner,f)&&validRaster29(d.url)){artCache29.set(key,d);return d}artCache29.set(key,null);return null})().finally(()=>loading29.delete(key)));
@@ -670,6 +672,12 @@ const para35=[
  ['buki','one arm morphs with clearly connected mechanical weapon anatomy, no detached or duplicated arm']
 ];
 function profile32(owner,f,pal){
+ if(f.fusion47){
+  const [a,b]=f.parts,pa=profile32(owner,a,pal),pb=profile32(owner,b,pal),profiles=[pa,pb];
+  const major=profiles.find(q=>q.style==='animal')||profiles.find(q=>q.style==='hybrid')||profiles.find(q=>q.style==='avatar')||profiles.find(q=>q.style==='companion')||pa;
+  const style=major.style||'human',shape=style==='animal'?'Exactly one FULL animal body, connected limbs and tail; absolutely no human body or clothes. Express the second power through coherent natural markings, element or aura, never another creature.':style==='hybrid'?'One coherent human-beast hybrid; all anatomy attached and clothes redesigned only where compatible. Show the second power as integrated supernatural features.':style==='avatar'?'One visible recognizable player inside a single coherent large armor/avatar, which integrates the other power. No disconnected avatar parts.':style==='companion'?'One identifiable player expressing the first/second bodily transformation and exactly one distinct coherent Stand companion. No duplicate human.':'One recognizable transformed player, single coherent anatomy and silhouette; integrate both powers into one designed costume/body rather than two figures.';
+  return {world:pa.world+' + '+pb.world,style,reserve:[...new Set([...pa.reserve,...pb.reserve])],rule:'ORIGINAL CROSS-POWER FUSION designed for this RPG. Depict BOTH abilities simultaneously, NOT a split-screen, NOT two sequential illustrations, NOT a collage. '+shape+' Power A ('+a.name+'): '+pa.rule+' Power B ('+b.name+'): '+pb.rule+' When individual instructions conflict, the fusion silhouette rule has priority: preserve defining visible motifs of each ability without copying a canonical owner face/costume. Use player-specific eye, hair, colors, outfit motifs, and lore as compatible. Visually distinguish BOTH powers and integrate them naturally. Review must reject images that omit either power, contain an incompatible silhouette, or have disconnected anatomy.'};
+ }
  if(f.dnaOrigin40)return profile32({...owner,origin:f.dnaOrigin40,race:f.dnaRace40,aff:f.dnaAff40,traits:[...owner.traits,...(owner.dna40?.[f.dnaOrigin40]?.traits||[])]},{...f,id:f.dnaTrait40,dnaOrigin40:null},pal);
  let q=profileBase32(owner,f,pal),fruit=String(owner.fruitChoice||''),fr=norm(fruit),traits=owner.traits||[];
  if(keepSage32(owner,f))return q;
@@ -832,7 +840,7 @@ function studio29(){
  if(!forms.some(x=>x.id===selected29))selected29=forms[0].id;
  let f=forms.find(x=>x.id===selected29),locked=!!job29||!!battle,src=base29();if(previewOwner29!==p||previewSource29!==src){preview29=null;previewOwner29=p;previewSource29=src}let vis=preview29?.form===f.name&&validRaster29(preview29.url)?preview29:null;
  if(!vis&&src&&!locked){let owner=p,id=f.id;stored29(owner,f,src).then(a=>{if(a&&p===owner&&base29()===src&&selected29===id&&preview29!==a){preview29=a;render()}})}
- return '<div class="card am29-studio"><h3>Artes das transformações · IA</h3><p class="muted">A IA combina a aparência aprovada com as características da transformação no seu próprio universo. Gere aqui antes da batalha. Escolha a qualidade de novas gerações. As artes já aprovadas continuam disponíveis, sem gastar cota novamente.</p><select aria-label="Forma" onchange="selectForm29(this.value)" '+(locked?'disabled':'')+'>'+forms.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===f.id?'selected':'')+'>'+esc(formDisplay36(x))+'</option>').join('')+'</select><small class="am36-form-bonus">'+esc(formSummary36(f.stats))+'</small>'+modeSelect37(locked)+'<div class="am29-preview">'+(src?'<div><small>Arte base aprovada</small><img src="'+src+'" alt="Personagem base"></div>':'<small>Aprove uma imagem base na aba Aparência.</small>')+(vis?'<div><small>'+esc(f.name)+(vis.generationMode&&modes37[vis.generationMode]?' · '+esc(modes37[vis.generationMode].label):'')+'</small><img src="'+vis.url+'" alt="'+esc(f.name)+'"></div>':'')+'</div><div class="row">'+btn('Gerar com IA','generateForm29(false)',locked||!src,true)+(vis?btn('Gerar novamente','generateForm29(true)',locked||!src):'')+(vis&&!vis.approved?btn('Aprovar arte','approveForm31()',locked||!src,true):'')+(job29?btn('Cancelar','cancelForm29()'):'')+'</div><small role="status">'+esc(notice29||(vis?(vis.approved?'Arte aprovada. Será usada automaticamente em combate.':'Prévia aguardando aprovação.'):'A forma precisa de uma nova arte.'))+'</small>'+ (vis&&!vis.approved?'<small>Conferência inconclusiva: confira anatomia, roupa e identidade antes de aprovar. '+esc((vis.review?.issues||[]).slice(0,2).join(' · '))+' Você também pode gerar outra.</small>':'')+'<p><small>Alta é o modo recomendado para buscar 20 ou mais imagens por dia sem reduzir a resolução. A quantidade real depende da cota e das revisões. No Worker V37 cada clique gera apenas uma imagem. A conexão permanece automática.</small></p></div>';
+ return '<div class="card am29-studio"><h3>Artes das transformações · IA</h3><p class="muted">A IA combina a aparência aprovada com as características da transformação, ou com os dois poderes selecionados em uma fusão. Gere aqui antes da batalha. Escolha a qualidade de novas gerações. As artes já aprovadas continuam disponíveis, sem gastar cota novamente.</p><select aria-label="Forma" onchange="selectForm29(this.value)" '+(locked?'disabled':'')+'>'+forms.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===f.id?'selected':'')+'>'+esc(formDisplay36(x))+'</option>').join('')+'</select><small class="am36-form-bonus">'+esc(formSummary36(f.stats))+'</small>'+modeSelect37(locked)+'<div class="am29-preview">'+(src?'<div><small>Arte base aprovada</small><img src="'+src+'" alt="Personagem base"></div>':'<small>Aprove uma imagem base na aba Aparência.</small>')+(vis?'<div><small>'+esc(f.name)+(vis.generationMode&&modes37[vis.generationMode]?' · '+esc(modes37[vis.generationMode].label):'')+'</small><img src="'+vis.url+'" alt="'+esc(f.name)+'"></div>':'')+'</div><div class="row">'+btn('Gerar com IA','generateForm29(false)',locked||!src,true)+(vis?btn('Gerar novamente','generateForm29(true)',locked||!src):'')+(vis&&!vis.approved?btn('Aprovar arte','approveForm31()',locked||!src,true):'')+(job29?btn('Cancelar','cancelForm29()'):'')+'</div><small role="status">'+esc(notice29||(vis?(vis.approved?'Arte aprovada. Será usada automaticamente em combate.':'Prévia aguardando aprovação.'):'A forma precisa de uma nova arte.'))+'</small>'+ (vis&&!vis.approved?'<small>Conferência inconclusiva: confira anatomia, roupa e identidade antes de aprovar. '+esc((vis.review?.issues||[]).slice(0,2).join(' · '))+' Você também pode gerar outra.</small>':'')+'<p><small>Alta é o modo recomendado para buscar 20 ou mais imagens por dia sem reduzir a resolução. A quantidade real depende da cota e das revisões. No Worker V37 cada clique gera apenas uma imagem. A conexão permanece automática.</small></p></div>';
 }
 visualUI12=()=>previousVisual29()+studio29();
 
@@ -892,7 +900,7 @@ battleUI=function(){
  }
  if(!b.ended&&available.length){
   const wanted=b.amPendingForm31||b.amArtError29?.id||b.amForm28;const preferred=available.some(f=>f.id===wanted)?wanted:available[available.length-1].id;
-  const controls='<div class="card am28-controls"><div class="row spread"><b>Transformações</b><small class="gold">Ação livre · não passa o turno</small></div><div class="am28-actions"><select id="am28-form" aria-label="Escolher transformação" onchange="previewForm36(this.value)" '+((busy||used)?'disabled':'')+'>'+available.map(f=>'<option value="'+esc(f.id)+'" '+(f.id===preferred?'selected':'')+'>'+esc(formDisplay36(f))+'</option>').join('')+'</select>'+btn(busy?'Preparando…':'Transformar',"transform28(document.getElementById('am28-form').value)",busy||used||p.en<15,true)+(b.form?btn('Voltar à forma base',"transform28('base')",busy||used):'')+(b.amPending28?btn('Cancelar geração','cancelForm29()'):'')+(!busy&&!used&&b.amArtError29?btn('Transformar sem nova arte',"transform28('"+esc(b.amArtError29.id)+"',true)",p.en<15):'')+'</div>'+(b.amPending28?'<small role="status">'+esc(notice29||'Carregando arte salva…')+'</small>':'')+(!busy&&b.amArtError29?'<p class="muted">'+esc(b.amArtError29.message)+' · Você pode tentar novamente ou manter a imagem base.</p>':'')+'<small id="am36-form-stats" class="am36-form-bonus" role="status">'+esc(formSummary36(available.find(f=>f.id===preferred).stats))+'</small>'+(active?'<small>Ativa: '+esc(formDisplay36(active))+' · '+esc(formSummary36(active.stats))+'</small>':'')+'<small>15 EN para ativar/trocar · 8% EN por turno'+(used?' · Transformação já realizada neste turno.':'')+'</small></div>';
+  const controls='<div class="card am28-controls"><div class="row spread"><b>Transformações</b><small class="gold">Ação livre · não passa o turno</small></div><div class="am28-actions"><select id="am28-form" aria-label="Escolher transformação" onchange="previewForm36(this.value)" '+((busy||used)?'disabled':'')+'>'+available.map(f=>'<option value="'+esc(f.id)+'" '+(f.id===preferred?'selected':'')+'>'+esc(formDisplay36(f))+'</option>').join('')+'</select>'+btn(busy?'Preparando…':'Transformar',"transform28(document.getElementById('am28-form').value)",busy||used||p.en<15,true)+(b.form?btn('Voltar à forma base',"transform28('base')",busy||used):'')+(b.amPending28?btn('Cancelar geração','cancelForm29()'):'')+(!busy&&!used&&b.amArtError29?btn('Transformar sem nova arte',"transform28('"+esc(b.amArtError29.id)+"',true)",p.en<15):'')+'</div>'+(b.amPending28?'<small role="status">'+esc(notice29||'Carregando arte salva…')+'</small>':'')+(!busy&&b.amArtError29?'<p class="muted">'+esc(b.amArtError29.message)+' · Você pode tentar novamente ou manter a imagem base.</p>':'')+'<small id="am36-form-stats" class="am36-form-bonus" role="status">'+esc(formSummary36(available.find(f=>f.id===preferred).stats))+'</small>'+(active?'<small>Ativa: '+esc(formDisplay36(active))+' · '+esc(formSummary36(active.stats))+'</small>':'')+'<small>Formas: 15 EN, 8% por turno · Fusões: 35 EN, 12% por turno'+(used?' · Transformação já realizada neste turno.':'')+'</small></div>';
   h=h.replace(/(<h3 style="margin-top:12px">Habilidades equipadas)/,controls+'$1');
  }
  if(busy)h=h.replace(/<button\b[^>]*onclick="(?:act\(|flee\()[^"]*"[^>]*>/g,tag=>/\bdisabled\b/.test(tag)?tag:tag.slice(0,-1)+' disabled>');
@@ -900,7 +908,7 @@ battleUI=function(){
 };
 // Existing V07/V09 action pipeline, with only the four modifiers substituted.
 function actCore36(type,index){let b=battle;if(!b||b.ended)return;const mods=activeFormStats36();let e=b.e,guard=false,dodge=false,skip=false,cast=false,infinity=false,oldCD={...b.cd},out=0,J=window.AM_JJK41,D=window.AM_DOMAIN44,N=window.AM_NG46;if(type==='skill'){let s=p.skills[index],F=window.AM_FORGE39,custom=!!s?.custom39;if(!s||b.cd[index]>0||p.en<costOf(s)||custom&&!F.can(b,s,index)||J?.skillReason(p,s)||s.innate41?.summon&&J?.summonReason(b,s.innate41.summon))return;p.en-=s.innate41?.summon?0:costOf(s);b.cd[index]=s.cd;cast=true;if(custom)F.record(b,index);let bonus=Math.floor((p.stats.agi+p.stats.ctl)/8)+((has('eye1')||has('observation'))?2:0)+p.implants.filter(x=>x.slot==='eye').length+(weaponEffect07()==='precision'?2:0),roll=roll20(),dc=5+(e.intent==='guard'?4:0)+Math.min(3,Math.floor(e.l/100)),focus=b.focus||0,base=(custom?F.base(s):(N?.skillPower(p,s)??s.power)+(s.kind==='physical'?p.stats.atk:p.stats.mag)*.82+p.level*.65+(s.kind==='physical'?gearStat07('dmg'):gearStat07('mag')*.82))*(N?.power(p)||1),dmg=Math.max(1,Math.round(base*(1+(s.kind==='physical'?mods.physical:mods.supernatural)/100)*(1+focus*.22)*(F?.attack(b)||1)*(D?.attack(b)||1)-(F?F.def(b,e):e.def)*(D?.def(b)??1)*(s.supItem27&&window.AM_SUPREME27?.items[s.supItem27]?.rank===6?.25:weaponEffect07()==='pierce'?.6:1)));if(b.last===index)b.repeat++;else b.repeat=0;b.last=index;b.focus=0;if(s.innate41?.summon){if(!J?.summon(b,s.innate41.summon))return;}else if(s.innate41?.fixedDamage===700){e.hp=Math.max(0,e.hp-700);out=700;log(s.name+': 700 de dano fixo.');}else if(custom&&!s.forge39.damageEnabled){F.apply(b,s);log(s.name+' ativou seus efeitos.');}else if(s.effect==='heal'){let n=Math.min(maxHp()-p.hp,Math.round(base));p.hp+=n;log(s.name+' restaurou '+n+' HP.');sfx('heal')}else if(s.effect==='shield'){guard=true;if(norm(s.name)==='dominio simples')b.simpleDomain44=true;if(s.innate41?.infinity)infinity=true;log(s.name+' ergueu uma proteção.')}else if(s.effect==='domain'&&!e.energy){log('O domínio não reconhece um alvo sem energia amaldiçoada.')}else if(e.logia&&s.kind==='physical'&&!has('armament')&&weaponEffect07()!=='seastone'){log('O ataque atravessou a Logia. Tente outra técnica.')}else if(e.spiritual&&s.kind==='physical'&&p.origin!=='bleach'&&p.equip.charm!=='charm'&&ITEMS[p.equip.charm]?.world!=='bleach'){log('O golpe não alcançou a entidade espiritual. Use um talismã ou energia compatível.')}else if(s.effect!=='domain'&&roll!==20&&(roll===1||roll+bonus+focus+(F?.hitBonus(b)||0)<dc)){log(`${s.name}: d20 ${roll} + ${bonus+focus} contra ${dc}. Errou!`)}else{if(roll===20){dmg=Math.round(dmg*1.5);log('20 natural! Acerto crítico.')}if(e.intent==='guard')dmg=Math.max(1,Math.round(dmg*.4));if(e.mechanic==='adaptação'||b.repeat>=2){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-b.repeat*.17)));if(b.repeat>=2)log('O inimigo antecipou a técnica repetida.')}if(custom)dmg=Math.min(s.forge39.directCap,dmg);e.hp=Math.max(0,e.hp-dmg);out=dmg;if(custom)F.apply(b,s);else if(weaponProc07(e,b,dmg))skip=true;N?.techApply(b,s);log(`${s.name}: ${dmg} de dano (d20 ${roll}).`);if(s.innate41?.bleed)e.bleed=Math.max(e.bleed||0,s.innate41.bleed);if(s.effect==='burn')e.burn=3;if(s.effect==='poison')e.poison=3;if(['stun','time'].includes(s.effect)&&!e.stunImmune){skip=true;e.stunImmune=3;log('A ação inimiga foi interrompida.')}if(s.effect==='drain'){let n=Math.min(e.en,Math.max(4,Math.floor(s.cost/2)));e.en-=n;p.en=Math.min(maxEn(),p.en+n);log('Drenou '+n+' de energia.')}}}else if(type==='domain44'){if(!D?.cast(b,p.skills[index]))return;}else if(type==='summon41'){if(!J?.summon(b,index))return;}else if(type==='dismiss41'){if(!J?.dismiss(b))return;}else if(type==='guard'){guard=true;b.focus=Math.min(2,(b.focus||0)+1);log('Defesa preparada. +1 foco.')}else if(type==='dodge'){dodge=true;log('Você prepara uma esquiva.')}else if(type==='focus'){b.focus=Math.min(2,(b.focus||0)+1);p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.1));log('Você concentra a energia e prepara o próximo golpe.')}else if(type==='recover'){p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.32+p.stats.rec*.4));log('Você recupera energia.')}else if(type==='potion'){if(!p.potions)return;p.potions--;p.hp=Math.min(maxHp(),p.hp+Math.ceil(maxHp()*.45));log('Usou uma poção.');sfx('heal')}else if(type==='izanagi'){let eye=p.implants.find(x=>x.slot==='armEye'&&!x.spent);if(!eye||p.origin!=='naruto'||p.en<25||b.izanagi)return;eye.spent=true;p.en-=25;b.izanagi=true;log('Izanagi preparado. Um Sharingan do braço foi sacrificado.')}else return;if(type!=='skill'){b.last=-1;b.repeat=0}for(let k of ['burn','poison','bleed'])if(e.hp>0&&e[k]>0){let n=Math.max(1,Math.round(e.max*(k==='burn'?.035:.025)));e.hp=Math.max(0,e.hp-n);e[k]--;log((k==='bleed'?'Sangramento':effectName(k))+' causou '+n+' de dano.')}
-const F=window.AM_FORGE39;F?.tick(b);if(D?.tick(b,skip))skip=true;const allyAction=J?.attack(b);if(allyAction?.skip)skip=true;if(e.sup27&&window.supremeAdvance27?.(e))skip=true;if(!skip&&e.hp>0&&F?.skip(b))skip=true;if(F?.shield(b))guard=true;if(e.hp>0&&!skip){let it=e.intent,damage=0;if((F?.silence(b)||D?.silence(b))&&it==='heavy')it='strike';if(it==='guard'){log(e.name+' manteve a defesa.')}else if(it==='charge'){e.en=Math.min(100,e.en+30);log(e.name+' recuperou energia.')}else if(it==='heal'){let h=Math.min(e.max-e.hp,Math.ceil(e.max*(e.burn||(e.demon&&weaponEffect07()==='nichirin')?.025:.12)));e.hp+=h;log(e.name+' recuperou '+h+' HP.')}else{let heavy=it==='heavy'&&e.en>=20;if(heavy)e.en-=20;let mult=heavy?1.9:it==='feint'?.9:1;let domain=heavy&&e.mechanic==='domínio';if(domain&&(!(window.AM_DNA40?.hasWorld(p,'jjk')||p.origin==='jjk')||has('heaven')||window.AM_DNA40?.hasRace(p,'jjk','Humano sem energia amaldiçoada'))){mult=1;log('O acerto garantido não reconhece sua energia; o adversário usa um golpe comum.')}const ally=J?.target(b,domain);let r=roll20(),ev=7+Math.min(5,Math.floor((ally?ally.stats.agi:p.stats.agi)/8));if(dodge&&!ally)ev+=7;ev+=(F?.accuracy(b)||0)+(D?.accuracy(b)||0);let dodged=!domain&&r!==20&&(r===1||r<ev);if(dodged)log(`${e.name} errou (d20 ${r}, defesa ${ev}).`);else{if(ally){damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)-(ally.stats.def+ally.stats.res*.45)*.4)*(r===20?1.4:1)));J.damage(b,ally,damage);}else{damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)*(D?.enemyScale(b)??1)-(p.stats.def*(1+mods.defense/100)+p.stats.res*(1+mods.resistance/100)*.45)*.4*(N?.power(p)||1)-(gearStat07('def')*(1+mods.defense/100)+(gearStat07('res')*(1+mods.resistance/100)*(heavy?.65:.2)))*.4*(N?.power(p)||1))*(infinity?.10:guard?(it==='feint'?.6:.25):1)*(r===20?1.4:1)));if(b.izanagi){b.izanagi=false;damage=0;log('Izanagi reescreveu o dano recebido.')}p.hp=Math.max(0,p.hp-damage);log(`${e.name} ${heavy?'executou '+(e.mechanic||'um golpe pesado'):'atacou'}: ${damage} de dano.`);if(heavy&&damage>0&&e.sup27)window.supremeStrike27?.(e,damage,guard)}}}}else if(skip)log('O adversário não conseguiu agir.');F?.end(b);J?.end(b);D?.end(b);if(e.stunImmune>0)e.stunImmune--;if(b.form){let c=Math.ceil(maxEn()*.08);if(p.en<c){b.form=false;log('A forma terminou por falta de energia.')}else p.en-=c}p.en=Math.min(maxEn(),p.en+Math.max(1,Math.floor(maxEn()*.02+p.stats.rec*.1)));Object.keys(oldCD).forEach(i=>{if(!(type==='skill'&&String(index)===i))b.cd[i]=Math.max(0,oldCD[i]-1)});b.turn++;if(e.hp<=0){b.ended=true;let xp=e.l*(e.boss?8:1);if(e.sup27){window.supremeWin27(e)}else if(e.boss){p.cleared++;p.history.push('Derrotou '+e.name+'.');p.zone=W[p.world].zones[Math.min(9,Math.floor(p.cleared/10))];p.potions+=2}p.coins+=e.l*(e.boss?5:1);if(!b.raid44){p.kills++;p.questKills++;}let lv=gainXp(xp);p.loot=lootTable(e);log(`Vitória! +${xp*(N?.xpMult(p)||1)} XP. ${lv?'+'+lv*3+' SP. ':''}${p.loot.length?'Espólios disponíveis.':'Nenhum espólio desta vez.'}`)}else if(p.hp<=0){b.ended=true;log('Você caiu. Um aliado o levará à cidade.')}else e.intent=intention(b);save();render();if(cast){$('playerSprite')?.classList.add('cast');if(out)$('enemySprite')?.classList.add('hit');sfx(out?'hit':'heal')}}
+const F=window.AM_FORGE39;F?.tick(b);if(D?.tick(b,skip))skip=true;const allyAction=J?.attack(b);if(allyAction?.skip)skip=true;if(e.sup27&&window.supremeAdvance27?.(e))skip=true;if(!skip&&e.hp>0&&F?.skip(b))skip=true;if(F?.shield(b))guard=true;if(e.hp>0&&!skip){let it=e.intent,damage=0;if((F?.silence(b)||D?.silence(b))&&it==='heavy')it='strike';if(it==='guard'){log(e.name+' manteve a defesa.')}else if(it==='charge'){e.en=Math.min(100,e.en+30);log(e.name+' recuperou energia.')}else if(it==='heal'){let h=Math.min(e.max-e.hp,Math.ceil(e.max*(e.burn||(e.demon&&weaponEffect07()==='nichirin')?.025:.12)));e.hp+=h;log(e.name+' recuperou '+h+' HP.')}else{let heavy=it==='heavy'&&e.en>=20;if(heavy)e.en-=20;let mult=heavy?1.9:it==='feint'?.9:1;let domain=heavy&&e.mechanic==='domínio';if(domain&&(!(window.AM_DNA40?.hasWorld(p,'jjk')||p.origin==='jjk')||has('heaven')||window.AM_DNA40?.hasRace(p,'jjk','Humano sem energia amaldiçoada'))){mult=1;log('O acerto garantido não reconhece sua energia; o adversário usa um golpe comum.')}const ally=J?.target(b,domain);let r=roll20(),ev=7+Math.min(5,Math.floor((ally?ally.stats.agi:p.stats.agi)/8));if(dodge&&!ally)ev+=7;ev+=(F?.accuracy(b)||0)+(D?.accuracy(b)||0);let dodged=!domain&&r!==20&&(r===1||r<ev);if(dodged)log(`${e.name} errou (d20 ${r}, defesa ${ev}).`);else{if(ally){damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)-(ally.stats.def+ally.stats.res*.45)*.4)*(r===20?1.4:1)));J.damage(b,ally,damage);}else{damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)*(D?.enemyScale(b)??1)-(p.stats.def*(1+mods.defense/100)+p.stats.res*(1+mods.resistance/100)*.45)*.4*(N?.power(p)||1)-(gearStat07('def')*(1+mods.defense/100)+(gearStat07('res')*(1+mods.resistance/100)*(heavy?.65:.2)))*.4*(N?.power(p)||1))*(infinity?.10:guard?(it==='feint'?.6:.25):1)*(r===20?1.4:1)));if(b.izanagi){b.izanagi=false;damage=0;log('Izanagi reescreveu o dano recebido.')}p.hp=Math.max(0,p.hp-damage);log(`${e.name} ${heavy?'executou '+(e.mechanic||'um golpe pesado'):'atacou'}: ${damage} de dano.`);if(heavy&&damage>0&&e.sup27)window.supremeStrike27?.(e,damage,guard)}}}}else if(skip)log('O adversário não conseguiu agir.');F?.end(b);J?.end(b);D?.end(b);if(e.stunImmune>0)e.stunImmune--;if(b.form){let c=Math.ceil(maxEn()*(normalizeForm28()?.fusion47?.12:.08));if(p.en<c){b.form=false;log('A forma terminou por falta de energia.')}else p.en-=c}p.en=Math.min(maxEn(),p.en+Math.max(1,Math.floor(maxEn()*.02+p.stats.rec*.1)));Object.keys(oldCD).forEach(i=>{if(!(type==='skill'&&String(index)===i))b.cd[i]=Math.max(0,oldCD[i]-1)});b.turn++;if(e.hp<=0){b.ended=true;let xp=e.l*(e.boss?8:1);if(e.sup27){window.supremeWin27(e)}else if(e.boss){p.cleared++;p.history.push('Derrotou '+e.name+'.');p.zone=W[p.world].zones[Math.min(9,Math.floor(p.cleared/10))];p.potions+=2}p.coins+=e.l*(e.boss?5:1);if(!b.raid44){p.kills++;p.questKills++;}let lv=gainXp(xp);p.loot=lootTable(e);log(`Vitória! +${xp*(N?.xpMult(p)||1)} XP. ${lv?'+'+lv*3+' SP. ':''}${p.loot.length?'Espólios disponíveis.':'Nenhum espólio desta vez.'}`)}else if(p.hp<=0){b.ended=true;log('Você caiu. Um aliado o levará à cidade.')}else e.intent=intention(b);save();render();if(cast){$('playerSprite')?.classList.add('cast');if(out)$('enemySprite')?.classList.add('hit');sfx(out?'hit':'heal')}}
 act=function(type,index){if(!battle||battle.ended)return;let oldTurn=battle.turn,oldHP=p.hp,oldEnemy=battle.e.hp,skill=p.skills[index];if(type==='skill'&&!p.activeSkills.includes(index))return;actCore36(type,index);if(!battle||battle.turn===oldTurn&&!battle.ended)return;let a=$('playerSprite'),b=$('enemySprite');if(type==='skill')a?.classList.add(skill?.kind==='physical'?'lunge09':'cast09');else if(type==='guard'||type==='dodge')a?.classList.add(type==='guard'?'guard09':'dodge09');else a?.classList.add('cast09');if(battle.e.hp<oldEnemy)b?.classList.add('hurt09');if(p.hp<oldHP)a?.classList.add('hurt09');if(battle.ended)(p.hp<=0?a:b)?.classList.add('defeat09')};
 const beforeAct28=act;
 act=function(type,index){
@@ -917,7 +925,8 @@ window.transform28=async function(id,withoutArt=false){
  const f=id==='base'?null:forms28().find(v=>v.id===id);
  if(id!=='base'&&!f)return;
  if(!f&&!b.form||f&&b.form&&b.amForm28===f.id)return;
- if(f&&owner.en<15)return say('Energia insuficiente para a transformação.');
+ const formCost=f?.fusion47?35:15;
+ if(f&&owner.en<formCost)return say('Energia insuficiente para a transformação ('+formCost+' EN).');
  if(withoutArt&&b.amArtError29?.id!==id)return;
  b.amArtError29=null;b.amPendingForm31=id;b.amPending28=true;const request=b.amRequest29=(b.amRequest29||0)+1;render();
  let art=null;
@@ -926,11 +935,11 @@ window.transform28=async function(id,withoutArt=false){
  }
  if(b.amRequest29!==request)return;
  if(battle!==b||p!==owner||b.ended){b.amPending28=false;return}
- if(f&&owner.en<15){b.amPending28=false;render();return say('Energia insuficiente.')}
+ if(f&&owner.en<formCost){b.amPending28=false;render();return say('Energia insuficiente.')}
  if(f&&!art&&!withoutArt){b.amPending28=false;b.amArtError29={id,message:'Não foi possível preparar a imagem da forma.'};render();return}
  // This is deliberately NOT the normal act() pipeline: no enemy action, cooldown,
  // regeneration tick, turn increment, focus reset, or Supreme phase advancement.
- if(f){owner.en-=15;b.form=true;b.amForm28=f.id;b.amArt28=art;log(formDisplay36(f)+' ativada! '+formSummary36(f.stats)+'. Ação livre.')}
+ if(f){owner.en-=formCost;b.form=true;b.amForm28=f.id;b.amArt28=art;log(formDisplay36(f)+' ativada! '+formSummary36(f.stats)+'. Ação livre.')}
  else{b.form=false;b.amForm28=null;b.amArt28=null;log('Voltou à forma base. Ação livre.')}
  b.amTransformTurn28=b.turn;b.amPendingForm31=null;b.amPending28=false;b.amAnimating28=true;
  save();render();
@@ -2860,9 +2869,202 @@ window.AM_JJK41.summonReason=summonReason41;
 const style46=document.createElement('style');style46.textContent='.ng46-card{border-top:2px solid #a88bff}.ng46-card .gear-row11{margin:8px 0}.ng46-card button{margin-top:8px}.ng46-table .stat{gap:8px;flex-wrap:wrap}';document.head.append(style46);
 // Existing HTML loads saves before this script. A prior schema rejects level >1000;
 // recover the exact stored save only after the expanded schema is available.
+// V47: original Corrupted Supremes and fusion progression. Stored independently of
+// level/tier so renascimentos retain learned combinations.
+const CORR47={
+ naruto:{name:'Arauto do Eclipse',forms:['O selo partido','Armadura de selos','Avatar do eclipse'],attacks:['Pressão de chakra','Selamento dimensional','Explosão do eclipse'],core:'Núcleo do Eclipse',hint:'Selos, chakra e precisão.'},
+ db:{name:'Colosso da Entropia',forms:['Guerreiro entrópico','Armadura de energia','Entropia absoluta'],attacks:['Impacto cósmico','Esfera de entropia','Apagamento entrópico'],core:'Núcleo da Entropia',hint:'Ki, força e explosões cósmicas.'},
+ bleach:{name:'Ceifador do Vazio',forms:['Máscara quebrada','Carapaça espectral','Abismo encarnado'],attacks:['Corte da alma','Regeneração espectral','Cero do vazio'],core:'Núcleo do Vazio',hint:'Pressão espiritual e lâminas.'},
+ op:{name:'Almirante Abissal',forms:['Corsário afundado','Armadura de coral','Leviatã abissal'],attacks:['Haki abissal','Pressão oceânica','Tsunami de impacto'],core:'Núcleo Abissal',hint:'Haki e poder das profundezas.'},
+ jjk:{name:'Monarca da Ruína',forms:['Ritual da maldição','Carapaça amaldiçoada','Ídolo da ruína'],attacks:['Energia da ruína','Domínio da desolação','Explosão ritual'],core:'Núcleo da Ruína',hint:'Energia amaldiçoada e rituais.'},
+ hxh:{name:'Quimera do Paradoxo',forms:['Ascensão da quimera','Carapaça psíquica','Monarca paradoxal'],attacks:['Aura de Nen','Adaptação psíquica','Síntese paradoxal'],core:'Núcleo do Paradoxo',hint:'Nen e evolução adaptativa.'},
+ ds:{name:'Lua sem Madrugada',forms:['Lua partida','Espadachim da noite','Eclipse carmesim'],attacks:['Corte crescente','Sangue lunar','Regeneração da noite'],core:'Núcleo da Lua Morta',hint:'Espadas lunares e resistência.'},
+ jojo:{name:'Regente do Segundo Morto',forms:['Segundo perdido','Relógio quebrado','Tempo estilhaçado'],attacks:['Golpe temporal','Gravidade invertida','Colapso dimensional'],core:'Núcleo do Segundo Morto',hint:'Controle temporal e dimensional.'}
+};
+const CORR_IDS47=Object.keys(CORR47),coreKey47=w=>'core47_'+w,corrId47=w=>'corrupted47_'+w;
+const coreWorld47=k=>typeof k==='string'&&k.startsWith('core47_')&&Object.hasOwn(CORR47,k.slice(7))?k.slice(7):null;
+const corruptedWorld47=e=>e?.corrupted47&&Object.hasOwn(CORR47,e.corrupted47)?e.corrupted47:null;
+const corrPath47=(w,phase)=>'./assets-v27/corrompidos-v47/'+w+'-'+phase+'.webp';
+const corePath47=w=>'./assets-v27/corrompidos-v47/'+w+'-core.webp';
+for(const w of CORR_IDS47){
+ const b=CORR47[w],k=coreKey47(w),id=corrId47(w);
+ ITEMS[k]={name:b.core,world:w,rank:5,rarity:'Mítico',min:1,action:'fusion47',noShop47:true,desc:'Catalisador exclusivo do '+b.name+'. Consuma 1 núcleo e 50 SP para fundir duas transformações compatíveis no New Game+.',sources:['Corrompido: '+b.name]};
+ // Use the existing three-phase combat engine, without inserting these into the
+ // old seven-boss list, old drop tables or raids.
+ Object.defineProperty(AM_SUPREME27.data,id,{value:{id,w,l:1100,name:b.name,forms:b.forms,attacks:b.attacks,drops:[]},enumerable:false,writable:false});
+}
+function state47(owner=p){return owner?.ng47||{wins:{},fusions:[]};}
+function ensure47(owner=p){return owner.ng47??={wins:{},fusions:[]};}
+function corrLevel47(owner=p){return Math.min(maxLevel46(owner),1100+250*(Math.max(1,ngTier46(owner))-1));}
+function corrWins47(owner,w){return state47(owner).wins[ngTier46(owner)]?.[w]||0;}
+function corrReason47(owner,w){
+ if(!Object.hasOwn(CORR47,w))return 'Dimensão inválida.';
+ if(!owner||!ngTier46(owner))return 'Disponível após o primeiro renascimento.';
+ if(owner.level<corrLevel47(owner))return 'Exige nível '+corrLevel47(owner)+'.';
+ if(owner.world!==w)return 'Viaje para '+W[w].name+'.';
+ if(battle||owner.scene||owner.loot?.length||owner.raid44?.active||owner.hp<=0)return 'Encerre o combate, evento e espólios primeiro.';
+ return '';
+}
+const startBefore47=window.startSupreme27;
+window.startCorrupted47=function(w){
+ const why=corrReason47(p,w);if(why)return say(why);
+ const id=corrId47(w),row=AM_SUPREME27.data[id],old=battle;
+ row.l=corrLevel47(p);
+ startBefore47(id);
+ if(!battle||battle===old||battle.e.sup27!==id)return;
+ const e=battle.e;
+ e.corrupted47=w;e.max=Math.round(e.max*1.25);e.hp=e.max;e.baseAtk27=Math.round(e.baseAtk27*1.18);e.baseDef27=Math.round(e.baseDef27*1.15);
+ e.atk=e.baseAtk27;e.def=e.baseDef27;
+ // All eight have a real new move at each phase, and can be fought by any lineage.
+ e.spiritual=false;e.logia=false;
+ log('Supremo corrompido · NG+'+ngTier46(p)+' · núcleo na primeira vitória da jornada.');
+ render();
+};
+window.startSupreme27=function(id){
+ if(typeof id==='string'&&id.startsWith('corrupted47_'))return window.startCorrupted47(id.slice(12));
+ return startBefore47(id);
+};
+const winBefore47=window.supremeWin27;
+window.supremeWin27=function(e){
+ const w=corruptedWorld47(e);if(!w)return winBefore47(e);
+ if(e.won47)return;e.won47=true;
+ const state=ensure47(p),tier=ngTier46(p),wins=state.wins[tier]??={};wins[w]=(wins[w]||0)+1;
+ p.history.push('Derrotou '+CORR47[w].name+' (Corrompido, NG+'+tier+').');
+ p.potions+=3;
+ e.reward47=wins[w]===1||Math.random()<.35?[coreKey47(w)]:[];
+ log(e.reward47.length?'Núcleo de fusão encontrado!':'O núcleo não caiu nesta tentativa.');
+};
+const lootBefore47=lootTable;
+lootTable=function(e){return corruptedWorld47(e)?[...(e.reward47||[])]:lootBefore47(e);};
+const strikeBefore47=window.supremeStrike27;
+window.supremeStrike27=function(e,damage,guard){
+ strikeBefore47(e,damage,guard);
+ if(!corruptedWorld47(e)||!battle||p.hp<=0||guard||e.phase27!==3)return;
+ // A distinct corruption pulse is telegraphed by the phase card; guarding
+ // blocks the additional pulse, while normal phase-heavy mechanics remain intact.
+ const n=Math.min(p.en,Math.ceil(maxEn()*.05));p.en-=n;log('Pulso da corrupção: -'+n+' EN. Defender bloqueia o pulso.');
+};
+const resolveBefore47=resolveEnemy15;
+resolveEnemy15=function(e){
+ const w=corruptedWorld47(e);if(!w)return resolveBefore47(e);
+ const src=corrPath47(w,e.phase27);
+ return {src,html:'<div class="sup27-art phase'+e.phase27+' corr47-sprite">'+visual15Image(src,e.name+' — '+CORR47[w].forms[e.phase27-1],corrId47(w)+'_'+e.phase27)+'</div>',status:'Supremo corrompido · Fase '+e.phase27};
+};
+const iconBefore47=itemIcon11;
+itemIcon11=function(k){const w=coreWorld47(k);return w?'<img class="item-icon11 icon14 illustrated22" src="'+corePath47(w)+'" alt="'+esc(ITEMS[k].name)+'" loading="lazy" draggable="false">':iconBefore47(k);};
+const useBefore47=useItem;
+useItem=function(k){if(!coreWorld47(k))return useBefore47(k);if(!p||battle||!itemCount(k))return;fusionCorePick47=k;tab='fusion47';render();};
+function formSignature47(f){return JSON.stringify([f.id,f.name,f.kind,f.species||null,f.dnaOrigin40||null,f.dnaTrait40||null]);}
+function formPairKey47(a,b){return [formSignature47(a),formSignature47(b)].sort().join('|');}
+function baseForms47(){return AM_V28.forms().filter(f=>!f.fusion47);}
+function fusionFamily47(f,owner=p){
+ const id=f.dnaTrait40||f.id,w=f.dnaOrigin40||owner.origin;
+ if(['zoan-full','zoan-hybrid','logia28','awakening'].includes(id))return 'fruit';
+ if(['stand28','equippedstand28','requiem','act2','act3','act4'].includes(id)||f.kind==='stand')return 'stand';
+ if(['gate1','gate5','gate8'].includes(id))return 'gates';
+ if(['beastcloak','beastmode','baryon','biju28'].includes(id))return 'biju';
+ if(w==='db'&&['form','form2','form3','blue','god','ssj4','oozaru','ui','uim','ego','golden','black','kaioken'].includes(id))return 'ki';
+ if(w==='bleach'&&['shikai','form','resurrection','segunda','vasto','mask'].includes(id))return 'soul-form';
+ return null;
+}
+function compatible47(owner,a,b){
+ if(!a||!b||a.fusion47||b.fusion47||a.id===b.id)return false;
+ const x=fusionFamily47(a,owner),y=fusionFamily47(b,owner);if(x&&x===y)return false;
+ if(a.kind==='animal'||b.kind==='animal'){
+  const other=a.kind==='animal'?b:a;
+  if(['animal','hybrid','ape','giant','stand','armor','wings','hollow'].includes(other.kind))return false;
+ }
+ if(['ape','giant','hybrid'].includes(a.kind)&&['ape','giant','hybrid'].includes(b.kind))return false;
+ return true;
+}
+function fusionStats47(a,b){
+ const out={};
+ for(const k of ['physical','supernatural','defense','resistance']){
+  const x=a.stats[k]||0,y=b.stats[k]||0,hi=Math.max(x,y),lo=Math.min(x,y);
+  out[k]=Math.min(k==='physical'||k==='supernatural'?160:130,Math.round(hi+lo*.65+(hi>0?5:0)));
+ }
+ return out;
+}
+function fusionName47(a,b){return 'Fusão: '+a.name+' + '+b.name;}
+function fusionForms47(owner,base){
+ if(!ngTier46(owner)||owner.level<150)return [];
+ const out=[];
+ for(const rec of state47(owner).fusions){
+  const a=base.find(f=>formSignature47(f)===rec.a),b=base.find(f=>formSignature47(f)===rec.b);
+  if(!compatible47(owner,a,b))continue;
+  out.push({id:rec.id,name:fusionName47(a,b),kind:'fusion47',fusion47:true,parts:[a,b],stats:fusionStats47(a,b)});
+ }
+ return out;
+}
+function fusionReason47(owner,a,b,k){
+ if(!owner||!ngTier46(owner))return 'Disponível após o primeiro renascimento.';
+ if(owner.level<150)return 'Exige nível 150.';
+ if(battle||owner.scene||owner.raid44?.active)return 'Encerre o combate ou evento antes.';
+ if(!compatible47(owner,a,b))return 'Escolha duas formas compatíveis e diferentes. Evoluções alternativas de um mesmo poder não se acumulam.';
+ if(state47(owner).fusions.some(r=>r.key===formPairKey47(a,b)))return 'Esta fusão já foi aprendida.';
+ if(state47(owner).fusions.length>=30)return 'Limite de 30 fusões aprendidas.';
+ if(!coreWorld47(k)||!owner.inventory.includes(k))return 'Exige um núcleo de Supremo corrompido.';
+ if(owner.sp<50)return 'Exige 50 SP.';
+ return '';
+}
+let fusionPickA47='',fusionPickB47='',fusionCorePick47='';
+window.pickFusion47=function(side,value){if(side==='a')fusionPickA47=value;else if(side==='b')fusionPickB47=value;else if(side==='core')fusionCorePick47=value;render();};
+window.learnFusion47=function(aid,bid,k){
+ if(!p)return;let list=baseForms47(),a=list.find(f=>f.id===aid),b=list.find(f=>f.id===bid),why=fusionReason47(p,a,b,k);
+ if(why)return say(why);
+ const owner=p,sa=formSignature47(a),sb=formSignature47(b),key=formPairKey47(a,b);
+ modal11('Dominar '+fusionName47(a,b),'Consome '+ITEMS[k].name+' e 50 SP. A combinação permanece aprendida após renascer, mas exige as duas formas originais disponíveis e Nv. 150. A arte pode ser gerada pela IA em Aparência.',()=>{
+  if(p!==owner)return;
+  const list=baseForms47(),a=list.find(f=>formSignature47(f)===sa),b=list.find(f=>formSignature47(f)===sb);
+  if(fusionReason47(owner,a,b,k)||!take(k))return;
+  owner.sp-=50;const fs=ensure47(owner).fusions;fs.push({id:'fusion47_'+(fs.length+1),a:sa,b:sb,key,core:k});
+  owner.history.push('Dominou '+fusionName47(a,b)+'.');save();render();say('Fusão aprendida! Gere sua arte na aba Aparência, ou transforme-se durante o combate.');
+ });
+};
+function formatRec47(rec){try{return JSON.parse(rec.a)[1]+' + '+JSON.parse(rec.b)[1]}catch{return 'Fusão'}}
+const beforeCanSave47=valid;
+function validNg47(q){
+ if(q?.ng47===undefined)return true;
+ const x=q.ng47;
+ if(!ngTier46(q)||!x||typeof x!=='object'||!x.wins||typeof x.wins!=='object'||Array.isArray(x.wins)||!Array.isArray(x.fusions)||x.fusions.length>30)return false;
+ for(const [t,wins] of Object.entries(x.wins)){
+  if(!/^[1-5]$/.test(t)||Number(t)>ngTier46(q)||!wins||typeof wins!=='object'||Array.isArray(wins)||!Object.entries(wins).every(([w,n])=>Object.hasOwn(CORR47,w)&&Number.isSafeInteger(n)&&n>=1))return false;
+ }
+ const sig=s=>{if(typeof s!=='string'||s.length>600)return false;try{const a=JSON.parse(s);return Array.isArray(a)&&a.length===6&&a.slice(0,3).every(x=>typeof x==='string'&&x.length>0)&&!a[0].startsWith('fusion47_')&&a.slice(3).every(x=>x===null||typeof x==='string')}catch{return false}};
+ return new Set(x.fusions.map(r=>r?.key)).size===x.fusions.length&&x.fusions.every((r,i)=>r&&r.id==='fusion47_'+(i+1)&&sig(r.a)&&sig(r.b)&&r.a!==r.b&&r.key===[r.a,r.b].sort().join('|')&&!!coreWorld47(r.core));
+}
+valid=function(q){return validNg47(q)&&beforeCanSave47(q);};
+function fusionUI47(){
+ const tier=ngTier46(p),level=corrLevel47(p);
+ const cards=CORR_IDS47.map(w=>{
+  const b=CORR47[w],why=corrReason47(p,w),k=coreKey47(w);
+  return '<div class="card sup27-card corr47-card"><div class="corr47-boss"><img src="'+corrPath47(w,1)+'" alt="'+esc(b.name)+'" loading="lazy"><div><small>'+esc(W[w].name)+' · Nv. '+level+'</small><h3>'+esc(b.name)+'</h3><small>Vitórias nesta jornada: '+corrWins47(p,w)+'</small></div></div><p>'+b.forms.map(esc).join(' → ')+'</p><small>'+esc(b.hint)+' Fase 3: pulso adicional de energia, bloqueado ao defender.</small><div class="gear-row11">'+itemIcon11(k)+'<div>'+esc(b.core)+'<br><small>Primeira vitória: 100% · seguintes: 35% · possui '+itemCount(k)+'</small></div></div>'+btn('Desafiar', "startCorrupted47('"+w+"')",!!why,!why)+(why?'<small style="display:block">'+esc(why)+'</small>':'')+'</div>';
+ }).join('');
+ const fs=baseForms47(),owned=CORR_IDS47.map(coreKey47).filter(k=>itemCount(k)>0);
+ if(!fs.some(f=>f.id===fusionPickA47))fusionPickA47=fs[0]?.id||'';
+ const a=fs.find(f=>f.id===fusionPickA47),choices=fs.filter(f=>compatible47(p,a,f));
+ if(!choices.some(f=>f.id===fusionPickB47))fusionPickB47=choices[0]?.id||'';
+ if(!owned.includes(fusionCorePick47))fusionCorePick47=owned[0]||'';
+ const b=choices.find(f=>f.id===fusionPickB47),why=fusionReason47(p,a,b,fusionCorePick47);
+ const options=(list,sel)=>list.length?list.map(f=>'<option value="'+esc(f.id)+'" '+(sel===f.id?'selected':'')+'>'+esc(f.name)+'</option>').join(''):'<option value="">Nenhuma disponível</option>';
+ const learnt=state47(p).fusions,available=fusionForms47(p,fs);
+ return '<h2>Fusões e Supremos corrompidos</h2><div class="card corr47-card"><h3>Forja de fusões · NG+</h3><p>Combine dois poderes que você domina. Cada atributo recebe o maior bônus + 65% do menor + 5 pontos percentuais quando houver bônus positivo (teto de 160% de dano e 130% de defesa). Gasta 35 EN para ativar e 12% da reserva por turno, sem passar o turno.</p><div class="corr47-select"><label>Primeira forma<select onchange="pickFusion47(\'a\',this.value)">'+options(fs,fusionPickA47)+'</select></label><label>Segunda forma<select onchange="pickFusion47(\'b\',this.value)">'+options(choices,fusionPickB47)+'</select></label><label>Núcleo de fusão<select onchange="pickFusion47(\'core\',this.value)">'+(owned.length?owned.map(k=>'<option value="'+k+'" '+(k===fusionCorePick47?'selected':'')+'>'+esc(ITEMS[k].name)+' ×'+itemCount(k)+'</option>').join(''):'<option value="">Nenhum núcleo</option>')+'</select></label></div>'+(a&&b?'<p class="gold">'+esc(fusionName47(a,b))+' · '+esc(AM_FORM36.summary(fusionStats47(a,b)))+'</p>':'')+btn('Aprender · 50 SP + 1 núcleo',"learnFusion47("+JSON.stringify(fusionPickA47).replace(/"/g,'&quot;')+","+JSON.stringify(fusionPickB47).replace(/"/g,'&quot;')+",'"+fusionCorePick47+"')",!!why,!why)+(why?'<small style="display:block">'+esc(why)+'</small>':'')+'<p class="muted">Aprendidas '+learnt.length+'/30 · arte individual na aba Aparência; a IA utiliza a arte base e as duas descrições. Fusões não se combinam com outras fusões.</p>'+learnt.map(r=>'<div class="stat"><b>'+esc(formatRec47(r))+'</b><small>'+ (available.some(f=>f.id===r.id)?'Disponível · '+esc(AM_FORM36.summary(available.find(f=>f.id===r.id).stats)):'Inativa: recupere nível e formas de origem')+'</small></div>').join('')+'</div><h2>Supremos corrompidos</h2><p>Oito antagonistas originais, três fases obrigatórias. Não avançam guardiões. '+(tier?'Nível '+level+' nesta jornada.':'Desbloqueados no NG+1, nível 1100.')+'</p><div class="skillgrid">'+cards+'</div>';
+}
+const battleBefore47=battleUI;battleUI=function(){
+ const h=battleBefore47();if(!battle)return h;
+ const w=corruptedWorld47(battle.e);return w?h.replace('SUPREMO · FASE','CORROMPIDO · FASE'):h;
+};
+const renderBefore47=render;render=function(){
+ renderBefore47();if(!p)return;
+ document.querySelector('.tabs')?.insertAdjacentHTML('beforeend','<button class="'+(tab==='fusion47'?'active':'')+'" onclick="go(\'fusion47\')">Fusões / Corrompidos</button>');
+ if(tab==='fusion47'&&$('content'))$('content').innerHTML=fusionUI47();
+};
+window.AM_FUSION47={forms:fusionForms47,stats:fusionStats47,compatible:compatible47,reason:fusionReason47,coreWorld:coreWorld47,corrReason:corrReason47,corrLevel:corrLevel47,corrWins:corrWins47,ui:fusionUI47,state:state47,valid:validNg47};
+const style47=document.createElement('style');
+style47.textContent='.corr47-card{border-top:2px solid #df92e8}.corr47-boss{display:flex;align-items:center;gap:10px}.corr47-boss img{width:90px;height:118px;object-fit:contain}.corr47-boss h3{margin:5px 0}.corr47-select{display:grid;gap:8px}.corr47-select label{display:grid;gap:4px}.corr47-select select{width:100%}.corr47-card .gear-row11{margin:10px 0}.arena09 .fighter .corr47-sprite{width:100%;height:100%;max-height:420px;object-fit:contain;object-position:center bottom}.corr47-card .stat{gap:7px;flex-wrap:wrap}';document.head.append(style47);
+
 if(!p){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved?.ng46&&valid(saved)){p=saved;battle=null;tab='world';initPlayer();p.hp=clamp(p.hp,1,maxHp());p.en=clamp(p.en,0,maxEn());save();}}catch{}}
 
-window.AM_BUILD='V46';window.AM_RELEASE='New Game+ · Renascimento e Ascensão';document.title='Anime Multiverse — V46 · New Game+';
-
+window.AM_BUILD='V47';window.AM_RELEASE='Fusões e Supremos Corrompidos';document.title='Anime Multiverse — V47 · Fusões e Corrompidos';
 render();
 })();
