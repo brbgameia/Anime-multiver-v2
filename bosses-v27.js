@@ -882,3 +882,52 @@ window.AM_BUILD='V33';window.AM_RELEASE='Tomo Lendário de XP · compras em lote
 document.title='Anime Multiverse — V33 · Tomo Lendário de XP';
 render();
 })();
+
+/* V34: exact bulk SP allocation and canonical sprite links. */
+(function(){
+'use strict';
+const sizes=[1,10,100];
+let selected=1;
+window.selectSP34=function(n){
+ if(!sizes.includes(n)||battle)return;
+ selected=n;
+ render();
+};
+statsUI=function(){
+ const disabled=!!battle||!p;
+ return `<h2>Atributos</h2><p class="muted">Cada nível concede 3 SP. Você escolhe entre atributos e características.</p><p class="gold big">${p.sp} SP</p><div class="sp34"><span>SP por aplicação</span><div class="sp34-choices" role="group" aria-label="Quantidade de SP por aplicação">${sizes.map(n=>`<button type="button" class="${selected===n?'primary':''}" aria-pressed="${selected===n}" ${disabled?'disabled':''} onclick="selectSP34(${n})">${n} SP</button>`).join('')}</div>${p.sp<selected?`<small class="muted">Você precisa de ${selected} SP para esta quantidade.</small>`:''}</div>${Object.entries(ST).map(([k,n])=>`<div class="stat"><div><b>${n}</b><div class="muted">${k==='hp'?maxHp()+' HP':k==='en'?maxEn()+' '+energyType():p.stats[k]}</div></div>${btn('+'+selected+' SP',"addStat('"+k+"')",disabled||p.sp<selected)}</div>`).join('')}`;
+};
+addStat=function(k){
+ const n=selected;
+ if(!p||battle||!sizes.includes(n)||!Object.prototype.hasOwnProperty.call(ST,k)||!Number.isFinite(p.sp)||p.sp<n||!Number.isFinite(p.stats[k]))return;
+ p.sp-=n;
+ p.stats[k]+=n;
+ if(k==='hp')p.hp+=5*n;
+ if(k==='en')p.en+=5*n;
+ save();render();
+};
+const style=document.createElement('style');
+style.textContent='.sp34{display:grid;gap:7px;margin:0 0 16px;padding:12px;border:1px solid rgba(170,200,230,.22);border-radius:10px}.sp34>span{font-weight:600}.sp34-choices{display:flex;gap:8px;flex-wrap:wrap}.sp34-choices button{flex:1;min-width:78px}.sp34-choices button[aria-pressed="true"]{outline:2px solid #6ed1d1;outline-offset:2px}';
+document.head.appendChild(style);
+const canonicalPaths=new Map();
+for(const e of visual15Entries.values()){
+ if(!e.canonName||valid16(visual15Builtins.get(e.key)))continue;
+ const b=Object.values(AM_SUPREME27.data).find(x=>x.w===e.world&&norm(x.name)===norm(e.canonName));
+ const src=b&&window.SUP_ART27?.[b.id+'_1'];
+ if(src){canonicalPaths.set(e.key,src);visual15Builtins.set(e.key,src);}
+ else if(e.world==='naruto'&&e.canonName==='Sasuke'){
+  const art=canonAsset14(e.world,e.canonName);
+  if(valid16(art))visual15Builtins.set(e.key,art);
+ }
+}
+const oldResolve34=resolveEnemy15;
+resolveEnemy15=function(e){
+ if(e.sup27||!e.canonName)return oldResolve34(e);
+ const key=enemyKey14(e),src=canonicalPaths.get(key);
+ if(!src||valid16(enemyArt14.get(key)))return oldResolve34(e);
+ return {src,html:visual15Image(src,e.name,key,false),status:'Ilustração individual · '+W[e.world].name};
+};
+window.AM_BUILD='V34';window.AM_RELEASE='Aplicação de SP em lote · artes individuais';
+document.title='Anime Multiverse — V34 · Atributos e ilustrações';
+render();
+})();
