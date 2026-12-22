@@ -899,8 +899,8 @@ battleUI=function(){
  return h;
 };
 // Existing V07/V09 action pipeline, with only the four modifiers substituted.
-function actCore36(type,index){let b=battle;if(!b||b.ended)return;const mods=activeFormStats36();let e=b.e,guard=false,dodge=false,skip=false,cast=false,oldCD={...b.cd},out=0;if(type==='skill'){let s=p.skills[index],F=window.AM_FORGE39,custom=!!s?.custom39;if(!s||b.cd[index]>0||p.en<costOf(s)||custom&&!F.can(b,s,index))return;p.en-=costOf(s);b.cd[index]=s.cd;cast=true;if(custom)F.record(b,index);let bonus=Math.floor((p.stats.agi+p.stats.ctl)/8)+((has('eye1')||has('observation'))?2:0)+p.implants.filter(x=>x.slot==='eye').length+(weaponEffect07()==='precision'?2:0),roll=roll20(),dc=5+(e.intent==='guard'?4:0)+Math.min(3,Math.floor(e.l/100)),focus=b.focus||0,base=custom?F.base(s):s.power+(s.kind==='physical'?p.stats.atk:p.stats.mag)*.82+p.level*.65+(s.kind==='physical'?gearStat07('dmg'):gearStat07('mag')*.82),dmg=Math.max(1,Math.round(base*(1+(s.kind==='physical'?mods.physical:mods.supernatural)/100)*(1+focus*.22)*(F?.attack(b)||1)-(F?F.def(b,e):e.def)*(s.supItem27&&window.AM_SUPREME27?.items[s.supItem27]?.rank===6?.25:weaponEffect07()==='pierce'?.6:1)));if(b.last===index)b.repeat++;else b.repeat=0;b.last=index;b.focus=0;if(custom&&!s.forge39.damageEnabled){F.apply(b,s);log(s.name+' ativou seus efeitos.');}else if(s.effect==='heal'){let n=Math.min(maxHp()-p.hp,Math.round(base));p.hp+=n;log(s.name+' restaurou '+n+' HP.');sfx('heal')}else if(s.effect==='shield'){guard=true;log(s.name+' ergueu uma proteção.')}else if(s.effect==='domain'&&!e.energy){log('O domínio não reconhece um alvo sem energia amaldiçoada.')}else if(e.logia&&s.kind==='physical'&&!has('armament')&&weaponEffect07()!=='seastone'){log('O ataque atravessou a Logia. Tente outra técnica.')}else if(e.spiritual&&s.kind==='physical'&&p.origin!=='bleach'&&p.equip.charm!=='charm'&&ITEMS[p.equip.charm]?.world!=='bleach'){log('O golpe não alcançou a entidade espiritual. Use um talismã ou energia compatível.')}else if(s.effect!=='domain'&&roll!==20&&(roll===1||roll+bonus+focus+(F?.hitBonus(b)||0)<dc)){log(`${s.name}: d20 ${roll} + ${bonus+focus} contra ${dc}. Errou!`)}else{if(roll===20){dmg=Math.round(dmg*1.5);log('20 natural! Acerto crítico.')}if(e.intent==='guard')dmg=Math.max(1,Math.round(dmg*.4));if(e.mechanic==='adaptação'||b.repeat>=2){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-b.repeat*.17)));if(b.repeat>=2)log('O inimigo antecipou a técnica repetida.')}if(custom)dmg=Math.min(s.forge39.directCap,dmg);e.hp=Math.max(0,e.hp-dmg);out=dmg;if(custom)F.apply(b,s);else if(weaponProc07(e,b,dmg))skip=true;log(`${s.name}: ${dmg} de dano (d20 ${roll}).`);if(s.effect==='burn')e.burn=3;if(s.effect==='poison')e.poison=3;if(['stun','time'].includes(s.effect)&&!e.stunImmune){skip=true;e.stunImmune=3;log('A ação inimiga foi interrompida.')}if(s.effect==='drain'){let n=Math.min(e.en,Math.max(4,Math.floor(s.cost/2)));e.en-=n;p.en=Math.min(maxEn(),p.en+n);log('Drenou '+n+' de energia.')}}}else if(type==='guard'){guard=true;b.focus=Math.min(2,(b.focus||0)+1);log('Defesa preparada. +1 foco.')}else if(type==='dodge'){dodge=true;log('Você prepara uma esquiva.')}else if(type==='focus'){b.focus=Math.min(2,(b.focus||0)+1);p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.1));log('Você concentra a energia e prepara o próximo golpe.')}else if(type==='recover'){p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.32+p.stats.rec*.4));log('Você recupera energia.')}else if(type==='potion'){if(!p.potions)return;p.potions--;p.hp=Math.min(maxHp(),p.hp+Math.ceil(maxHp()*.45));log('Usou uma poção.');sfx('heal')}else if(type==='izanagi'){let eye=p.implants.find(x=>x.slot==='armEye'&&!x.spent);if(!eye||p.origin!=='naruto'||p.en<25||b.izanagi)return;eye.spent=true;p.en-=25;b.izanagi=true;log('Izanagi preparado. Um Sharingan do braço foi sacrificado.')}else return;if(type!=='skill'){b.last=-1;b.repeat=0}for(let k of ['burn','poison','bleed'])if(e.hp>0&&e[k]>0){let n=Math.max(1,Math.round(e.max*(k==='burn'?.035:.025)));e.hp=Math.max(0,e.hp-n);e[k]--;log((k==='bleed'?'Sangramento':effectName(k))+' causou '+n+' de dano.')}
-const F=window.AM_FORGE39;F?.tick(b);if(e.sup27&&window.supremeAdvance27?.(e))skip=true;if(!skip&&e.hp>0&&F?.skip(b))skip=true;if(F?.shield(b))guard=true;if(e.hp>0&&!skip){let it=e.intent,damage=0;if(F?.silence(b)&&it==='heavy')it='strike';if(it==='guard'){log(e.name+' manteve a defesa.')}else if(it==='charge'){e.en=Math.min(100,e.en+30);log(e.name+' recuperou energia.')}else if(it==='heal'){let h=Math.min(e.max-e.hp,Math.ceil(e.max*(e.burn||(e.demon&&weaponEffect07()==='nichirin')?.025:.12)));e.hp+=h;log(e.name+' recuperou '+h+' HP.')}else{let heavy=it==='heavy'&&e.en>=20;if(heavy)e.en-=20;let mult=heavy?1.9:it==='feint'?.9:1;let domain=heavy&&e.mechanic==='domínio';if(domain&&(!(window.AM_DNA40?.hasWorld(p,'jjk')||p.origin==='jjk')||has('heaven')||window.AM_DNA40?.hasRace(p,'jjk','Humano sem energia amaldiçoada'))){mult=1;log('O acerto garantido não reconhece sua energia; o adversário usa um golpe comum.')}let r=roll20(),ev=7+Math.min(5,Math.floor(p.stats.agi/8));if(dodge)ev+=7;ev+=F?.accuracy(b)||0;let dodged=!domain&&r!==20&&(r===1||r<ev);if(dodged)log(`${e.name} errou (d20 ${r}, defesa ${ev}).`);else{damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)-(p.stats.def*(1+mods.defense/100)+p.stats.res*(1+mods.resistance/100)*.45)*.4-(gearStat07('def')*(1+mods.defense/100)+(gearStat07('res')*(1+mods.resistance/100)*(heavy?.65:.2)))*.4)*(guard?(it==='feint'?.6:.25):1)*(r===20?1.4:1)));if(b.izanagi){b.izanagi=false;damage=0;log('Izanagi reescreveu o dano recebido.')}p.hp=Math.max(0,p.hp-damage);log(`${e.name} ${heavy?'executou '+(e.mechanic||'um golpe pesado'):'atacou'}: ${damage} de dano.`);if(heavy&&damage>0&&e.sup27)window.supremeStrike27?.(e,damage,guard)}}}else if(skip)log('O adversário não conseguiu agir.');F?.end(b);if(e.stunImmune>0)e.stunImmune--;if(b.form){let c=Math.ceil(maxEn()*.08);if(p.en<c){b.form=false;log('A forma terminou por falta de energia.')}else p.en-=c}p.en=Math.min(maxEn(),p.en+Math.max(1,Math.floor(maxEn()*.02+p.stats.rec*.1)));Object.keys(oldCD).forEach(i=>{if(!(type==='skill'&&String(index)===i))b.cd[i]=Math.max(0,oldCD[i]-1)});b.turn++;if(e.hp<=0){b.ended=true;let xp=e.l*(e.boss?8:1);if(e.sup27){window.supremeWin27(e)}else if(e.boss){p.cleared++;p.history.push('Derrotou '+e.name+'.');p.zone=W[p.world].zones[Math.min(9,Math.floor(p.cleared/10))];p.potions+=2}p.coins+=e.l*(e.boss?5:1);p.kills++;p.questKills++;let lv=gainXp(xp);p.loot=lootTable(e);log(`Vitória! +${xp} XP. ${lv?'+'+lv*3+' SP. ':''}${p.loot.length?'Espólios disponíveis.':'Nenhum espólio desta vez.'}`)}else if(p.hp<=0){b.ended=true;log('Você caiu. Um aliado o levará à cidade.')}else e.intent=intention(b);save();render();if(cast){$('playerSprite')?.classList.add('cast');if(out)$('enemySprite')?.classList.add('hit');sfx(out?'hit':'heal')}}
+function actCore36(type,index){let b=battle;if(!b||b.ended)return;const mods=activeFormStats36();let e=b.e,guard=false,dodge=false,skip=false,cast=false,infinity=false,oldCD={...b.cd},out=0,J=window.AM_JJK41;if(type==='skill'){let s=p.skills[index],F=window.AM_FORGE39,custom=!!s?.custom39;if(!s||b.cd[index]>0||p.en<costOf(s)||custom&&!F.can(b,s,index)||J?.skillReason(p,s)||s.innate41?.summon&&J?.summonReason(b,s.innate41.summon))return;p.en-=s.innate41?.summon?0:costOf(s);b.cd[index]=s.cd;cast=true;if(custom)F.record(b,index);let bonus=Math.floor((p.stats.agi+p.stats.ctl)/8)+((has('eye1')||has('observation'))?2:0)+p.implants.filter(x=>x.slot==='eye').length+(weaponEffect07()==='precision'?2:0),roll=roll20(),dc=5+(e.intent==='guard'?4:0)+Math.min(3,Math.floor(e.l/100)),focus=b.focus||0,base=custom?F.base(s):s.power+(s.kind==='physical'?p.stats.atk:p.stats.mag)*.82+p.level*.65+(s.kind==='physical'?gearStat07('dmg'):gearStat07('mag')*.82),dmg=Math.max(1,Math.round(base*(1+(s.kind==='physical'?mods.physical:mods.supernatural)/100)*(1+focus*.22)*(F?.attack(b)||1)-(F?F.def(b,e):e.def)*(s.supItem27&&window.AM_SUPREME27?.items[s.supItem27]?.rank===6?.25:weaponEffect07()==='pierce'?.6:1)));if(b.last===index)b.repeat++;else b.repeat=0;b.last=index;b.focus=0;if(s.innate41?.summon){if(!J?.summon(b,s.innate41.summon))return;}else if(s.innate41?.fixedDamage===700){e.hp=Math.max(0,e.hp-700);out=700;log(s.name+': 700 de dano fixo.');}else if(custom&&!s.forge39.damageEnabled){F.apply(b,s);log(s.name+' ativou seus efeitos.');}else if(s.effect==='heal'){let n=Math.min(maxHp()-p.hp,Math.round(base));p.hp+=n;log(s.name+' restaurou '+n+' HP.');sfx('heal')}else if(s.effect==='shield'){guard=true;if(s.innate41?.infinity)infinity=true;log(s.name+' ergueu uma proteção.')}else if(s.effect==='domain'&&!e.energy){log('O domínio não reconhece um alvo sem energia amaldiçoada.')}else if(e.logia&&s.kind==='physical'&&!has('armament')&&weaponEffect07()!=='seastone'){log('O ataque atravessou a Logia. Tente outra técnica.')}else if(e.spiritual&&s.kind==='physical'&&p.origin!=='bleach'&&p.equip.charm!=='charm'&&ITEMS[p.equip.charm]?.world!=='bleach'){log('O golpe não alcançou a entidade espiritual. Use um talismã ou energia compatível.')}else if(s.effect!=='domain'&&roll!==20&&(roll===1||roll+bonus+focus+(F?.hitBonus(b)||0)<dc)){log(`${s.name}: d20 ${roll} + ${bonus+focus} contra ${dc}. Errou!`)}else{if(roll===20){dmg=Math.round(dmg*1.5);log('20 natural! Acerto crítico.')}if(e.intent==='guard')dmg=Math.max(1,Math.round(dmg*.4));if(e.mechanic==='adaptação'||b.repeat>=2){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-b.repeat*.17)));if(b.repeat>=2)log('O inimigo antecipou a técnica repetida.')}if(custom)dmg=Math.min(s.forge39.directCap,dmg);e.hp=Math.max(0,e.hp-dmg);out=dmg;if(custom)F.apply(b,s);else if(weaponProc07(e,b,dmg))skip=true;log(`${s.name}: ${dmg} de dano (d20 ${roll}).`);if(s.innate41?.bleed)e.bleed=Math.max(e.bleed||0,s.innate41.bleed);if(s.effect==='burn')e.burn=3;if(s.effect==='poison')e.poison=3;if(['stun','time'].includes(s.effect)&&!e.stunImmune){skip=true;e.stunImmune=3;log('A ação inimiga foi interrompida.')}if(s.effect==='drain'){let n=Math.min(e.en,Math.max(4,Math.floor(s.cost/2)));e.en-=n;p.en=Math.min(maxEn(),p.en+n);log('Drenou '+n+' de energia.')}}}else if(type==='summon41'){if(!J?.summon(b,index))return;}else if(type==='dismiss41'){if(!J?.dismiss(b))return;}else if(type==='guard'){guard=true;b.focus=Math.min(2,(b.focus||0)+1);log('Defesa preparada. +1 foco.')}else if(type==='dodge'){dodge=true;log('Você prepara uma esquiva.')}else if(type==='focus'){b.focus=Math.min(2,(b.focus||0)+1);p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.1));log('Você concentra a energia e prepara o próximo golpe.')}else if(type==='recover'){p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.32+p.stats.rec*.4));log('Você recupera energia.')}else if(type==='potion'){if(!p.potions)return;p.potions--;p.hp=Math.min(maxHp(),p.hp+Math.ceil(maxHp()*.45));log('Usou uma poção.');sfx('heal')}else if(type==='izanagi'){let eye=p.implants.find(x=>x.slot==='armEye'&&!x.spent);if(!eye||p.origin!=='naruto'||p.en<25||b.izanagi)return;eye.spent=true;p.en-=25;b.izanagi=true;log('Izanagi preparado. Um Sharingan do braço foi sacrificado.')}else return;if(type!=='skill'){b.last=-1;b.repeat=0}for(let k of ['burn','poison','bleed'])if(e.hp>0&&e[k]>0){let n=Math.max(1,Math.round(e.max*(k==='burn'?.035:.025)));e.hp=Math.max(0,e.hp-n);e[k]--;log((k==='bleed'?'Sangramento':effectName(k))+' causou '+n+' de dano.')}
+const F=window.AM_FORGE39;F?.tick(b);const allyAction=J?.attack(b);if(allyAction?.skip)skip=true;if(e.sup27&&window.supremeAdvance27?.(e))skip=true;if(!skip&&e.hp>0&&F?.skip(b))skip=true;if(F?.shield(b))guard=true;if(e.hp>0&&!skip){let it=e.intent,damage=0;if(F?.silence(b)&&it==='heavy')it='strike';if(it==='guard'){log(e.name+' manteve a defesa.')}else if(it==='charge'){e.en=Math.min(100,e.en+30);log(e.name+' recuperou energia.')}else if(it==='heal'){let h=Math.min(e.max-e.hp,Math.ceil(e.max*(e.burn||(e.demon&&weaponEffect07()==='nichirin')?.025:.12)));e.hp+=h;log(e.name+' recuperou '+h+' HP.')}else{let heavy=it==='heavy'&&e.en>=20;if(heavy)e.en-=20;let mult=heavy?1.9:it==='feint'?.9:1;let domain=heavy&&e.mechanic==='domínio';if(domain&&(!(window.AM_DNA40?.hasWorld(p,'jjk')||p.origin==='jjk')||has('heaven')||window.AM_DNA40?.hasRace(p,'jjk','Humano sem energia amaldiçoada'))){mult=1;log('O acerto garantido não reconhece sua energia; o adversário usa um golpe comum.')}const ally=J?.target(b,domain);let r=roll20(),ev=7+Math.min(5,Math.floor((ally?ally.stats.agi:p.stats.agi)/8));if(dodge&&!ally)ev+=7;ev+=F?.accuracy(b)||0;let dodged=!domain&&r!==20&&(r===1||r<ev);if(dodged)log(`${e.name} errou (d20 ${r}, defesa ${ev}).`);else{if(ally){damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)-(ally.stats.def+ally.stats.res*.45)*.4)*(r===20?1.4:1)));J.damage(b,ally,damage);}else{damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)-(p.stats.def*(1+mods.defense/100)+p.stats.res*(1+mods.resistance/100)*.45)*.4-(gearStat07('def')*(1+mods.defense/100)+(gearStat07('res')*(1+mods.resistance/100)*(heavy?.65:.2)))*.4)*(infinity?.10:guard?(it==='feint'?.6:.25):1)*(r===20?1.4:1)));if(b.izanagi){b.izanagi=false;damage=0;log('Izanagi reescreveu o dano recebido.')}p.hp=Math.max(0,p.hp-damage);log(`${e.name} ${heavy?'executou '+(e.mechanic||'um golpe pesado'):'atacou'}: ${damage} de dano.`);if(heavy&&damage>0&&e.sup27)window.supremeStrike27?.(e,damage,guard)}}}}else if(skip)log('O adversário não conseguiu agir.');F?.end(b);J?.end(b);if(e.stunImmune>0)e.stunImmune--;if(b.form){let c=Math.ceil(maxEn()*.08);if(p.en<c){b.form=false;log('A forma terminou por falta de energia.')}else p.en-=c}p.en=Math.min(maxEn(),p.en+Math.max(1,Math.floor(maxEn()*.02+p.stats.rec*.1)));Object.keys(oldCD).forEach(i=>{if(!(type==='skill'&&String(index)===i))b.cd[i]=Math.max(0,oldCD[i]-1)});b.turn++;if(e.hp<=0){b.ended=true;let xp=e.l*(e.boss?8:1);if(e.sup27){window.supremeWin27(e)}else if(e.boss){p.cleared++;p.history.push('Derrotou '+e.name+'.');p.zone=W[p.world].zones[Math.min(9,Math.floor(p.cleared/10))];p.potions+=2}p.coins+=e.l*(e.boss?5:1);p.kills++;p.questKills++;let lv=gainXp(xp);p.loot=lootTable(e);log(`Vitória! +${xp} XP. ${lv?'+'+lv*3+' SP. ':''}${p.loot.length?'Espólios disponíveis.':'Nenhum espólio desta vez.'}`)}else if(p.hp<=0){b.ended=true;log('Você caiu. Um aliado o levará à cidade.')}else e.intent=intention(b);save();render();if(cast){$('playerSprite')?.classList.add('cast');if(out)$('enemySprite')?.classList.add('hit');sfx(out?'hit':'heal')}}
 act=function(type,index){if(!battle||battle.ended)return;let oldTurn=battle.turn,oldHP=p.hp,oldEnemy=battle.e.hp,skill=p.skills[index];if(type==='skill'&&!p.activeSkills.includes(index))return;actCore36(type,index);if(!battle||battle.turn===oldTurn&&!battle.ended)return;let a=$('playerSprite'),b=$('enemySprite');if(type==='skill')a?.classList.add(skill?.kind==='physical'?'lunge09':'cast09');else if(type==='guard'||type==='dodge')a?.classList.add(type==='guard'?'guard09':'dodge09');else a?.classList.add('cast09');if(battle.e.hp<oldEnemy)b?.classList.add('hurt09');if(p.hp<oldHP)a?.classList.add('hurt09');if(battle.ended)(p.hp<=0?a:b)?.classList.add('defeat09')};
 const beforeAct28=act;
 act=function(type,index){
@@ -1832,7 +1832,7 @@ const oldTraits40=traitsUI;traitsUI=function(){
  let h=oldTraits40();
  for(const [w,x] of Object.entries(p.dna40||{})){
   if(w===p.origin)continue;
-  let ts=W[w].traits,ready=ts.map((t,i)=>({t,i})).filter(o=>!dnaTrait40(p,w,o.t[3])&&dnaCanRace40(w,o.t)&&(!o.t[5]||dnaTrait40(p,w,o.t[5]))&&!(w==='jjk'&&(dnaTrait40(p,w,'heaven')||dnaRace40(p,w,'Humano sem energia amaldiçoada'))&&!['heaven','heavenbody','tools'].includes(o.t[3])));
+  let ts=W[w].traits,ready=ts.map((t,i)=>({t,i})).filter(o=>!(w==='jjk'&&window.AM_JJK41?.isPath(o.t[3]))&&!dnaTrait40(p,w,o.t[3])&&dnaCanRace40(w,o.t)&&(!o.t[5]||dnaTrait40(p,w,o.t[5]))&&!(w==='jjk'&&(dnaTrait40(p,w,'heaven')||dnaRace40(p,w,'Humano sem energia amaldiçoada'))&&!['heaven','heavenbody','tools'].includes(o.t[3])));
   let learned=ts.filter(t=>dnaTrait40(p,w,t[3]));
   h+='<div class="card" style="border-top:2px solid '+W[w].color+'"><div class="gear-row11">'+itemIcon11('dna40_'+w)+'<div><h3>'+esc(W[w].name)+' · '+esc(x.race)+'</h3><small>Árvore da linhagem adicional · '+esc(x.aff)+'</small></div></div><div class="skillgrid">'+(ready.map(({t,i})=>{const why=dnaRule40(w,t);return '<div class="card"><h3>'+esc(t[0])+'</h3><p class="gold">Nv. '+t[1]+' · '+t[2]+' SP</p><small>'+esc(why||'Pronta para aprender')+'</small><div>'+btn('Aprender',"learnDNA40('"+w+"',"+i+")",!!why||!!battle)+'</div></div>';}).join('')||'<small>Nenhuma próxima evolução.</small>')+'</div><h3>Já aprendidas</h3>'+ (learned.map(t=>'<span class="tag">'+esc(t[0])+'</span> ').join('')||'<small>Nenhuma.</small>')+'</div>';
  }
@@ -1842,6 +1842,247 @@ const oldTraits40=traitsUI;traitsUI=function(){
 window.AM_DNA40={keys:dnaKeys40,rate:dnaRate40,world:dnaWorld40,hasWorld:dnaWorldKnown40,hasRace:dnaRace40,hasTrait:dnaTrait40,traits:worldTraits40,choices:dnaChoices40,integrate:integrateDNA40,learn:learnDNA40,rule:dnaRule40,clean:cleanDNA40,entries:owner=>Object.entries(owner?.dna40||{})};
 if(p&&cleanDNA40(p))save();
 
-window.AM_BUILD='V40';window.AM_RELEASE='DNA dos universos';document.title='Anime Multiverse — V40 · DNA dos universos';
+// V41 — mutually exclusive innate technique paths (native and DNA JJK).
+const paths41={shadows:'Dez Sombras',limitless:'Ilimitado',bloodcurse:'Manipulação de Sangue'};
+const isPath41=id=>Object.hasOwn(paths41,id);
+const summonList41=[
+ {id:'dogs',name:'Cães Divinos',pct:20,sp:6,lv:15,cost:12,kind:'physical',role:'Ataque físico em dupla'},
+ {id:'nue',name:'Nue',pct:30,sp:8,lv:25,cost:16,kind:'magic',role:'Relâmpago · chance de interromper'},
+ {id:'toad',name:'Sapo',pct:50,sp:12,lv:40,cost:20,kind:'physical',role:'Língua de contenção · chance de interromper'},
+ {id:'serpent',name:'Grande Serpente',pct:80,sp:16,lv:60,cost:24,kind:'physical',role:'Mordida constritora'},
+ {id:'rabbits',name:'Fuga dos Coelhos',pct:100,sp:20,lv:80,cost:28,kind:'physical',role:'Distração e proteção'},
+ {id:'elephant',name:'Elefante Máximo',pct:130,sp:26,lv:120,cost:34,kind:'magic',role:'Jato de água e pressão'},
+ {id:'deer',name:'Cervo Circular',pct:140,sp:34,lv:150,cost:40,kind:'magic',role:'Regeneração do invocador'},
+ {id:'ox',name:'Boi Perfurante',pct:150,sp:42,lv:200,cost:46,kind:'physical',role:'Investida progressiva'},
+ {id:'tiger',name:'Tigre Fúnebre',pct:160,sp:55,lv:250,cost:52,kind:'physical',role:'Garras de alto dano'},
+ {id:'agito',name:'Agito',pct:180,sp:70,lv:350,cost:62,kind:'magic',role:'Ataque e autorregeneração'},
+ {id:'mahoraga',name:'Mahoraga',pct:200,sp:100,lv:450,cost:75,kind:'physical',role:'Adaptação defensiva progressiva'}
+];
+const limitless41=[
+ {name:'Azul',sp:3,lv:20,power:32,cost:20,cd:1,effect:'none',desc:'Atração espacial: dano sobrenatural.'},
+ {name:'Infinito',sp:5,power:0,cost:24,cd:2,effect:'shield',desc:'Defesa espacial: reduz em 90% o dano recebido nesta rodada.'},
+ {name:'Vermelho',sp:5,reverse:true,power:65,cost:34,cd:3,effect:'stun',desc:'Repulsão espacial: dano sobrenatural e atordoamento, sujeito à resistência do alvo.'},
+ {name:'Roxo',sp:30,reverse:true,power:145,cost:55,cd:5,effect:'none',desc:'Colisão de atração e repulsão: ataque sobrenatural de grande potência.'},
+ {name:'Roxo 200%',sp:100,reverse:true,power:700,cost:100,cd:8,effect:'none',fixedDamage:700,desc:'Exatamente 700 de dano direto por acerto. Não sofre variação de atributos, defesa ou crítico; não pula fases de Supremos.'}
+];
+const blood41=[
+ {name:'Sangue perfurante',sp:6,lv:15,power:30,cost:24,cd:2,effect:'none',desc:'Jato concentrado de sangue.'},
+ {name:'Convergência',sp:8,lv:25,power:42,cost:28,cd:2,effect:'none',bleed:2,desc:'Concentração e disparo; sangramento por 2 turnos.'},
+ {name:'Supernova',sp:12,lv:40,power:64,cost:38,cd:3,effect:'none',bleed:3,desc:'Explosão de orbes de sangue: sangramento por 3 turnos.'},
+ {name:'Escama vermelha',sp:20,lv:65,power:0,cost:32,cd:3,effect:'shield',desc:'Reforço corporal: proteção e concentração.'},
+ {name:'Sangue — Ruptura Carmesim',sp:35,lv:100,power:130,cost:60,cd:5,effect:'stun',bleed:3,desc:'Adaptação original para o RPG: descarga massiva, interrupção e sangramento.'}
+];
+const progression41={shadows:summonList41,limitless:limitless41,bloodcurse:blood41};
+for(const t of W.jjk.traits)if(isPath41(t[3])){t[1]=progression41[t[3]][0].lv;t[2]=progression41[t[3]][0].sp;}
+// Remove old automatic multi-skill grants. Each technique now has an actual stage.
+CANON.jjk=CANON.jjk.filter(x=>!isPath41(x[1]));
+const ownJJK41=(owner,id)=>dnaTrait40(owner,'jjk',id);
+function cursed41(owner){return dnaWorldKnown40(owner,'jjk')&&!ownJJK41(owner,'heaven')&&!dnaRace40(owner,'jjk','Humano sem energia amaldiçoada');}
+function oldPaths41(owner){return [...new Set([...(owner.traits||[]),...(owner.dna40?.jjk?.traits||[])].filter(isPath41))];}
+function skillSpec41(path,i){
+ const e=progression41[path]?.[i-1];if(!e||path==='shadows')return null;
+ return {name:e.name,kind:'magic',cost:e.cost,power:e.power,cd:e.cd,effect:e.effect,source:'jjk',desc:e.desc,innate41:{path,stage:i,fixedDamage:e.fixedDamage||0,bleed:e.bleed||0,infinity:path==='limitless'&&i===2}};
+}
+function skillPower41(owner,spec){if(spec.innate41.fixedDamage)return 700;if(spec.effect==='shield')return 0;return Math.round(spec.power+owner.level*(spec.innate41.path==='limitless'&&spec.innate41.stage===4?.95:.48));}
+function identify41(s){
+ if(s?.innate41&&isPath41(s.innate41.path)&&Number.isInteger(s.innate41.stage))return {path:s.innate41.path,stage:s.innate41.stage};
+ if(s?.source!=='jjk'||s.supItem27||s.custom39||s.custom38||s.custom14)return null;
+ const n=norm(s.name);
+ if(n===norm('Shikigami: cães divinos')||n===norm('Invocação: Cães Divinos'))return {path:'shadows',stage:1};
+ for(const path of ['limitless','bloodcurse'])for(let i=0;i<progression41[path].length;i++)if(n===norm(progression41[path][i].name))return {path,stage:i+1};
+ return null;
+}
+function capSkills41(owner,path,stage){if(path==='shadows')return true;const names=progression41[path].slice(0,stage).map(x=>norm(x.name));return owner.skills.length+names.filter(n=>!owner.skills.some(s=>s.source==='jjk'&&!s.supItem27&&!s.custom39&&norm(s.name)===n)).length<=120;}
+function installSkill41(owner,path,stage,allowNew=true){
+ const spec=skillSpec41(path,stage);if(!spec)return false;
+ const known=owner.skills.find(s=>{const x=identify41(s);return x?.path===path&&x.stage===stage});
+ if(known){Object.assign(known,spec,{power:skillPower41(owner,spec)});return true;}
+ if(!allowNew||owner.skills.length>=120)return false;
+ const s={...spec,power:skillPower41(owner,spec)};owner.skills.push(s);
+ if(Array.isArray(owner.activeSkills)){const i=owner.activeSkills.indexOf(null);if(i>=0)owner.activeSkills[i]=owner.skills.length-1;}
+ return true;
+}
+function syncInnate41(owner){
+ if(!owner||!Array.isArray(owner.skills))return false;
+ const before=JSON.stringify([owner.innate41,owner.traits,owner.dna40?.jjk,owner.skills,owner.activeSkills]),old=oldPaths41(owner);
+ let state=owner.innate41;
+ if(!state||!isPath41(state.path)){
+  if(old.length){
+   const path=old[0],hadRed=path==='limitless'&&ownJJK41(owner,'regen')&&owner.skills.some(s=>identify41(s)?.path==='limitless'&&identify41(s)?.stage===3);
+   state=owner.innate41={path,stage:hadRed?3:1,archived:old.filter(x=>x!==path)};
+  }else{if(owner.innate41)delete owner.innate41;state=null;}
+ }
+ if(state){
+  state.stage=clamp(Math.floor(Number(state.stage)||1),1,progression41[state.path].length);
+  state.archived=[...new Set([...(Array.isArray(state.archived)?state.archived.filter(isPath41):[]),...old.filter(x=>x!==state.path)])].filter(x=>x!==state.path);
+  owner.traits=owner.traits.filter(t=>!isPath41(t)||t===state.path);
+  if(!owner.traits.includes(state.path))owner.traits.push(state.path);
+  if(owner.dna40?.jjk){owner.dna40.jjk.traits=owner.dna40.jjk.traits.filter(t=>!isPath41(t)||t===state.path);if(owner.origin!=='jjk'&&!owner.dna40.jjk.traits.includes(state.path))owner.dna40.jjk.traits.push(state.path);}
+  if(state.path==='limitless'&&state.stage<3){
+   // Once the Red stage has been earned, reversals are enforced dynamically.
+  }
+  for(let i=1;i<=state.stage;i++)installSkill41(owner,state.path,i);
+ }
+ for(const s of owner.skills){
+  const id=identify41(s);if(!id)continue;
+  if(id.path==='shadows'){
+   Object.assign(s,{name:'Invocação: Cães Divinos',kind:'magic',cost:summonList41[0].cost,power:0,cd:1,effect:'none',source:'jjk',desc:'Invoca os Cães Divinos como aliado real. Também disponível no painel de invocações.',innate41:{path:'shadows',stage:1,summon:1}});
+  }else{
+   const spec=skillSpec41(id.path,id.stage);if(spec)Object.assign(s,spec,{power:skillPower41(owner,spec)});
+  }
+ }
+ // Invalid imported/legacy skills remain in the library, but cannot be equipped
+ // or cast; never change the indices of the player's other techniques.
+ if(Array.isArray(owner.activeSkills))owner.activeSkills=owner.activeSkills.map(i=>Number.isInteger(i)&&owner.skills[i]?.innate41&&skillReason41(owner,owner.skills[i])?null:i);
+ return before!==JSON.stringify([owner.innate41,owner.traits,owner.dna40?.jjk,owner.skills,owner.activeSkills]);
+}
+function stageReason41(owner,path,i){
+ if(!isPath41(path)||!Number.isInteger(i)||i<1||i>progression41[path].length)return 'Evolução inválida';
+ if(!cursed41(owner))return 'Exige origem ou DNA Jujutsu com energia amaldiçoada';
+ if(!ownJJK41(owner,'innate'))return 'Aprenda Técnica inata (Nv. 5) primeiro';
+ const state=owner.innate41,known=state?.path||oldPaths41(owner)[0];
+ if(known&&known!==path)return 'Técnica inata já escolhida: '+paths41[known];
+ if(state?.path===path&&i<=state.stage)return 'Aprendida';
+ if(i!==(state?.stage||0)+1)return 'Exige evolução anterior';
+ const row=progression41[path][i-1];
+ if(row.reverse&&!ownJJK41(owner,'regen'))return 'Exige Técnica reversa';
+ if(row.lv&&owner.level<row.lv)return 'Exige nível '+row.lv;
+ if(owner.sp<row.sp)return 'SP insuficientes';
+ if(!capSkills41(owner,path,i))return 'Limite de técnicas aprendidas';
+ return '';
+}
+function learnStage41(path,i){
+ if(!p||battle)return false;if(syncInnate41(p))save();
+ const why=stageReason41(p,path,i);if(why){say(why);return false;}
+ const row=progression41[path][i-1];p.sp-=row.sp;p.innate41={path,stage:i,archived:p.innate41?.archived||[]};
+ if(!p.traits.includes(path))p.traits.push(path);
+ if(p.origin!=='jjk'&&p.dna40?.jjk&&!p.dna40.jjk.traits.includes(path))p.dna40.jjk.traits.push(path);
+ syncInnate41(p);p.history.push('Evoluiu '+paths41[path]+': '+row.name+' (estágio '+i+').');save();render();say(row.name+' desbloqueado!');return true;
+}
+window.learnInnate41=function(path,i){
+ if(!p||battle)return;const why=stageReason41(p,path,i);if(why)return say(why);
+ if(i===1)return modal11('Escolher '+paths41[path],'Esta será sua única técnica inata de Jujutsu. Custa '+progression41[path][0].sp+' SP e a escolha é permanente.',()=>learnStage41(path,i));
+ return learnStage41(path,i);
+};
+const nativeReason41=traitReason,foreignReason41=dnaRule40,nativeBuy41=buyTrait,foreignBuy41=learnDNA40,oldEligible41=eligible;
+traitReason=function(t){return p?.origin==='jjk'&&isPath41(t?.[3])?stageReason41(p,t[3],1):nativeReason41(t);};
+dnaRule40=function(w,t){return w==='jjk'&&isPath41(t?.[3])?stageReason41(p,t[3],1):foreignReason41(w,t);};
+eligible=function(t){return p?.origin==='jjk'&&isPath41(t?.[3])?false:oldEligible41(t);};
+buyTrait=function(i){const t=W[p?.origin]?.traits[i];return p?.origin==='jjk'&&isPath41(t?.[3])?window.learnInnate41(t[3],1):nativeBuy41(i);};
+learnDNA40=function(w,i){const t=W[w]?.traits[i];return w==='jjk'&&isPath41(t?.[3])?window.learnInnate41(t[3],1):foreignBuy41(w,i);};
+window.learnDNA40=learnDNA40;window.AM_DNA40.learn=learnDNA40;window.AM_DNA40.rule=dnaRule40;
+const oldInit41=initPlayer;initPlayer=function(){oldInit41();if(p&&syncInnate41(p))save();};
+const oldGain41=gainXp;gainXp=function(x){const n=oldGain41(x);if(n>0)syncInnate41(p);return n;};
+const oldRender41=render;render=function(){if(p&&!battle&&syncInnate41(p))save();return oldRender41();};
+const oldValid41=valid;valid=function(q){
+ if(!oldValid41(q))return false;if(q.innate41===undefined)return true;
+ const x=q.innate41;return !!x&&isPath41(x.path)&&Number.isInteger(x.stage)&&x.stage>=1&&x.stage<=progression41[x.path].length;
+};
+function exclusiveReason41(owner,raw){
+ const t=norm(raw),checks=[
+ ['shadows',/\b(?:dez sombras|10 sombras|shikigami\w*|mahoraga|agito)\b/],
+ ['limitless',/\b(?:ilimitado|mugen|vazio roxo|hollow purple|roxo\s*200\s*%|tecnica (?:do )?infinito)\b/],
+ ['bloodcurse',/\b(?:manipulacao de sangue|sangue perfurante|convergencia sanguinea)\b/]
+ ];
+ for(const [path,re] of checks){if(!re.test(t))continue;if(owner.innate41?.path!==path)return 'Exige a técnica inata exclusiva '+paths41[path]+'.';
+  if(path==='limitless'){let stage=/roxo\s*200\s*%/.test(t)?5:/vazio roxo|hollow purple/.test(t)?4:1;if(owner.innate41.stage<stage)return 'Exige evolução '+stage+' do Ilimitado.';if(stage>=3&&!ownJJK41(owner,'regen'))return 'Exige Técnica reversa.';}
+  if(path==='shadows'&&/mahoraga/.test(t)&&owner.innate41.stage<11)return 'Desbloqueie Mahoraga primeiro.';
+  if(path==='shadows'&&/\bagito\b/.test(t)&&owner.innate41.stage<10)return 'Desbloqueie Agito primeiro.';
+ }
+ return '';
+}
+const parse41=parseForge38;parseForge38=function(owner,raw){const v=parse41(owner,raw);return {...v,reason:exclusiveReason41(owner,raw)||v.reason};};
+function skillReason41(owner,s){
+ if(!s)return 'Técnica inválida';
+ if(s.custom39)return exclusiveReason41(owner,s.name+' '+s.desc);
+ const x=identify41(s);if(!x)return '';
+ if(!cursed41(owner)||owner.innate41?.path!==x.path)return 'Técnica inata incompatível com sua escolha';
+ if(owner.innate41.stage<x.stage)return 'Exige evolução '+x.stage+' de '+paths41[x.path];
+ if(progression41[x.path]?.[x.stage-1]?.reverse&&!ownJJK41(owner,'regen'))return 'Exige Técnica reversa';
+ return '';
+}
+const previousCost41=costOf;costOf=function(s){return p&&skillReason41(p,s)?maxEn()+1:previousCost41(s);};
+const previousEquip41=equipSkill;equipSkill=function(i,slot){if(p&&skillReason41(p,p.skills[i]))return say(skillReason41(p,p.skills[i]));return previousEquip41(i,slot);};
+const prevCard41=skillCard;skillCard=function(s){const h=prevCard41(s),x=identify41(s);return x?h+'<small class="'+(skillReason41(p,s)?'gold':'accent')+'">'+esc(skillReason41(p,s)||paths41[x.path]+' · evolução '+x.stage)+'</small>':h;};
+function innateUI41(){
+ if(!dnaWorldKnown40(p,'jjk'))return '';
+ const state=p.innate41,known=state?.path||oldPaths41(p)[0],buttons=Object.entries(paths41).map(([path,label])=>{const row=progression41[path][0],why=known===path?'Escolhida':stageReason41(p,path,1);return '<div class="card"><h3>'+esc(label)+'</h3><p class="muted">'+progression41[path].length+' evoluções · início '+row.sp+' SP · Nv. '+row.lv+'</p><small>'+esc(why||'Escolha permanente')+'</small><div>'+btn(known===path?'Escolhida':'Escolher técnica',"learnInnate41('"+path+"',1)",!!why||!!battle, !why)+'</div></div>'}).join('');
+ let stages='';
+ if(known){
+  const arr=progression41[known],st=state?.stage||1;
+  stages='<h3>'+esc(paths41[known])+' · '+st+'/'+arr.length+'</h3><div class="skillgrid">'+arr.map((row,j)=>{const i=j+1,why=i<=st?'Desbloqueada':stageReason41(p,known,i);return '<div class="card">'+(known==='shadows'?'<img class="jjk41-thumb" src="./assets-v27/shikigami-v41/'+row.id+'.webp" alt="'+esc(row.name)+'" loading="lazy">':'')+'<b>'+i+' · '+esc(row.name)+'</b><p class="muted">'+(known==='shadows'?row.pct+'% de TODOS os atributos · '+esc(row.role):esc(row.desc))+'</p><small class="gold">'+row.sp+' SP'+(row.lv?' · Nv. '+row.lv:'')+(row.reverse?' · Técnica reversa':'')+'</small><div>'+btn(i<=st?'Desbloqueada':'Evoluir',"learnInnate41('"+known+"',"+i+")",!!why||!!battle,!why)+'</div><small>'+esc(why||'Disponível')+'</small></div>';}).join('')+'</div>';
+ }
+ return '<div class="card" style="border-top:2px solid #ef7f9f"><h2>Técnicas inatas de Jujutsu</h2><p class="muted">Escolha apenas uma técnica. Sua escolha não impede outras linhagens ou técnicas de equipamentos.</p><div class="skillgrid">'+buttons+'</div>'+stages+(state?.archived?.length?'<p class="gold">Caminhos antigos incompatíveis arquivados: '+esc(state.archived.map(x=>paths41[x]).join(', '))+'. Técnicas preservadas na biblioteca, mas não utilizáveis.</p>':'')+'</div>';
+}
+const prevTraits41=traitsUI;traitsUI=()=>prevTraits41()+innateUI41();
+// A shikigami snapshots actual player stats at summoning. No equipment stat
+// duplication, no permanent alterations of player stats, no endless respawn.
+function summonStats41(owner,n){
+ const row=summonList41[n-1];if(!row)return null;
+ const scale=v=>Math.round(Number(v)*row.pct)/100;
+ const stats=Object.fromEntries(Object.entries(ST).map(([k])=>[k,scale(owner.stats[k]||0)]));
+ return {stats,maxHp:Math.max(1,Math.round(scale(owner.baseHp+owner.stats.hp*5))),maxEn:Math.max(1,Math.round(scale(100+owner.stats.en*5))),pct:row.pct};
+}
+function activeSummon41(b){const a=b?.summons41?.[b.summon41];return a&&a.hp>0?a:null;}
+function summonReason41(b,n){
+ if(!b||b.ended||b.amPending28||b.amAnimating28)return 'Fora de combate';
+ if(!cursed41(p)||p.innate41?.path!=='shadows'||!Number.isInteger(n)||n<1||n>p.innate41.stage)return 'Shikigami não desbloqueado';
+ if(b.summon41===n&&activeSummon41(b))return 'Já invocado';
+ if(b.summons41?.[n]?.hp===0)return 'Derrotado neste combate';
+ if(p.en<summonList41[n-1].cost)return 'Energia insuficiente';
+ return '';
+}
+function summon41(b,n,paid=false){
+ const why=summonReason41(b,n);if(why){say(why);return false;}
+ const row=summonList41[n-1];b.summons41??={};
+ if(!b.summons41[n]){const a=summonStats41(p,n);b.summons41[n]={...a,hp:a.maxHp,en:a.maxEn,n,attacks:0,adapt:0};}
+ if(!paid)p.en-=row.cost;b.summon41=n;b.summonAction41=b.turn;log('Invocou '+row.name+' ('+row.pct+'% dos atributos).');return true;
+}
+function dismiss41(b){if(!activeSummon41(b))return false;log(summonList41[b.summon41-1].name+' retornou às sombras.');b.summon41=null;b.summonAction41=b.turn;return true;}
+function companionAct41(b){
+ const a=activeSummon41(b);if(!a||b.summonAction41===b.turn||b.e.hp<=0)return{skip:false,damage:0};
+ const e=b.e,row=summonList41[a.n-1],cost=Math.max(1,Math.ceil(a.maxEn*.08)),s=a.stats;
+ if(a.en<cost){log(row.name+' recuperou energia.');a.en=Math.min(a.maxEn,a.en+Math.ceil(a.maxEn*.25));return {skip:false,damage:0};}
+ a.en-=cost;a.attacks++;
+ if(a.n===7){const h=Math.min(Math.max(0,maxHp()-p.hp),Math.max(1,Math.round(s.mag*.45+a.maxHp*.035)));p.hp+=h;if(h)log(row.name+' restaurou '+h+' HP do invocador.');}
+ if(a.n===10){const h=Math.min(a.maxHp-a.hp,Math.max(1,Math.ceil(a.maxHp*.06)));a.hp+=h;if(h)log(row.name+' regenerou '+h+' HP.');}
+ const r=roll20(),dc=5+Math.min(3,Math.floor(e.l/100))+(e.intent==='guard'?4:0),bonus=Math.floor((s.agi+s.ctl)/8);
+ if(r===1||r!==20&&r+bonus<dc){log(row.name+' errou (d20 '+r+').');return{skip:false,damage:0};}
+ if(row.kind==='physical'&&e.logia&&!has('armament')||row.kind==='physical'&&e.spiritual&&!window.AM_DNA40?.hasWorld(p,'bleach')){log(row.name+' não conseguiu atingir o corpo intangível.');return{skip:false,damage:0};}
+ const mult=a.n===1?1.1:a.n===4?1.15:a.n===5?.65:a.n===6?1.25:a.n===8?1+Math.min(.60,(a.attacks-1)*.15):a.n===9?1.3:a.n===11?1.18:1;
+ let dmg=Math.max(1,Math.round(((row.kind==='physical'?s.atk:s.mag)*1.65+p.level*.48*a.pct/100)*mult-e.def*.75));
+ if(r===20)dmg=Math.round(dmg*1.5);if(e.intent==='guard')dmg=Math.max(1,Math.round(dmg*.4));
+ e.hp=Math.max(0,e.hp-dmg);log(row.name+' atacou: '+dmg+' de dano (d20 '+r+').');
+ const skip=[2,3,5].includes(a.n)&&!e.stunImmune&&Math.random()<(a.n===5?.15:.25);
+ if(skip){e.stunImmune=3;log(row.name+' interrompeu a ação inimiga.');}
+ return{skip,damage:dmg};
+}
+function targetSummon41(b,domain){const a=activeSummon41(b);return a&&!domain&&Math.random()<(a.n===5?.55:.35)?a:null;}
+function summonDamaged41(b,a,damage){
+ const row=summonList41[a.n-1];if(a.n===11){damage=Math.max(1,Math.round(damage*(1-Math.min(.30,a.adapt*.10))));a.adapt=Math.min(3,a.adapt+1);}
+ a.hp=Math.max(0,a.hp-damage);log(row.name+' recebeu '+damage+' de dano.'+(a.n===11?' Adaptação '+a.adapt*10+'%.':''));
+ if(a.hp===0){b.summon41=null;log(row.name+' foi derrotado. Só poderá voltar no próximo combate.');}
+}
+function companionEnd41(b){const a=activeSummon41(b);if(a)a.en=Math.min(a.maxEn,a.en+Math.max(1,Math.floor(a.maxEn*.035+a.stats.rec*.1)));}
+window.summonSelected41=function(){const i=Number($('summon41-select')?.value);if(Number.isInteger(i))act('summon41',i);};
+function summonBattleUI41(b){
+ if(p.innate41?.path!=='shadows'||!cursed41(p)||b.ended)return '';
+ const a=activeSummon41(b),unlocked=summonList41.slice(0,p.innate41.stage),sel=unlocked.find((row,j)=>!summonReason41(b,j+1));
+ return '<div class="card jjk41-panel"><h3>Dez Sombras · '+p.innate41.stage+'/11</h3><div class="row"><select id="summon41-select" aria-label="Shikigami">'+unlocked.map((row,j)=>'<option value="'+(j+1)+'" '+(row===sel?'selected':'')+' '+(summonReason41(b,j+1)?'disabled':'')+'>'+esc(row.name)+' · '+row.pct+'% · '+row.cost+' EN'+(b.summons41?.[j+1]?.hp===0?' · derrotado':'')+'</option>').join('')+'</select>'+btn(a?'Trocar invocação':'Invocar','summonSelected41()',!sel,true)+(a?btn('Recolher',"act('dismiss41')",!!(b.amAnimating28||b.amPending28)):'')+'</div><small>Uma invocação ativa. Consome o turno; ataques aliados acontecem nas ações seguintes. Derrotados retornam no próximo combate.</small></div>';
+}
+function summonSprite41(b){
+ const a=activeSummon41(b);if(!a||b.ended)return '';const row=summonList41[a.n-1];
+ return '<div class="jjk41-ally"><img src="./assets-v27/shikigami-v41/'+row.id+'.webp" alt="'+esc(row.name)+'"><div><b>'+esc(row.name)+' · '+row.pct+'%</b>'+bar(a.hp,a.maxHp,'hp','HP')+bar(a.en,a.maxEn,'energy','Energia')+'<details><summary>Atributos</summary><div class="jjk41-stats">'+Object.entries(ST).map(([k,n])=>'<small>'+esc(n)+': '+a.stats[k]+'</small>').join('')+'</div><small>'+esc(row.role)+'</small></details></div></div>';
+}
+const prevBattle41=battleUI;battleUI=function(){
+ let h=prevBattle41();if(!battle)return h;
+ const ally=summonSprite41(battle);if(ally){const tag=/<div class="fighter" id="enemySprite"/;if(tag.test(h))h=h.replace(tag,ally+'<div class="fighter" id="enemySprite"');else h+=ally;}
+ return h+summonBattleUI41(battle);
+};
+const style41=document.createElement('style');style41.textContent='.jjk41-thumb{width:100%;height:116px;object-fit:contain;display:block;filter:drop-shadow(0 4px 6px #0008)}.jjk41-ally{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:#142437dd;border:1px solid #e58aab66;border-radius:12px;padding:9px;min-width:0;order:3}.jjk41-ally>img{height:145px;width:42%;object-fit:contain;filter:drop-shadow(0 5px 6px #0008)}.jjk41-ally>div{flex:1;min-width:0}.jjk41-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px}.jjk41-panel select{flex:1;min-width:135px}.jjk41-panel .row{flex-wrap:wrap}@media(max-width:480px){.jjk41-ally>img{height:100px}.jjk41-stats{grid-template-columns:1fr}}';document.head.appendChild(style41);
+window.AM_JJK41={isPath:isPath41,paths:paths41,summons:summonList41,progression:progression41,choose:learnStage41,reason:stageReason41,sync:syncInnate41,skillReason:skillReason41,stats:summonStats41,summonReason:summonReason41,summon:summon41,dismiss:dismiss41,active:activeSummon41,attack:companionAct41,target:targetSummon41,damage:summonDamaged41,end:companionEnd41};
+if(p&&syncInnate41(p))save();
+
+window.AM_BUILD='V41';window.AM_RELEASE='Técnicas inatas · Dez Sombras';document.title='Anime Multiverse — V41 · Técnicas inatas';
 render();
 })();
