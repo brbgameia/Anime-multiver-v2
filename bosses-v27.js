@@ -751,25 +751,50 @@ async function localGenerate29(ref,prompt,job){
  for(let i=0;i<450;i++){if(job.cancelled)throw Error('Geração cancelada.');let h=await(await api12('/history/'+encodeURIComponent(j.prompt_id),{signal:time29(15000)})).json(),t=h[j.prompt_id];if(t?.status?.status_str==='error')throw Error('A edição falhou no ComfyUI. Confira os modelos/VRAM.');let im=t?.outputs?.['9']?.images?.[0];if(im){let b=await(await api12('/view?'+new URLSearchParams({filename:im.filename,subfolder:im.subfolder||'',type:im.type||'output'}))).blob();return await new Promise((ok,no)=>{const rd=new FileReader();rd.onload=()=>ok(rd.result);rd.onerror=no;rd.readAsDataURL(b)})}await new Promise(ok=>setTimeout(ok,2000))}
  throw Error('A edição ficou muito tempo na fila do ComfyUI.');
 }
-async function formArt28(owner,f,{force=false,forBattle=false,isCurrent=()=>true}={}){
+// The selected mode changes future generation only; the cache key remains
+// the same so approved sprites and character saves survive the update.
+const modes37={
+ normal:{label:'Normal · econômico',detail:'768×768 · FLUX.2 Klein · conferência padrão'},
+ balanced:{label:'Alta · recomendada',detail:'1024×1024 · FLUX.2 Klein · revisão detalhada de identidade e anatomia'},
+ ultra:{label:'Ultra · maior consumo',detail:'1024×1024 · FLUX.2 Dev · 25 etapas · revisão detalhada'}
+};
+let mode37='balanced';
+try{const saved=localStorage.getItem('am-transform-mode37');if(Object.hasOwn(modes37,saved))mode37=saved;}catch{}
+window.setFormMode37=function(value){if(job29||battle||!Object.hasOwn(modes37,value))return;mode37=value;try{localStorage.setItem('am-transform-mode37',value)}catch{}render()};
+function modeSelect37(locked){return '<label for="am37-mode">Qualidade da geração</label><select id="am37-mode" onchange="setFormMode37(this.value)" '+(locked?'disabled':'')+'>'+Object.entries(modes37).map(([k,v])=>'<option value="'+k+'" '+(mode37===k?'selected':'')+'>'+esc(v.label)+'</option>').join('')+'</select><small>'+esc(modes37[mode37].detail)+(mode37==='ultra'?' · Pode consumir quase metade da cota diária em uma geração.':' · A cota é compartilhada com a criação de personagens e revisões.')+'</small>'}
+async function formArt28(owner,f,{force=false,forBattle=false,isCurrent=()=>true,mode=mode37}={}){
  const src=base29();if(!src)throw Error('Gere e aprove primeiro a aparência base do seu personagem em Aparência.');
  if(!force){const hit=await stored29(owner,f,src);if(hit){if(forBattle&&!hit.approved)throw Error("A arte precisa de aprovação em Aparência → Artes das transformações. Confira a prévia ou gere outra.");return hit;}}
  if(!isCurrent()||p!==owner||base29()!==src)throw Error('A aparência mudou ou a geração foi cancelada.');
  if(job29)throw Error('Já existe uma transformação sendo gerada.');if(window.AM_FREE22?.status?.().busy)throw Error('A criação da imagem base está em andamento. Aguarde.');
- let job={owner,src,f,cancelled:false};job29=job;notice29='Preparando a referência do personagem…';render();
+ if(!Object.hasOwn(modes37,mode))throw Error('Modo de geração inválido.');
+ let job={owner,src,f,mode,cancelled:false};job29=job;notice29='Preparando a referência do personagem…';render();
  try{
-  const pal=palette28(owner,playerLook07(),f),bg=await chroma29(owner,pal,f,src),{desc,prompt,profile}=brief29(owner,f,pal,bg),high=!keepSage32(owner,f),ref=high?await identityRef32(src,bg,profile):await reference29(src,bg),cfg=cfg29();
+  const pal=palette28(owner,playerLook07(),f),bg=await chroma29(owner,pal,f,src),{desc,prompt,profile}=brief29(owner,f,pal,bg),ref=!keepSage32(owner,f)?await identityRef32(src,bg,profile):await reference29(src,bg),cfg=cfg29();
   if(job.cancelled)throw Error('Geração cancelada.');
-  notice29=high?'IA está elaborando '+f.name+' em alta qualidade, com revisão e possível segunda tentativa. Pode demorar alguns minutos…':'IA está ilustrando '+f.name+' a partir da sua arte base. Aguarde…';render();
-  let output,provider,review;
-  if(cfg){let status=await cloud29(cfg,'/status',{});if(!status.transform_reference)throw Error('O servidor integrado está online, mas ainda precisa receber a atualização das transformações.');if(high&&!status.transform_quality)throw Error('Atualize o Worker com o instalador existente para ativar a qualidade V32. O gerador antigo não será usado nesta forma.');if(job.cancelled)throw Error('Geração cancelada.');let result=await cloud29(cfg,'/transform',{description:desc,prompt,reference:ref,...(high?{quality:'high'}:{})});if(high&&result.quality!=='high')throw Error('O servidor não confirmou a geração de alta qualidade V32. Atualize o Worker.');if(!result.reference_used)throw Error('A IA não confirmou o uso da referência.');output=result.image;review=result.review;provider='cloud';}
-  else if(local29()){if(high)throw Error('A qualidade V32 precisa do Worker de IA atualizado.');output=await localGenerate29(ref,prompt,job);provider='local';}
+  notice29='IA está ilustrando '+f.name+' · '+modes37[mode].label+'. Aguarde a conferência…';render();
+  let output,provider,review,actualMode=mode;
+  if(cfg){
+   const status=await cloud29(cfg,'/status',{});
+   if(!status.transform_reference)throw Error('O servidor integrado está online, mas ainda precisa receber a atualização das transformações.');
+   const modern=Array.isArray(status.transform_modes)&&status.transform_modes.includes(mode);
+   if(!modern&&mode==='balanced')throw Error('Atualize o Worker para usar Alta em 1024×1024 com economia. Por enquanto, selecione Normal (768×768) ou Ultra.');
+   if(!modern&&mode==='ultra'&&!status.transform_quality)throw Error('Atualize o Worker para usar o modo Ultra.');
+   if(!modern&&mode==='ultra'){notice29='Worker antigo: Ultra pode realizar uma segunda tentativa automaticamente. Atualize o servidor para controlar esse consumo.';render();}
+   if(job.cancelled)throw Error('Geração cancelada.');
+   let result=await cloud29(cfg,'/transform',{description:desc,prompt,reference:ref,...(modern?{generation_mode:mode}:mode==='ultra'?{quality:'high'}:{})});
+   if(modern&&result.generation_mode!==mode)throw Error('O servidor não confirmou o modo de geração. Atualize o Worker.');
+   if(mode==='ultra'&&result.quality!=='high')throw Error('O servidor não confirmou o modo Ultra.');
+   if(!result.reference_used)throw Error('A IA não confirmou o uso da referência.');
+   output=result.image;review=result.review;provider='cloud';
+  }
+  else if(local29()){if(mode!=='normal')throw Error('Selecione Normal para a IA local ou conecte o Worker.');output=await localGenerate29(ref,prompt,job);provider='local';actualMode='local';}
   else throw Error('O servidor de IA está indisponível. Nenhuma imagem substituta será desenhada.');
   if(job.cancelled||p!==owner||base29()!==src)throw Error('A aparência mudou ou a geração foi cancelada.');
   if(review?.verdict==='fail')throw Error('A conferência da IA rejeitou esta forma: '+(Array.isArray(review.issues)?review.issues.slice(0,2).join(' · ').slice(0,450):'a forma não corresponde ao poder solicitado')+'. Gere outra imagem.');
   let url=await trim29(output,bg),key=await key29(owner,f,src);
   if(job.cancelled||p!==owner||base29()!==src)throw Error('Geração cancelada.');
-  const result={version:formVersion32(owner,f),url,color:pal.main,provider,review,approved:review?.verdict==="pass",form:f.name,at:Date.now()};
+  const result={version:formVersion32(owner,f),url,color:pal.main,provider,review,generationMode:actualMode,approved:review?.verdict==="pass",form:f.name,at:Date.now()};
   artCache29.set(key,result);let saved=await dbPut14(key,result);
   notice29=!result.approved?'A conferência foi inconclusiva. Confira a prévia em Aparência antes de usar.':saved?'Arte conferida, pronta e salva neste dispositivo.':'Arte pronta, mas o navegador não conseguiu salvá-la. Disponível nesta sessão.';
   if(forBattle&&!result.approved)throw Error('A IA não confirmou a fidelidade desta forma. Confira e aprove a prévia em Aparência ou gere novamente.');
@@ -794,7 +819,7 @@ function studio29(){
  if(!forms.some(x=>x.id===selected29))selected29=forms[0].id;
  let f=forms.find(x=>x.id===selected29),locked=!!job29||!!battle,src=base29();if(previewOwner29!==p||previewSource29!==src){preview29=null;previewOwner29=p;previewSource29=src}let vis=preview29?.form===f.name&&validRaster29(preview29.url)?preview29:null;
  if(!vis&&src&&!locked){let owner=p,id=f.id;stored29(owner,f,src).then(a=>{if(a&&p===owner&&base29()===src&&selected29===id&&preview29!==a){preview29=a;render()}})}
- return '<div class="card am29-studio"><h3>Artes das transformações · IA</h3><p class="muted">A IA combina a aparência aprovada com as características da transformação no seu próprio universo. Gere aqui antes da batalha. Artes em alta qualidade, com anatomia revisada. Seu Modo Sábio aprovado será preservado; as demais formas precisam de uma nova geração.</p><select aria-label="Forma" onchange="selectForm29(this.value)" '+(locked?'disabled':'')+'>'+forms.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===f.id?'selected':'')+'>'+esc(formDisplay36(x))+'</option>').join('')+'</select><small class="am36-form-bonus">'+esc(formSummary36(f.stats))+'</small><div class="am29-preview">'+(src?'<div><small>Arte base aprovada</small><img src="'+src+'" alt="Personagem base"></div>':'<small>Aprove uma imagem base na aba Aparência.</small>')+(vis?'<div><small>'+esc(f.name)+'</small><img src="'+vis.url+'" alt="'+esc(f.name)+'"></div>':'')+'</div><div class="row">'+btn('Gerar com IA','generateForm29(false)',locked||!src,true)+(vis?btn('Gerar novamente','generateForm29(true)',locked||!src):'')+(vis&&!vis.approved?btn('Aprovar arte','approveForm31()',locked||!src,true):'')+(job29?btn('Cancelar','cancelForm29()'):'')+'</div><small role="status">'+esc(notice29||(vis?(vis.approved?'Arte aprovada. Será usada automaticamente em combate.':'Prévia aguardando aprovação.'):'A forma precisa de uma nova arte.'))+'</small>'+ (vis&&!vis.approved?'<small>Conferência inconclusiva: confira anatomia, roupa e identidade antes de aprovar. '+esc((vis.review?.issues||[]).slice(0,2).join(' · '))+' Você também pode gerar outra.</small>':'')+'<p><small>A alta qualidade usa mais da cota gratuita. Gere uma vez e reuse a arte salva; pode demorar alguns minutos. A conexão permanece automática.</small></p></div>';
+ return '<div class="card am29-studio"><h3>Artes das transformações · IA</h3><p class="muted">A IA combina a aparência aprovada com as características da transformação no seu próprio universo. Gere aqui antes da batalha. Escolha a qualidade de novas gerações. As artes já aprovadas continuam disponíveis, sem gastar cota novamente.</p><select aria-label="Forma" onchange="selectForm29(this.value)" '+(locked?'disabled':'')+'>'+forms.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===f.id?'selected':'')+'>'+esc(formDisplay36(x))+'</option>').join('')+'</select><small class="am36-form-bonus">'+esc(formSummary36(f.stats))+'</small>'+modeSelect37(locked)+'<div class="am29-preview">'+(src?'<div><small>Arte base aprovada</small><img src="'+src+'" alt="Personagem base"></div>':'<small>Aprove uma imagem base na aba Aparência.</small>')+(vis?'<div><small>'+esc(f.name)+(vis.generationMode&&modes37[vis.generationMode]?' · '+esc(modes37[vis.generationMode].label):'')+'</small><img src="'+vis.url+'" alt="'+esc(f.name)+'"></div>':'')+'</div><div class="row">'+btn('Gerar com IA','generateForm29(false)',locked||!src,true)+(vis?btn('Gerar novamente','generateForm29(true)',locked||!src):'')+(vis&&!vis.approved?btn('Aprovar arte','approveForm31()',locked||!src,true):'')+(job29?btn('Cancelar','cancelForm29()'):'')+'</div><small role="status">'+esc(notice29||(vis?(vis.approved?'Arte aprovada. Será usada automaticamente em combate.':'Prévia aguardando aprovação.'):'A forma precisa de uma nova arte.'))+'</small>'+ (vis&&!vis.approved?'<small>Conferência inconclusiva: confira anatomia, roupa e identidade antes de aprovar. '+esc((vis.review?.issues||[]).slice(0,2).join(' · '))+' Você também pode gerar outra.</small>':'')+'<p><small>Alta é o modo recomendado para buscar 20 ou mais imagens por dia sem reduzir a resolução. A quantidade real depende da cota e das revisões. No Worker V37 cada clique gera apenas uma imagem. A conexão permanece automática.</small></p></div>';
 }
 visualUI12=()=>previousVisual29()+studio29();
 
@@ -1351,6 +1376,6 @@ inventoryUI=function(){
 const statsBefore35=statsUI;statsUI=function(){return statsBefore35()+'<div class="card"><h3>Bônus de equipamento</h3><p>'+gearStat07('dmg')+' dano físico · '+gearStat07('mag')+' ATK mágico · '+gearStat07('def')+' DEF física · '+gearStat07('res')+' DEF mágica</p><p>'+esc(EFFECTS[weaponEffect07()]||'')+'</p></div>'};
 const css=document.createElement('style');css.textContent='.xp35{display:grid;gap:7px;border:1px solid #355069;border-radius:9px;padding:9px;margin:8px 0}.xp35-quick{display:flex;gap:6px;flex-wrap:wrap}.xp35-quick button{flex:1;min-width:38px}.xp35 input{width:100%;box-sizing:border-box}';document.head.appendChild(css);
 const css36=document.createElement('style');css36.textContent='.am36-form-bonus{display:block;color:#b8e7ca;font-weight:600;line-height:1.5;overflow-wrap:anywhere}';document.head.appendChild(css36);
-window.AM_BUILD='V36';window.AM_RELEASE='Transformações · atributos individuais';document.title='Anime Multiverse — V36 · Atributos de transformação';
+window.AM_BUILD='V37';window.AM_RELEASE='IA · geração econômica';document.title='Anime Multiverse — V37 · Geração econômica';
 render();
 })();

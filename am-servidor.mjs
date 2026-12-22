@@ -3,6 +3,8 @@ const GEN = '@cf/black-forest-labs/flux-2-klein-4b';
 const GEN_QUALITY = '@cf/black-forest-labs/flux-2-dev';
 const QUALITY_VISION = '@cf/google/gemma-4-26b-a4b-it';
 const QUALITY_STEPS=25, QUALITY_SIZE=1024;
+// Fixed-cost, distilled Klein is the default. No hidden retries.
+const MODES={normal:{model:GEN,size:768,review:'standard'},balanced:{model:GEN,size:1024,review:'detailed'},ultra:{model:GEN_QUALITY,size:QUALITY_SIZE,steps:QUALITY_STEPS,review:'detailed'}};
 const VISION = '@cf/meta/llama-3.2-11b-vision-instruct';
 const API = '/api/appearance/';
 const PAGES='https://brbgameia.github.io';
@@ -46,19 +48,20 @@ async function qualityAudit(env,image,description,reference) {
  }
  return review;
 }
-async function draw(env,model,prompt,reference,high){
+async function draw(env,mode,prompt,reference){
+ const {model,size,steps}=mode;
  const form=new FormData();
- form.append('prompt',prompt);form.append('width',String(high?QUALITY_SIZE:768));form.append('height',String(high?QUALITY_SIZE:768));
- if(high){form.append('steps',String(QUALITY_STEPS));form.append('seed',String(Math.floor(Math.random()*2147483647)));}
+ form.append('prompt',prompt);form.append('width',String(size));form.append('height',String(size));
+ if(steps){form.append('steps',String(steps));form.append('seed',String(Math.floor(Math.random()*2147483647)));}
  if(reference)form.append('input_image_0',new Blob([reference],{type:'image/png'}),'player-reference.png');
  const input=new Request('https://internal.invalid',{method:'POST',body:form});
  const r=await env.AI.run(model,{multipart:{body:input.body,contentType:input.headers.get('content-type')}});
  const b=r?.image??r?.result?.image;
- if(typeof b!=='string'||!b||b.length>(high?6500000:3500000)||!/^[A-Za-z0-9+/=]+$/.test(b))throw Object.assign(Error('Invalid generated raster'),{http:502});
+ if(typeof b!=='string'||!b||b.length>(size>=1024?6500000:3500000)||!/^[A-Za-z0-9+/=]+$/.test(b))throw Object.assign(Error('Invalid generated raster'),{http:502});
  return 'data:image/'+(b.startsWith('iVBOR')?'png':b.startsWith('UklGR')?'webp':'jpeg')+';base64,'+b;
 }
-async function reviewDraw(env,image,d,high){
- try{return high?await qualityAudit(env,image,d.description,d.reference):await audit(env,image,d.description);}
+async function reviewDraw(env,image,d,mode){
+ try{return mode.review==='detailed'?await qualityAudit(env,image,d.description,d.reference):await audit(env,image,d.description);}
  catch{return {verdict:'uncertain',issues:['Verificação indisponível (cota, licença ou serviço). Confira manualmente.'],observed:''};}
 }
 async function readJSON(req) {
@@ -90,7 +93,7 @@ async function handleAPI(req,env,url) {
     return json(415,{error:'Envie JSON.'});
   if(!env.AI||!env.APPEARANCE_LIMIT||!env.APPEARANCE_EDGE_LIMIT)
     return json(503,{error:'A conexão da IA no servidor ainda não está configurada.'});
-  if(route==='status')return json(200,{version:26,configured:true,model:GEN,vision:VISION,automatic:true,transform_reference:true,transform_quality:true,quality_model:GEN_QUALITY,quality_vision:QUALITY_VISION,quality_steps:QUALITY_STEPS,quality_size:QUALITY_SIZE,release:32});
+  if(route==='status')return json(200,{version:26,configured:true,model:GEN,vision:VISION,automatic:true,transform_reference:true,transform_quality:true,quality_model:GEN_QUALITY,quality_vision:QUALITY_VISION,quality_steps:QUALITY_STEPS,quality_size:QUALITY_SIZE,release:37,transform_modes:Object.keys(MODES),default_transform_mode:'balanced',auto_retry:false});
   try {
     const d=await readJSON(req);
     if(!d||typeof d.description!=='string'||!d.description.trim()||d.description.length>12000)
@@ -113,35 +116,28 @@ async function handleAPI(req,env,url) {
     const global=await env.APPEARANCE_EDGE_LIMIT.limit({key:'appearance'});
     if(!global.success)return json(429,{error:'A fila de IA está ocupada. Aguarde um minuto.'},{'Retry-After':'60'});
     if(route==='audit')return json(200,{review:await audit(env,d.image,d.description)});
-    const high=route==='transform'&&d.quality==='high';
-    const model=high?GEN_QUALITY:GEN;
-    let image=await draw(env,model,d.prompt,reference,high),review=await reviewDraw(env,image,d,high),attempts=1;
-    // One bounded regeneration from the clean identity reference, not an edit
-    // of the failed image. This is real extra inference, not an artificial wait.
-    // A service failure or exhausted quota is not a reason to burn more quota.
-    if(high&&review.verdict==='fail'){
-      const correction=review.issues.slice(0,5).map(x=>x.slice(0,250)).join(' | ');
-      const revised=d.prompt+'\nSECOND ATTEMPT: redraw from the original identity reference with a new pose and correct these visible defects: '+correction+'. Resolve each anatomical problem before adding details, use a coherent silhouette and all required attachment points. Do not copy the previous failed result.';
-      try{
-        const next=await draw(env,model,revised,reference,true);
-        const nextReview=await reviewDraw(env,next,d,true);
-        attempts=2;
-        // Never replace a known-bad candidate with an unchecked image caused by
-        // an unavailable review service. A genuine inconclusive report can be
-        // inspected manually rather than being presented as approved.
-        if(nextReview.verdict!=='uncertain'||nextReview.observed.trim()){image=next;review=nextReview;}
-      }catch(err){
-        const detail=String(err?.message||'');
-        review={...review,issues:[...review.issues,/quota|neuron|limit|429/i.test(detail)?'A cota não permitiu uma segunda tentativa.':'Não foi possível concluir a segunda tentativa.']};
-      }
+    // Clients from V32-V36 still send quality:'high'; they keep their
+    // original Dev model and receive the original response flag.
+    let modeName='normal';
+    if(route==='transform'){
+      if(d.generation_mode!==undefined){
+        if(typeof d.generation_mode!=='string'||!Object.hasOwn(MODES,d.generation_mode))return json(400,{error:'Modo de geração inválido.'});
+        modeName=d.generation_mode;
+      }else if(d.quality==='high')modeName='ultra';
     }
-    return json(200,{image,review,model,reference_used:route==='transform',...(high?{quality:'high',steps:QUALITY_STEPS,size:QUALITY_SIZE,attempts}:{})});
+    const mode=MODES[modeName];
+    const image=await draw(env,mode,d.prompt,reference);
+    const review=await reviewDraw(env,image,d,mode);
+    // A failed/inconclusive review is returned to the player for inspection.
+    // Never silently consume the daily allowance on extra generation attempts.
+    return json(200,{image,review,model:mode.model,reference_used:route==='transform',...(route==='transform'?{generation_mode:modeName,quality:modeName==='ultra'?'high':modeName,size:mode.size,steps:mode.steps??4,attempts:1}:{})});
   }catch(e){
     if(e?.http===413)return json(413,{error:'Pedido muito grande.'});
     if(e?.http===400)return json(400,{error:'Pedido JSON inválido.'});
     if(e?.http===502)return json(502,{error:'Gerador não retornou uma imagem válida.'});
     const detail=String(e?.message||'');
-    if(/quota|neuron|limit|429|rate limit/i.test(detail))return json(429,{error:'Cota ou limite de IA atingido. Tente mais tarde.'});
+    if(/quota|neuron|daily free allocation|3036/i.test(detail))return json(429,{error:'Cota diária de IA possivelmente esgotada. Confira o uso de neurônios no Cloudflare; a cota renova às 21h (Brasília).',reason:'quota'});
+    if(/limit|429|rate limit/i.test(detail))return json(429,{error:'Limite temporário de IA. Aguarde antes de tentar novamente.',reason:'rate'});
     if(/license|licen[cs]e|terms/i.test(detail))return json(403,{error:'Modelo requer aceite dos termos na conta Cloudflare.'});
     return json(502,{error:'Falha no serviço de IA. Tente novamente mais tarde.'});
   }
