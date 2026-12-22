@@ -258,8 +258,94 @@ traitsUI=function(){
 };
 window.awakenFruit28=function(){if(!p||battle||!isFruit()||has('awakening')||p.level<80||p.sp<20)return;p.sp-=20;p.traits.push('awakening');p.history.push('Despertou sua Akuma no Mi.');save();render();say('Despertar desbloqueado.')};
 // Available forms are selected individually, not merely the strongest unlocked one.
+// V36: percentages are independent damage/defence modifiers, not stat points.
+// Only the selected, currently active form applies. Nothing is persisted on p.stats.
+const formTable36={
+ 'naruto:form':[20,30,20,25],susanoo:[0,0,50,50],rinnesharingan:[0,80,40,40],
+ beastcloak:[15,20,12,15],beastmode:[32,40,25,30],baryon:[75,20,35,28],
+ biju28:[20,22,20,18],gate1:[20,0,5,0],gate5:[45,0,15,5],gate8:[90,0,10,0],
+ 'db:form':[25,25,10,10],form2:[35,30,15,12],form3:[45,45,15,15],
+ god:[30,48,22,32],blue:[48,50,28,35],ssj4:[60,35,35,25],ui:[28,30,30,40],
+ uim:[52,55,45,52],ego:[80,28,25,32],kaioken:[40,25,0,0],golden:[38,50,22,30],
+ black:[65,65,40,42],oozaru:[55,12,38,15],giant:[38,5,45,18],absorb:[35,40,38,38],
+ reactor:[28,38,26,26],
+ shikai:[20,15,8,8],'bleach:form':[45,35,20,20],resurrection:[35,37,25,25],
+ vasto:[55,32,30,23],segunda:[55,60,33,38],vollstandig:[12,55,18,38],
+ letz:[8,65,8,25],fullbring:[30,25,32,22],mask:[35,22,12,18],shunko:[42,28,20,15],
+ sulong:[48,22,20,20],lunar:[15,30,38,42],royal:[30,25,18,16],imu28:[40,75,38,45],
+ amplification:[8,12,20,48],maximum:[5,65,8,12],sixeyes:[0,45,8,30],heavenbody:[55,0,35,12],
+ hatsu2:[27,38,22,24],postnen:[38,58,28,33],
+ 'ds:form':[35,12,18,12],breath3:[55,8,12,10],selfless:[25,0,30,20],
+ blood2:[25,45,18,22],regen2:[15,15,48,28],
+ 'jojo:form':[25,32,16,18],stand28:[15,25,10,12],act2:[20,30,14,14],
+ act3:[28,35,18,22],act4:[48,66,26,30],requiem:[30,70,40,48],
+ goldspin:[40,50,12,22],pillar:[32,20,40,30],
+ 'op:form':[22,24,18,15],'jjk:form':[18,32,16,24],'hxh:form':[25,28,22,20]
+};
+// Individual fruit profiles: base Logia, awakened Paramecia, hybrid/full Zoan.
+const logiaTable36={
+ mera:[0,40,10,18],goro:[12,50,8,20],suna:[5,25,22,22],hie:[0,35,30,25],
+ magu:[12,52,20,25],pika:[18,45,14,20],yami:[15,48,10,32],moku:[8,20,26,30],
+ gasu:[0,32,15,35],yuki:[5,28,28,28],numa:[8,24,34,20]
+};
+const paraTable36={
+ mochi:[43,25,30,23],ito:[42,35,17,21],doku:[5,60,18,28],kage:[16,48,25,30],
+ ope:[5,70,15,24],gura:[55,52,12,17],bara:[32,8,42,15],hana:[38,25,15,22],
+ bomu:[45,38,20,12],supa:[48,8,45,15],bane:[52,8,22,12],noro:[8,45,32,30],
+ doru:[20,12,52,35],horo:[0,54,24,35],nikyu:[35,55,20,30],jiki:[38,48,35,22],
+ zushi:[20,62,28,33],soru:[15,65,22,35],bari:[5,10,65,65],mero:[5,58,22,32],
+ bisu:[30,15,50,32],buki:[58,20,35,15]
+};
+const zoanTable36={
+ nika:[[25,10,20,15],null,[65,55,40,35]],
+ seiryu:[[30,22,22,20],[35,35,30,30],[50,45,40,36]],
+ fenix:[[18,30,28,36],[15,42,34,46],[25,55,45,52]],
+ makami:[[34,25,25,24],[42,30,32,26],[55,40,36,34]],
+ leopardo:[[42,8,20,12],[48,5,18,10],[65,15,28,20]],
+ pteranodon:[[36,10,20,12],[44,12,25,18],[60,20,30,24]],
+ brachiosaurus:[[38,5,38,18],[45,5,48,22],[58,12,55,30]],
+ mamute:[[40,5,36,20],[48,5,50,20],[62,12,52,26]],
+ daibutsu:[[25,35,25,30],null,[40,62,38,45]],
+ humano:[[15,15,12,12],null,[28,35,24,24]],
+ lobo:[[32,5,18,10],[40,5,23,12],[50,12,30,18]],
+ girafa:[[34,8,24,10],[42,8,30,14],[54,15,36,22]],
+ orochi:[[22,28,20,25],[28,44,35,40],[40,52,45,48]],
+ beast:[[25,10,18,15],[34,15,23,18],[45,25,34,28]]
+};
+const standTable36={
+ 'the world':[48,35,20,25],'killer queen':[18,60,15,16],'king crimson':[42,38,30,28],
+ epitaph:[12,20,35,38],whitesnake:[16,44,22,32],'made in heaven':[50,65,24,35],
+ 'love train':[0,20,70,70],'wonder of u':[10,70,35,55]
+};
+const fallback36=[18,18,12,12];
+function formStats36(owner,f){
+ if(!f)return {physical:0,supernatural:0,defense:0,resistance:0};
+ let v=formTable36[f.id==='form'?owner.origin+':form':f.id],fr=norm(owner.fruitChoice||''),key=fr.split(' ')[0],traits=owner.traits||[];
+ if(f.id==='equippedstand28'){
+  let name=norm(f.name),k=Object.keys(standTable36).find(x=>name.includes(x));v=standTable36[k];
+ }
+ if(f.id==='logia28')v=logiaTable36[key]||[5,28,18,20];
+ if(f.id==='zoan-hybrid'||f.id==='zoan-full'||f.id==='awakening'&&traits.includes('fruitZ')){
+  const sp=/nika/.test(fr)?'nika':/daibutsu/.test(fr)?'daibutsu':/seiryu|uo uo|dragao/.test(fr)?'seiryu':/fenix|phoenix/.test(fr)?'fenix':/makami/.test(fr)?'makami':/leopardo/.test(fr)?'leopardo':/pteranodon/.test(fr)?'pteranodon':/brachiosaurus/.test(fr)?'brachiosaurus':/mamute/.test(fr)?'mamute':/orochi|yamata|hebi/.test(fr)?'orochi':/lobo/.test(fr)?'lobo':/girafa/.test(fr)?'girafa':/hito hito/.test(fr)?'humano':'beast';
+  const z=zoanTable36[sp];v=z[f.id==='zoan-hybrid'?0:f.id==='zoan-full'?1:2];
+ } else if(f.id==='awakening'){
+  if(traits.includes('fruitL')){let l=logiaTable36[key]||[5,28,18,20];v=l.map((n,i)=>n+[10,15,10,12][i]);}
+  else v=paraTable36[key]||[30,40,22,25];
+ }
+ const [physical,supernatural,defense,resistance]=v||fallback36;
+ return {physical,supernatural,defense,resistance};
+}
+function formSummary36(stats){
+ return [['Dano físico',stats.physical],['Dano sobrenatural',stats.supernatural],['DEF física',stats.defense],['DEF sobrenatural',stats.resistance]].filter(([,n])=>n!==0).map(([name,n])=>(n>0?'+':'')+n+'% '+name).join(' · ')||'Sem modificadores';
+}
+function formDisplay36(f){return f.id==='susanoo'?'Susanoo completo':f.name}
+function previewForm36(id){const f=forms28().find(f=>f.id===id),el=document.getElementById('am36-form-stats');if(el&&f)el.textContent=formSummary36(f.stats);}
+window.previewForm36=previewForm36;
+function activeFormStats36(){return formStats36(p,normalizeForm28());}
+window.AM_FORM36={stats:formStats36,summary:formSummary36};
+
 const formKinds28={
- susanoo:'armor',baryon:'beastAura',beastmode:'beastAura',beastcloak:'cloak',gate1:'gate',gate5:'gate',gate8:'gate',
+ rinnesharingan:'ocular', susanoo:'armor',baryon:'beastAura',beastmode:'beastAura',beastcloak:'cloak',gate1:'gate',gate5:'gate',gate8:'gate',
  uim:'ki',ui:'ki',ego:'ki',black:'ki',golden:'ki',ssj4:'ki',blue:'ki',god:'ki',form3:'ki',form2:'ki',oozaru:'ape',kaioken:'ki',giant:'giant',absorb:'armor',reactor:'armor',
  segunda:'wings',resurrection:'hollow',vasto:'hollow',vollstandig:'wings',letz:'wings',fullbring:'armor',shikai:'blade',mask:'mask',shunko:'cloak',
  sulong:'beastAura',lunar:'wings',royal:'cloak',awakening:'aura',requiem:'stand',act4:'stand',act3:'stand',act2:'stand',pillar:'armor',goldspin:'aura',
@@ -270,9 +356,10 @@ const byOrigin28={naruto:'sage',db:'ki',bleach:'blade',op:'aura',jjk:'aura',hxh:
 function species28(n){const v=norm(n||'');return /seiryu|uo uo|dragao/.test(v)?'dragon':/fenix|phoenix/.test(v)?'phoenix':/pteranodon/.test(v)?'pterosaur':/brachiosaurus/.test(v)?'brachio':/mamute/.test(v)?'mammoth':/leopardo/.test(v)?'leopard':/lobo|makami/.test(v)?'wolf':/girafa/.test(v)?'giraffe':/orochi|hebi/.test(v)?'serpent':/nika|daibutsu|hito hito/.test(v)?'human':'beast'}
 function forms28(){
  if(!p)return [];
- const out=[],seen=new Set(),add=(id,name,kind,meta={})=>{if(!seen.has(id)){seen.add(id);out.push({id,name,kind,...meta})}};
+ const out=[],seen=new Set(),add=(id,name,kind,meta={})=>{if(!seen.has(id)){seen.add(id);const f={id,name,kind,...meta};out.push({...f,stats:formStats36(p,f)})}};
  for(const t of W[p.origin].traits){if(!has(t[3])||t[3]==='awakening')continue;const kind=t[3]==='form'?byOrigin28[p.origin]:formKinds28[t[3]];if(kind)add(t[3],t[0],kind)}
  if(has('susanoo'))add('susanoo','Susanoo','armor');
+ if(has('rinnesharingan')||p.implants?.some(x=>x.kind==='rinnesh_eye'&&x.slot==='eye'&&!x.spent))add('rinnesharingan','Rinne Sharingan','ocular');
  if(p.relic08?.biju)add('biju28','Manto de '+p.relic08.biju,'beastAura');
  if(has('requiem'))add('requiem','Stand Requiem','stand');
  if(has('stand'))add('stand28','Manifestar Stand','stand');
@@ -307,6 +394,7 @@ function palette28(player,look,form,sampled){
  const cloth=hex28(sampled||look.cloth,'#4e6d94'),hair=hex28(look.hairColor,'#283343'),skin=hex28(look.skin,'#c99877'),eye=hex28(look.eyes,'#e9db94');
  let hue=hue28(cloth),main=hsl28(hue,52+(seed%18),54-lore*18),light=mix28(main,'#f4f7ff',.54),shadow=mix28(main,'#0b1021',.62),glow=mix28(main,'#f0fbff',.37),accent=eye;
  if(form.id==='susanoo'){hue=207+((seed%27)-9);main=hsl28(hue,83,71-lore*39);light=hsl28(hue-9,87,85-lore*18);shadow=hsl28(hue+14,79,22-lore*8);glow=hsl28(hue,92,82-lore*13)}
+ if(form.id==='rinnesharingan'){main='#ba3547';light='#ff9a9d';shadow='#44131e';glow='#ff535d'}
  if(form.kind==='ki'){
   let fixed={form:'#f2cf55',form2:'#f1d567',form3:'#eec653',god:'#ef645c',blue:'#36c5ef',ssj4:'#c63e66',kaioken:'#ef474f',ui:'#b2ccec',uim:'#dce9ff',ego:'#ab5de5',golden:'#dfaf48',black:'#413854'}[form.id];
   if(fixed){main=fixed;light=mix28(main,'#ffffff',.62);shadow=mix28(main,'#11152a',.68);glow=mix28(main,'#ecf8ff',.34)}
@@ -394,6 +482,7 @@ function profile31(owner,f,pal){
  const p=(world,rule,reserve=[],style='human')=>({world,rule,reserve,style});
  const all={
  'naruto:form':p('Naruto','Sage Mode (Sennin Mode), default to the toad-sage visual grammar: unchanged human body, unchanged hair and outfit, amber or yellow irises with horizontal slit pupils, orange pigment around both eyes, calm focused face in a three-quarter view with the eyes clearly visible. No dragon, horns, tail, new armor, giant avatar, or summoned creature; no large aura.',[35,48]),
+ rinnesharingan:p('Naruto','Rinne Sharingan ocular activation: the recognizable original shinobi in a three-quarter full-body stance, an open third eye centered distinctly on the forehead with vivid red concentric rings and dark tomoe. Ensure the forehead eye is clearly visible, hair naturally parted just enough; retain the original two eyes, face, skin, hairstyle, costume, proportions and equipment. Restrained crimson chakra and subtle spatial distortion around the same human body, not a new costume or species. No horns, white hair substitution, multiple extra eyes, Susanoo, beast cloak, dragon or unrelated power.',[0,345]),
  susanoo:p('Naruto','Susanoo: a colossal spectral humanoid chakra AVATAR surrounding the normal-sized shinobi, not a suit worn on the body. Show two distinct scales: the player visibly standing inside at the lower torso/core of a towering translucent blue guardian with a skeletal/ribcage structure, skull-like face, massive arms and samurai-like spectral plates. Chakra body visibly extends far beyond the player. Full avatar with clear silhouette, no metal skin-tight armor, no fusion with the human, no dragon or animal. Use exactly the blue chakra palette '+pal.main+' with '+pal.light+' highlights; its shade is personal and purely aesthetic.',[195,215,235],'avatar'),
  beastcloak:p('Naruto','Tailed Beast chakra cloak: recognizable human inside a thin red-orange chakra shroud, pointed ears and one or more flowing chakra tails, not a physical animal or armor. Use the linked beast for tail count and traits only.',[0,25],'human'),
  beastmode:p('Naruto','Tailed Beast Chakra Mode: luminous warm chakra mantle with seal markings and flowing tail-like energy, original human recognizable. Use the linked beast for visual motifs; no unrelated creature.',[20,45]),
@@ -705,7 +794,7 @@ function studio29(){
  if(!forms.some(x=>x.id===selected29))selected29=forms[0].id;
  let f=forms.find(x=>x.id===selected29),locked=!!job29||!!battle,src=base29();if(previewOwner29!==p||previewSource29!==src){preview29=null;previewOwner29=p;previewSource29=src}let vis=preview29?.form===f.name&&validRaster29(preview29.url)?preview29:null;
  if(!vis&&src&&!locked){let owner=p,id=f.id;stored29(owner,f,src).then(a=>{if(a&&p===owner&&base29()===src&&selected29===id&&preview29!==a){preview29=a;render()}})}
- return '<div class="card am29-studio"><h3>Artes das transformações · IA</h3><p class="muted">A IA combina a aparência aprovada com as características da transformação no seu próprio universo. Gere aqui antes da batalha. Artes em alta qualidade, com anatomia revisada. Seu Modo Sábio aprovado será preservado; as demais formas precisam de uma nova geração.</p><select aria-label="Forma" onchange="selectForm29(this.value)" '+(locked?'disabled':'')+'>'+forms.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===f.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select><div class="am29-preview">'+(src?'<div><small>Arte base aprovada</small><img src="'+src+'" alt="Personagem base"></div>':'<small>Aprove uma imagem base na aba Aparência.</small>')+(vis?'<div><small>'+esc(f.name)+'</small><img src="'+vis.url+'" alt="'+esc(f.name)+'"></div>':'')+'</div><div class="row">'+btn('Gerar com IA','generateForm29(false)',locked||!src,true)+(vis?btn('Gerar novamente','generateForm29(true)',locked||!src):'')+(vis&&!vis.approved?btn('Aprovar arte','approveForm31()',locked||!src,true):'')+(job29?btn('Cancelar','cancelForm29()'):'')+'</div><small role="status">'+esc(notice29||(vis?(vis.approved?'Arte aprovada. Será usada automaticamente em combate.':'Prévia aguardando aprovação.'):'A forma precisa de uma nova arte.'))+'</small>'+ (vis&&!vis.approved?'<small>Conferência inconclusiva: confira anatomia, roupa e identidade antes de aprovar. '+esc((vis.review?.issues||[]).slice(0,2).join(' · '))+' Você também pode gerar outra.</small>':'')+'<p><small>A alta qualidade usa mais da cota gratuita. Gere uma vez e reuse a arte salva; pode demorar alguns minutos. A conexão permanece automática.</small></p></div>';
+ return '<div class="card am29-studio"><h3>Artes das transformações · IA</h3><p class="muted">A IA combina a aparência aprovada com as características da transformação no seu próprio universo. Gere aqui antes da batalha. Artes em alta qualidade, com anatomia revisada. Seu Modo Sábio aprovado será preservado; as demais formas precisam de uma nova geração.</p><select aria-label="Forma" onchange="selectForm29(this.value)" '+(locked?'disabled':'')+'>'+forms.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===f.id?'selected':'')+'>'+esc(formDisplay36(x))+'</option>').join('')+'</select><small class="am36-form-bonus">'+esc(formSummary36(f.stats))+'</small><div class="am29-preview">'+(src?'<div><small>Arte base aprovada</small><img src="'+src+'" alt="Personagem base"></div>':'<small>Aprove uma imagem base na aba Aparência.</small>')+(vis?'<div><small>'+esc(f.name)+'</small><img src="'+vis.url+'" alt="'+esc(f.name)+'"></div>':'')+'</div><div class="row">'+btn('Gerar com IA','generateForm29(false)',locked||!src,true)+(vis?btn('Gerar novamente','generateForm29(true)',locked||!src):'')+(vis&&!vis.approved?btn('Aprovar arte','approveForm31()',locked||!src,true):'')+(job29?btn('Cancelar','cancelForm29()'):'')+'</div><small role="status">'+esc(notice29||(vis?(vis.approved?'Arte aprovada. Será usada automaticamente em combate.':'Prévia aguardando aprovação.'):'A forma precisa de uma nova arte.'))+'</small>'+ (vis&&!vis.approved?'<small>Conferência inconclusiva: confira anatomia, roupa e identidade antes de aprovar. '+esc((vis.review?.issues||[]).slice(0,2).join(' · '))+' Você também pode gerar outra.</small>':'')+'<p><small>A alta qualidade usa mais da cota gratuita. Gere uma vez e reuse a arte salva; pode demorar alguns minutos. A conexão permanece automática.</small></p></div>';
 }
 visualUI12=()=>previousVisual29()+studio29();
 
@@ -758,19 +847,23 @@ battleUI=function(){
  if(!battle)return h;
  let b=battle,available=forms28(),active=normalizeForm28(),busy=!!(b.amPending28||b.amAnimating28),used=b.amTransformTurn28===b.turn;
  h=h.replace(/<button\b[^>]*onclick="act\('form'\)"[^>]*>[\s\S]*?<\/button>/g,'');
- if(active)h=h.replace(/<small class="spriteStatus13">[\s\S]*?<\/small>/, '<small class="spriteStatus13 am28-current">'+esc(active.name+(b.amArt28?.url?' · arte IA':' · sem arte da forma'))+'</small>');
+ if(active)h=h.replace(/<small class="spriteStatus13">[\s\S]*?<\/small>/, '<small class="spriteStatus13 am28-current">'+esc(formDisplay36(active)+(b.amArt28?.url?' · arte IA':' · sem arte da forma'))+'</small>');
  if(b.amAnimating28){
   let color=hex28(b.amArt28?.color,'#73caff');
   h=h.replace('<div class="fighter" id="playerSprite">','<div class="fighter am28-reveal" id="playerSprite" style="--am28-color:'+color+'"><div class="am28-fx" aria-hidden="true"><div class="am28-ring"></div><div class="am28-ring am28-ring-two"></div>'+Array.from({length:12},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'<div class="am28-flash"></div></div>');
  }
  if(!b.ended&&available.length){
   const wanted=b.amPendingForm31||b.amArtError29?.id||b.amForm28;const preferred=available.some(f=>f.id===wanted)?wanted:available[available.length-1].id;
-  const controls='<div class="card am28-controls"><div class="row spread"><b>Transformações</b><small class="gold">Ação livre · não passa o turno</small></div><div class="am28-actions"><select id="am28-form" aria-label="Escolher transformação" '+((busy||used)?'disabled':'')+'>'+available.map(f=>'<option value="'+esc(f.id)+'" '+(f.id===preferred?'selected':'')+'>'+esc(f.name)+'</option>').join('')+'</select>'+btn(busy?'Preparando…':'Transformar',"transform28(document.getElementById('am28-form').value)",busy||used||p.en<15,true)+(b.form?btn('Voltar à forma base',"transform28('base')",busy||used):'')+(b.amPending28?btn('Cancelar geração','cancelForm29()'):'')+(!busy&&!used&&b.amArtError29?btn('Transformar sem nova arte',"transform28('"+esc(b.amArtError29.id)+"',true)",p.en<15):'')+'</div>'+(b.amPending28?'<small role="status">'+esc(notice29||'Carregando arte salva…')+'</small>':'')+(!busy&&b.amArtError29?'<p class="muted">'+esc(b.amArtError29.message)+' · Você pode tentar novamente ou manter a imagem base.</p>':'')+'<small>'+ (active?'Ativa: '+esc(active.name)+' · ':'') +'15 EN para ativar/trocar · +35% de dano · 8% EN por turno'+(used?' · Transformação já realizada neste turno.':'')+'</small></div>';
+  const controls='<div class="card am28-controls"><div class="row spread"><b>Transformações</b><small class="gold">Ação livre · não passa o turno</small></div><div class="am28-actions"><select id="am28-form" aria-label="Escolher transformação" onchange="previewForm36(this.value)" '+((busy||used)?'disabled':'')+'>'+available.map(f=>'<option value="'+esc(f.id)+'" '+(f.id===preferred?'selected':'')+'>'+esc(formDisplay36(f))+'</option>').join('')+'</select>'+btn(busy?'Preparando…':'Transformar',"transform28(document.getElementById('am28-form').value)",busy||used||p.en<15,true)+(b.form?btn('Voltar à forma base',"transform28('base')",busy||used):'')+(b.amPending28?btn('Cancelar geração','cancelForm29()'):'')+(!busy&&!used&&b.amArtError29?btn('Transformar sem nova arte',"transform28('"+esc(b.amArtError29.id)+"',true)",p.en<15):'')+'</div>'+(b.amPending28?'<small role="status">'+esc(notice29||'Carregando arte salva…')+'</small>':'')+(!busy&&b.amArtError29?'<p class="muted">'+esc(b.amArtError29.message)+' · Você pode tentar novamente ou manter a imagem base.</p>':'')+'<small id="am36-form-stats" class="am36-form-bonus" role="status">'+esc(formSummary36(available.find(f=>f.id===preferred).stats))+'</small>'+(active?'<small>Ativa: '+esc(formDisplay36(active))+' · '+esc(formSummary36(active.stats))+'</small>':'')+'<small>15 EN para ativar/trocar · 8% EN por turno'+(used?' · Transformação já realizada neste turno.':'')+'</small></div>';
   h=h.replace(/(<h3 style="margin-top:12px">Habilidades equipadas)/,controls+'$1');
  }
  if(busy)h=h.replace(/<button\b[^>]*onclick="(?:act\(|flee\()[^"]*"[^>]*>/g,tag=>/\bdisabled\b/.test(tag)?tag:tag.slice(0,-1)+' disabled>');
  return h;
 };
+// Existing V07/V09 action pipeline, with only the four modifiers substituted.
+function actCore36(type,index){let b=battle;if(!b||b.ended)return;const mods=activeFormStats36();let e=b.e,guard=false,dodge=false,skip=false,cast=false,oldCD={...b.cd},out=0;if(type==='skill'){let s=p.skills[index];if(!s||b.cd[index]>0||p.en<costOf(s))return;p.en-=costOf(s);b.cd[index]=s.cd;cast=true;let bonus=Math.floor((p.stats.agi+p.stats.ctl)/8)+((has('eye1')||has('observation'))?2:0)+p.implants.filter(x=>x.slot==='eye').length+(weaponEffect07()==='precision'?2:0),roll=roll20(),dc=5+(e.intent==='guard'?4:0)+Math.min(3,Math.floor(e.l/100)),focus=b.focus||0,base=s.power+(s.kind==='physical'?p.stats.atk:p.stats.mag)*.82+p.level*.65+(s.kind==='physical'?gearStat07('dmg'):gearStat07('mag')*.82),dmg=Math.max(1,Math.round(base*(1+(s.kind==='physical'?mods.physical:mods.supernatural)/100)*(1+focus*.22)-e.def*(s.supItem27&&window.AM_SUPREME27?.items[s.supItem27]?.rank===6?.25:weaponEffect07()==='pierce'?.6:1)));if(b.last===index)b.repeat++;else b.repeat=0;b.last=index;b.focus=0;if(s.effect==='heal'){let n=Math.min(maxHp()-p.hp,Math.round(base));p.hp+=n;log(s.name+' restaurou '+n+' HP.');sfx('heal')}else if(s.effect==='shield'){guard=true;log(s.name+' ergueu uma proteção.')}else if(s.effect==='domain'&&!e.energy){log('O domínio não reconhece um alvo sem energia amaldiçoada.')}else if(e.logia&&s.kind==='physical'&&!has('armament')&&weaponEffect07()!=='seastone'){log('O ataque atravessou a Logia. Tente outra técnica.')}else if(e.spiritual&&s.kind==='physical'&&p.origin!=='bleach'&&p.equip.charm!=='charm'&&ITEMS[p.equip.charm]?.world!=='bleach'){log('O golpe não alcançou a entidade espiritual. Use um talismã ou energia compatível.')}else if(s.effect!=='domain'&&roll!==20&&(roll===1||roll+bonus+focus<dc)){log(`${s.name}: d20 ${roll} + ${bonus+focus} contra ${dc}. Errou!`)}else{if(roll===20){dmg=Math.round(dmg*1.5);log('20 natural! Acerto crítico.')}if(e.intent==='guard')dmg=Math.max(1,Math.round(dmg*.4));if(e.mechanic==='adaptação'||b.repeat>=2){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-b.repeat*.17)));if(b.repeat>=2)log('O inimigo antecipou a técnica repetida.')}e.hp=Math.max(0,e.hp-dmg);out=dmg;if(weaponProc07(e,b,dmg))skip=true;log(`${s.name}: ${dmg} de dano (d20 ${roll}).`);if(s.effect==='burn')e.burn=3;if(s.effect==='poison')e.poison=3;if(['stun','time'].includes(s.effect)&&!e.stunImmune){skip=true;e.stunImmune=3;log('A ação inimiga foi interrompida.')}if(s.effect==='drain'){let n=Math.min(e.en,Math.max(4,Math.floor(s.cost/2)));e.en-=n;p.en=Math.min(maxEn(),p.en+n);log('Drenou '+n+' de energia.')}}}else if(type==='guard'){guard=true;b.focus=Math.min(2,(b.focus||0)+1);log('Defesa preparada. +1 foco.')}else if(type==='dodge'){dodge=true;log('Você prepara uma esquiva.')}else if(type==='focus'){b.focus=Math.min(2,(b.focus||0)+1);p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.1));log('Você concentra a energia e prepara o próximo golpe.')}else if(type==='recover'){p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.32+p.stats.rec*.4));log('Você recupera energia.')}else if(type==='potion'){if(!p.potions)return;p.potions--;p.hp=Math.min(maxHp(),p.hp+Math.ceil(maxHp()*.45));log('Usou uma poção.');sfx('heal')}else if(type==='izanagi'){let eye=p.implants.find(x=>x.slot==='armEye'&&!x.spent);if(!eye||p.origin!=='naruto'||p.en<25||b.izanagi)return;eye.spent=true;p.en-=25;b.izanagi=true;log('Izanagi preparado. Um Sharingan do braço foi sacrificado.')}else return;if(type!=='skill'){b.last=-1;b.repeat=0}for(let k of ['burn','poison','bleed'])if(e.hp>0&&e[k]>0){let n=Math.max(1,Math.round(e.max*(k==='burn'?.035:.025)));e.hp=Math.max(0,e.hp-n);e[k]--;log((k==='bleed'?'Sangramento':effectName(k))+' causou '+n+' de dano.')}
+if(e.sup27&&window.supremeAdvance27?.(e))skip=true;if(e.hp>0&&!skip){let it=e.intent,damage=0;if(it==='guard'){log(e.name+' manteve a defesa.')}else if(it==='charge'){e.en=Math.min(100,e.en+30);log(e.name+' recuperou energia.')}else if(it==='heal'){let h=Math.min(e.max-e.hp,Math.ceil(e.max*(e.burn||(e.demon&&weaponEffect07()==='nichirin')?.025:.12)));e.hp+=h;log(e.name+' recuperou '+h+' HP.')}else{let heavy=it==='heavy'&&e.en>=20;if(heavy)e.en-=20;let mult=heavy?1.9:it==='feint'?.9:1;let domain=heavy&&e.mechanic==='domínio';if(domain&&(p.origin!=='jjk'||has('heaven'))){mult=1;log('O acerto garantido não reconhece sua energia; o adversário usa um golpe comum.')}let r=roll20(),ev=7+Math.min(5,Math.floor(p.stats.agi/8));if(dodge)ev+=7;let dodged=!domain&&r!==20&&(r===1||r<ev);if(dodged)log(`${e.name} errou (d20 ${r}, defesa ${ev}).`);else{damage=Math.max(1,Math.round((e.atk*mult-(p.stats.def*(1+mods.defense/100)+p.stats.res*(1+mods.resistance/100)*.45)*.4-(gearStat07('def')*(1+mods.defense/100)+(gearStat07('res')*(1+mods.resistance/100)*(heavy?.65:.2)))*.4)*(guard?(it==='feint'?.6:.25):1)*(r===20?1.4:1)));if(b.izanagi){b.izanagi=false;damage=0;log('Izanagi reescreveu o dano recebido.')}p.hp=Math.max(0,p.hp-damage);log(`${e.name} ${heavy?'executou '+(e.mechanic||'um golpe pesado'):'atacou'}: ${damage} de dano.`);if(heavy&&damage>0&&e.sup27)window.supremeStrike27?.(e,damage,guard)}}}else if(skip)log('O adversário não conseguiu agir.');if(e.stunImmune>0)e.stunImmune--;if(b.form){let c=Math.ceil(maxEn()*.08);if(p.en<c){b.form=false;log('A forma terminou por falta de energia.')}else p.en-=c}p.en=Math.min(maxEn(),p.en+Math.max(1,Math.floor(maxEn()*.02+p.stats.rec*.1)));Object.keys(oldCD).forEach(i=>{if(!(type==='skill'&&String(index)===i))b.cd[i]=Math.max(0,oldCD[i]-1)});b.turn++;if(e.hp<=0){b.ended=true;let xp=e.l*(e.boss?8:1);if(e.sup27){window.supremeWin27(e)}else if(e.boss){p.cleared++;p.history.push('Derrotou '+e.name+'.');p.zone=W[p.world].zones[Math.min(9,Math.floor(p.cleared/10))];p.potions+=2}p.coins+=e.l*(e.boss?5:1);p.kills++;p.questKills++;let lv=gainXp(xp);p.loot=lootTable(e);log(`Vitória! +${xp} XP. ${lv?'+'+lv*3+' SP. ':''}${p.loot.length?'Espólios disponíveis.':'Nenhum espólio desta vez.'}`)}else if(p.hp<=0){b.ended=true;log('Você caiu. Um aliado o levará à cidade.')}else e.intent=intention(b);save();render();if(cast){$('playerSprite')?.classList.add('cast');if(out)$('enemySprite')?.classList.add('hit');sfx(out?'hit':'heal')}}
+act=function(type,index){if(!battle||battle.ended)return;let oldTurn=battle.turn,oldHP=p.hp,oldEnemy=battle.e.hp,skill=p.skills[index];if(type==='skill'&&!p.activeSkills.includes(index))return;actCore36(type,index);if(!battle||battle.turn===oldTurn&&!battle.ended)return;let a=$('playerSprite'),b=$('enemySprite');if(type==='skill')a?.classList.add(skill?.kind==='physical'?'lunge09':'cast09');else if(type==='guard'||type==='dodge')a?.classList.add(type==='guard'?'guard09':'dodge09');else a?.classList.add('cast09');if(battle.e.hp<oldEnemy)b?.classList.add('hurt09');if(p.hp<oldHP)a?.classList.add('hurt09');if(battle.ended)(p.hp<=0?a:b)?.classList.add('defeat09')};
 const beforeAct28=act;
 act=function(type,index){
  const b=battle;if(!b||b.amPending28||b.amAnimating28)return;
@@ -799,7 +892,7 @@ window.transform28=async function(id,withoutArt=false){
  if(f&&!art&&!withoutArt){b.amPending28=false;b.amArtError29={id,message:'Não foi possível preparar a imagem da forma.'};render();return}
  // This is deliberately NOT the normal act() pipeline: no enemy action, cooldown,
  // regeneration tick, turn increment, focus reset, or Supreme phase advancement.
- if(f){owner.en-=15;b.form=true;b.amForm28=f.id;b.amArt28=art;log(f.name+' ativada! +35% de dano. Ação livre.')}
+ if(f){owner.en-=15;b.form=true;b.amForm28=f.id;b.amArt28=art;log(formDisplay36(f)+' ativada! '+formSummary36(f.stats)+'. Ação livre.')}
  else{b.form=false;b.amForm28=null;b.amArt28=null;log('Voltou à forma base. Ação livre.')}
  b.amTransformTurn28=b.turn;b.amPendingForm31=null;b.amPending28=false;b.amAnimating28=true;
  save();render();
@@ -1257,6 +1350,7 @@ inventoryUI=function(){
 };
 const statsBefore35=statsUI;statsUI=function(){return statsBefore35()+'<div class="card"><h3>Bônus de equipamento</h3><p>'+gearStat07('dmg')+' dano físico · '+gearStat07('mag')+' ATK mágico · '+gearStat07('def')+' DEF física · '+gearStat07('res')+' DEF mágica</p><p>'+esc(EFFECTS[weaponEffect07()]||'')+'</p></div>'};
 const css=document.createElement('style');css.textContent='.xp35{display:grid;gap:7px;border:1px solid #355069;border-radius:9px;padding:9px;margin:8px 0}.xp35-quick{display:flex;gap:6px;flex-wrap:wrap}.xp35-quick button{flex:1;min-width:38px}.xp35 input{width:100%;box-sizing:border-box}';document.head.appendChild(css);
-window.AM_BUILD='V35';window.AM_RELEASE='Caças completas · balanceamento · tomos em lote';document.title='Anime Multiverse — V35 · Caças e progressão';
+const css36=document.createElement('style');css36.textContent='.am36-form-bonus{display:block;color:#b8e7ca;font-weight:600;line-height:1.5;overflow-wrap:anywhere}';document.head.appendChild(css36);
+window.AM_BUILD='V36';window.AM_RELEASE='Transformações · atributos individuais';document.title='Anime Multiverse — V36 · Atributos de transformação';
 render();
 })();
