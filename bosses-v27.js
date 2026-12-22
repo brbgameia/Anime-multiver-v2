@@ -2134,25 +2134,290 @@ document.head.append(style43);
 window.AM_SIZE43={ratios:enemyRatios43,fit:enemyArena43};
 // V44 — multiverse raid expeditions and independent domain battles.
 const RAID44={
- rift:{name:'Ruptura dos Portais',min:750,bosses:['naruto_600','op_600','jjk_750'],item:'limited44_blade'},
- eclipse:{name:'Eclipse dos Mundos',min:900,bosses:['ds_750','bleach_900','jojo_900','db_900'],item:'limited44_armor'},
- genesis:{name:'Colapso do Multiverso',min:1000,bosses:['hxh_1000','naruto_1000','jjk_1000','op_1000','db_1000'],item:'limited44_compass'}
+ rift:{name:'Ruptura dos Portais',min:600,bosses:['naruto_600','op_600','jjk_600'],item:'limited44_blade'},
+ eclipse:{name:'Eclipse dos Mundos',min:600,bosses:['ds_600','bleach_600','jojo_600','db_600'],item:'limited44_armor'},
+ genesis:{name:'Colapso do Multiverso',min:600,bosses:['hxh_600','naruto_600','jjk_600','op_600','db_600'],item:'limited44_compass'},
+ throne45:{name:'Trono do Fim',min:1000,bosses:['naruto_1000','op_1000','db_1000'],items:['omni45_throne_weapon','omni45_throne_armor','omni45_throne_charm'],omni:true},
+ souls45:{name:'Guerra das Almas',min:1000,bosses:['ds_1000','jjk_1000','bleach_1000'],items:['omni45_souls_weapon','omni45_souls_armor','omni45_souls_charm'],omni:true},
+ fate45:{name:'Destino Absoluto',min:1000,bosses:['hxh_1000','jojo_1000','bleach_1000','op_1000'],items:['omni45_fate_weapon','omni45_fate_armor','omni45_fate_charm'],omni:true},
+ ascent45:{name:'Ascensão dos Deuses',min:1000,bosses:['jjk_1000','hxh_1000','naruto_1000','db_1000'],items:['omni45_ascent_weapon','omni45_ascent_armor','omni45_ascent_charm'],omni:true},
+ apocalypse45:{name:'Apocalipse Multiversal',min:1000,bosses:['ds_1000','jojo_1000','hxh_1000','bleach_1000','jjk_1000','naruto_1000','op_1000','db_1000'],items:['omni45_apocalypse_weapon','omni45_apocalypse_armor','omni45_apocalypse_charm'],omni:true}
 };
 const limited44={
  limited44_blade:{name:'Lâmina da Fenda Dimensional',slot:'weapon',dmg:305,mag:0,def:0,res:0,kind:'physical',power:1820,cost:72,cd:5,effect:'none',attack:'Ruptura entre Mundos',icon:'blade',raid:'rift',desc:'Corta a fronteira entre dimensões. Técnica de grande dano e penetração de defesa.'},
  limited44_armor:{name:'Égide do Eclipse',slot:'armor',dmg:0,mag:0,def:325,res:244,kind:'magic',power:1900,cost:76,cd:6,effect:'stun',attack:'Pulso do Eclipse',icon:'armor',raid:'eclipse',desc:'Armadura que libera um impacto cósmico capaz de interromper o inimigo.'},
  limited44_compass:{name:'Bússola do Multiverso',slot:'charm',dmg:0,mag:375,def:0,res:0,kind:'magic',power:2130,cost:85,cd:5,effect:'drain',attack:'Convergência de Universos',icon:'compass',raid:'genesis',desc:'Canaliza uma convergência dimensional de grande dano e drena energia do alvo.'}
 };
+const omni45={
+ "omni45_throne_weapon": {
+  "name": "Lança da Coroa Vazia",
+  "slot": "weapon",
+  "dmg": 720,
+  "mag": 0,
+  "def": 0,
+  "res": 0,
+  "kind": "physical",
+  "power": 3650,
+  "cost": 105,
+  "cd": 5,
+  "effect": "none",
+  "attack": "Rasgo do Trono",
+  "icon": "throne-weapon",
+  "raid": "throne45",
+  "desc": "Poder soberano, vazio cósmico e energia divina. Impacto de poder colossal."
+ },
+ "omni45_throne_armor": {
+  "name": "Cota do Juízo Celestial",
+  "slot": "armor",
+  "dmg": 0,
+  "mag": 0,
+  "def": 730,
+  "res": 584,
+  "kind": "magic",
+  "power": 3750,
+  "cost": 112,
+  "cd": 6,
+  "effect": "stun",
+  "attack": "Juízo Celestial",
+  "icon": "throne-armor",
+  "raid": "throne45",
+  "desc": "Poder soberano, vazio cósmico e energia divina. Pode interromper a ação inimiga."
+ },
+ "omni45_throne_charm": {
+  "name": "Orbe do Último Horizonte",
+  "slot": "charm",
+  "dmg": 0,
+  "mag": 745,
+  "def": 0,
+  "res": 0,
+  "kind": "magic",
+  "power": 3850,
+  "cost": 118,
+  "cd": 6,
+  "effect": "drain",
+  "attack": "Horizonte Apagado",
+  "icon": "throne-charm",
+  "raid": "throne45",
+  "desc": "Poder soberano, vazio cósmico e energia divina. Drena energia do adversário."
+ },
+ "omni45_souls_weapon": {
+  "name": "Katana do Véu das Almas",
+  "slot": "weapon",
+  "dmg": 745,
+  "mag": 0,
+  "def": 0,
+  "res": 0,
+  "kind": "physical",
+  "power": 3800,
+  "cost": 112,
+  "cd": 5,
+  "effect": "poison",
+  "attack": "Corte do Véu Espiritual",
+  "icon": "souls-weapon",
+  "raid": "souls45",
+  "desc": "Energia espiritual, maldições e vitalidade demoníaca. Inflige veneno."
+ },
+ "omni45_souls_armor": {
+  "name": "Couraça do Sol Profano",
+  "slot": "armor",
+  "dmg": 0,
+  "mag": 0,
+  "def": 755,
+  "res": 604,
+  "kind": "magic",
+  "power": 3900,
+  "cost": 119,
+  "cd": 6,
+  "effect": "burn",
+  "attack": "Sol Profano",
+  "icon": "souls-armor",
+  "raid": "souls45",
+  "desc": "Energia espiritual, maldições e vitalidade demoníaca. Inflige queimadura."
+ },
+ "omni45_souls_charm": {
+  "name": "Relicário da Alma Imortal",
+  "slot": "charm",
+  "dmg": 0,
+  "mag": 765,
+  "def": 0,
+  "res": 0,
+  "kind": "magic",
+  "power": 4000,
+  "cost": 125,
+  "cd": 6,
+  "effect": "drain",
+  "attack": "Devorar Essência",
+  "icon": "souls-charm",
+  "raid": "souls45",
+  "desc": "Energia espiritual, maldições e vitalidade demoníaca. Drena energia do adversário."
+ },
+ "omni45_fate_weapon": {
+  "name": "Lâmina do Destino Partido",
+  "slot": "weapon",
+  "dmg": 775,
+  "mag": 0,
+  "def": 0,
+  "res": 0,
+  "kind": "physical",
+  "power": 3950,
+  "cost": 119,
+  "cd": 5,
+  "effect": "none",
+  "attack": "Ruptura do Destino",
+  "icon": "fate-weapon",
+  "raid": "fate45",
+  "desc": "Calamidade, evolução da aura e alteração do destino. Impacto de poder colossal."
+ },
+ "omni45_fate_armor": {
+  "name": "Manto da Calamidade",
+  "slot": "armor",
+  "dmg": 0,
+  "mag": 0,
+  "def": 785,
+  "res": 628,
+  "kind": "magic",
+  "power": 4100,
+  "cost": 126,
+  "cd": 6,
+  "effect": "stun",
+  "attack": "Calamidade Reversa",
+  "icon": "fate-armor",
+  "raid": "fate45",
+  "desc": "Calamidade, evolução da aura e alteração do destino. Pode interromper a ação inimiga."
+ },
+ "omni45_fate_charm": {
+  "name": "Ampulheta do Rei Quimera",
+  "slot": "charm",
+  "dmg": 0,
+  "mag": 795,
+  "def": 0,
+  "res": 0,
+  "kind": "magic",
+  "power": 4200,
+  "cost": 132,
+  "cd": 6,
+  "effect": "time",
+  "attack": "Instante Quimera",
+  "icon": "fate-charm",
+  "raid": "fate45",
+  "desc": "Calamidade, evolução da aura e alteração do destino. Paralisa a ação inimiga com distorção temporal."
+ },
+ "omni45_ascent_weapon": {
+  "name": "Alabarda da Ascensão",
+  "slot": "weapon",
+  "dmg": 810,
+  "mag": 0,
+  "def": 0,
+  "res": 0,
+  "kind": "physical",
+  "power": 4150,
+  "cost": 126,
+  "cd": 5,
+  "effect": "burn",
+  "attack": "Corte da Ascensão",
+  "icon": "ascent-weapon",
+  "raid": "ascent45",
+  "desc": "Shinjutsu, energia amaldiçoada, Nen evolutivo e Ki cósmico. Inflige queimadura."
+ },
+ "omni45_ascent_armor": {
+  "name": "Armadura da Aura Primordial",
+  "slot": "armor",
+  "dmg": 0,
+  "mag": 0,
+  "def": 820,
+  "res": 656,
+  "kind": "magic",
+  "power": 4250,
+  "cost": 133,
+  "cd": 6,
+  "effect": "none",
+  "attack": "Pulso Primordial",
+  "icon": "ascent-armor",
+  "raid": "ascent45",
+  "desc": "Shinjutsu, energia amaldiçoada, Nen evolutivo e Ki cósmico. Impacto de poder colossal."
+ },
+ "omni45_ascent_charm": {
+  "name": "Núcleo da Vontade Divina",
+  "slot": "charm",
+  "dmg": 0,
+  "mag": 830,
+  "def": 0,
+  "res": 0,
+  "kind": "magic",
+  "power": 4400,
+  "cost": 139,
+  "cd": 6,
+  "effect": "stun",
+  "attack": "Vontade Divina",
+  "icon": "ascent-charm",
+  "raid": "ascent45",
+  "desc": "Shinjutsu, energia amaldiçoada, Nen evolutivo e Ki cósmico. Pode interromper a ação inimiga."
+ },
+ "omni45_apocalypse_weapon": {
+  "name": "Espada do Último Multiverso",
+  "slot": "weapon",
+  "dmg": 860,
+  "mag": 0,
+  "def": 0,
+  "res": 0,
+  "kind": "physical",
+  "power": 4650,
+  "cost": 133,
+  "cd": 5,
+  "effect": "none",
+  "attack": "Ruptura Omniversal",
+  "icon": "apocalypse-weapon",
+  "raid": "apocalypse45",
+  "desc": "Convergência das oito dimensões. Impacto de poder colossal."
+ },
+ "omni45_apocalypse_armor": {
+  "name": "Égide Omniversal",
+  "slot": "armor",
+  "dmg": 0,
+  "mag": 0,
+  "def": 870,
+  "res": 696,
+  "kind": "magic",
+  "power": 4750,
+  "cost": 140,
+  "cd": 6,
+  "effect": "time",
+  "attack": "Colapso de Realidades",
+  "icon": "apocalypse-armor",
+  "raid": "apocalypse45",
+  "desc": "Convergência das oito dimensões. Paralisa a ação inimiga com distorção temporal."
+ },
+ "omni45_apocalypse_charm": {
+  "name": "Coração da Criação",
+  "slot": "charm",
+  "dmg": 0,
+  "mag": 890,
+  "def": 0,
+  "res": 0,
+  "kind": "magic",
+  "power": 4900,
+  "cost": 146,
+  "cd": 6,
+  "effect": "drain",
+  "attack": "Gênese Absoluta",
+  "icon": "apocalypse-charm",
+  "raid": "apocalypse45",
+  "desc": "Convergência das oito dimensões. Drena energia do adversário."
+ }
+};
+Object.assign(limited44,omni45);
+rarityColors.Omniversal='#83fff1';
 rarityColors.Limited='#f4d884';
 if(!RARITIES.includes('Limited'))RARITIES.splice(RARITIES.indexOf('Infinity'),0,'Limited');
+if(!RARITIES.includes('Omniversal'))RARITIES.push('Omniversal');
 for(const [k,x] of Object.entries(limited44)){
  const r=RAID44[x.raid];
- ITEMS[k]={name:x.name,rarity:'Limited',rank:5.5,slot:x.slot,dmg:x.dmg,mag:x.mag,def:x.def,res:x.res,effect:x.slot==='weapon'?'pierce':'none',min:r.min,desc:x.desc,sources:['Raid: '+r.name],limited44:true,raid44:x.raid,skill:{name:x.attack,kind:x.kind,power:x.power,cost:x.cost,cd:x.cd,effect:x.effect,source:'multiverse',desc:x.desc+' Exige o item Limited equipado.'}};
+ ITEMS[k]={name:x.name,rarity:r.omni?'Omniversal':'Limited',rank:r.omni?7:5.5,slot:x.slot,dmg:x.dmg,mag:x.mag,def:x.def,res:x.res,effect:x.slot==='weapon'?'pierce':'none',min:r.min,desc:x.desc,sources:['Raid: '+r.name],limited44:true,raid44:x.raid,skill:{name:x.attack,kind:x.kind,power:x.power,cost:x.cost,cd:x.cd,effect:x.effect,source:'multiverse',desc:x.desc+' Exige o item '+(r.omni?'Omniversal':'Limited')+' equipado.'}};
 }
-const iconBefore44=itemIcon11;itemIcon11=function(k){return limited44[k]?'<img class="item-icon11 icon14 illustrated22 limited44-icon" src="./assets-v27/itens/limited-v44/'+limited44[k].icon+'.webp" alt="'+esc(ITEMS[k].name)+'" draggable="false">':iconBefore44(k);};
+const iconBefore44=itemIcon11;itemIcon11=function(k){return limited44[k]?'<img class="item-icon11 icon14 illustrated22 '+(omni45[k]?'omni45-icon':'limited44-icon')+'" src="./assets-v27/itens/'+(omni45[k]?'omniversal-v45':'limited-v44')+'/'+limited44[k].icon+'.webp" alt="'+esc(ITEMS[k].name)+'" draggable="false">':iconBefore44(k);};
 const infoBefore44=gearInfo07;gearInfo07=function(x){return x?.limited44?[infoBefore44(x),x.skill.name+' · '+x.skill.power+' poder · '+x.skill.cost+' EN · '+x.skill.cd+' CD · Nv. '+x.min].filter(Boolean).join(' · '):infoBefore44(x);};
 const sourceBefore44=sourceLabel08;sourceLabel08=x=>x?.limited44?x.sources[0]+' · exclusivo de conclusão':sourceBefore44(x);
-const priceBefore44=sellPrice11;sellPrice11=k=>limited44[k]?Math.round(ITEMS[k].min*2):priceBefore44(k);
+const priceBefore44=sellPrice11;sellPrice11=k=>limited44[k]?Math.round(ITEMS[k].min*(omni45[k]?8:2)):priceBefore44(k);
 const useBefore44=useItem;useItem=function(k){
  const x=ITEMS[k];if(!x?.limited44)return useBefore44(k);
  if(!p||battle||!itemCount(k))return;
@@ -2164,7 +2429,7 @@ const useBefore44=useItem;useItem=function(k){
  save();render();say(x.name+' equipado. Técnica exclusiva na aba Habilidades.');
 };
 const costBefore44=costOf;costOf=s=>s?.limitedItem44&&!Object.values(p.equip).includes(s.limitedItem44)?maxEn()+1:costBefore44(s);
-const cardBefore44=skillCard;skillCard=s=>cardBefore44(s)+(s?.limitedItem44?'<small class="gold">'+esc(Object.values(p.equip).includes(s.limitedItem44)?'Limited · técnica exclusiva':'Equipe '+ITEMS[s.limitedItem44]?.name+' para usar.')+'</small>':'');
+const cardBefore44=skillCard;skillCard=s=>cardBefore44(s)+(s?.limitedItem44?'<small class="gold">'+esc(Object.values(p.equip).includes(s.limitedItem44)?(ITEMS[s.limitedItem44]?.rarity||'Raid')+' · técnica exclusiva':'Equipe '+ITEMS[s.limitedItem44]?.name+' para usar.')+'</small>':'');
 function syncLimited44(owner){if(!owner)return;for(const s of owner.skills){const x=ITEMS[s.limitedItem44];if(x?.limited44)Object.assign(s,x.skill);}}
 function raidState44(owner=p){if(!owner.raid44||typeof owner.raid44!=='object')owner.raid44={wins:{},active:null};owner.raid44.wins??={};return owner.raid44;}
 function raidReason44(id){const r=RAID44[id];if(!r)return 'Raid inválida';if(!p||battle||p.scene||p.loot.length||p.hp<=0||raidState44().active)return 'Termine o combate, evento ou espólios antes.';return p.level<r.min?'Exige nível '+r.min:'';}
@@ -2174,7 +2439,7 @@ function startStage44(){
  p.world=boss.w;p.zone=W[boss.w].zones[Math.min(9,Math.floor(p.cleared/10))];
  startSupreme27(boss.id);
  if(!battle)return false;
- battle.raid44={id:a.id,step:a.step,won:false,reward:false};save();render();return true;
+ battle.raid44={id:a.id,step:a.step,won:false,reward:[]};save();render();return true;
 }
 window.startRaid44=function(id){
  const why=raidReason44(id);if(why)return say(why);
@@ -2186,9 +2451,10 @@ window.supremeWin27=function(e){
  const a=battle?.raid44;if(!a)return winBefore44(e);
  if(a.won)return;a.won=true;
  const r=RAID44[a.id];p.history.push('Raid '+r.name+': derrotou '+e.name+'.');
- if(a.step===r.bosses.length-1){const state=raidState44(),n=(state.wins[a.id]||0)+1;state.wins[a.id]=n;a.reward=n===1||Math.random()<.25;p.history.push('Concluiu '+r.name+'.');log('Raid concluída! '+(a.reward?'Espólio Limited encontrado.':'Nenhum Limited nesta repetição.'));}
+ if(a.step===r.bosses.length-1){const state=raidState44(),n=(state.wins[a.id]||0)+1;state.wins[a.id]=n;a.reward=raidDrops45(r,n);p.history.push('Concluiu '+r.name+'.');log('Raid concluída! '+(a.reward.length?a.reward.length+' espólio(s) '+(r.omni?'Omniversal':'Limited')+' encontrado(s).':'Nenhum espólio exclusivo nesta repetição.'));}
 };
-const lootBefore44=lootTable;lootTable=function(e){const a=battle?.raid44;if(a&&battle.e===e){return a.reward?[RAID44[a.id].item]:[];}return lootBefore44(e);};
+function raidDrops45(r,n){const items=r.items||[r.item];return n===1?[...items]:items.filter(()=>Math.random()<(r.omni?.16:.25));}
+const lootBefore44=lootTable;lootTable=function(e){const a=battle?.raid44;if(a&&battle.e===e){return [...a.reward];}return lootBefore44(e);};
 const endBefore44=endBattle;
 endBattle=function(){
  const b=battle,a=b?.raid44;if(!a||!b.ended)return endBefore44();
@@ -2203,10 +2469,12 @@ endBattle=function(){
 };
 window.abandonRaid44=function(){if(!battle?.raid44)return;const owner=p,b=battle;modal11('Abandonar raid','Perde o progresso da sequência e não recebe a recompensa final.',()=>{if(owner!==p||battle!==b)return;restoreRaid44();battle=null;tab='raids44';save();render();say('Raid abandonada.');});};
 function raidUI44(){
- return '<h2>Raids multiversais</h2><p class="muted">Supremos de mundos diferentes em sequência, todas as três fases. Entre etapas: +20% de HP e energia máximos. Sem espólios individuais; o Limited é garantido na primeira conclusão e tem 25% de chance nas seguintes.</p><div class="skillgrid">'+Object.entries(RAID44).map(([id,r])=>{const x=ITEMS[r.item],why=raidReason44(id);return '<div class="card limited44-card"><small class="gold">RAID · NV. '+r.min+'</small><h3>'+esc(r.name)+'</h3><p>'+r.bosses.map(k=>esc(AM_SUPREME27.data[k].name)+' (Nv. '+AM_SUPREME27.data[k].l+')').join(' → ')+'</p><small>Conclusões: '+(raidState44().wins[id]||0)+'</small><div class="gear-row11">'+itemIcon11(r.item)+'<div><b>'+esc(x.name)+'</b><br><small class="gold">Limited · '+esc(x.skill.name)+'</small></div></div><p class="muted">'+esc(gearInfo07(x))+'</p>'+btn(why||'Iniciar raid',"startRaid44('"+id+"')",!!why,!why)+'</div>';}).join('')+'</div>';
+ const card=([id,r])=>{const why=raidReason44(id),items=r.items||[r.item];return '<div class="card '+(r.omni?'omni45-card':'limited44-card')+'"><small class="gold">RAID · NV. '+r.min+'</small><h3>'+esc(r.name)+'</h3><p>'+r.bosses.map(k=>esc(AM_SUPREME27.data[k].name)+' (Nv. '+AM_SUPREME27.data[k].l+')').join(' → ')+'</p><small>Conclusões: '+(raidState44().wins[id]||0)+'</small>'+items.map(k=>{const x=ITEMS[k];return '<div class="gear-row11">'+itemIcon11(k)+'<div><b>'+esc(x.name)+'</b><br><small style="color:'+rarityColors[x.rarity]+'">'+esc(x.rarity+' · '+x.skill.name)+'</small><br><small>'+esc(gearInfo07(x))+'</small></div></div>'}).join('')+btn(why||'Iniciar raid',"startRaid44('"+id+"')",!!why,!why)+'</div>';};
+ const all=Object.entries(RAID44);
+ return '<h2>Raids multiversais</h2><p class="muted">Supremos em sequência, três fases por boss. +20% de HP e energia entre etapas. Recompensas exclusivas somente ao concluir a sequência.</p><h3>Raids Limited · Nv. 600</h3><small>Primeira conclusão: item garantido. Repetições: 25%.</small><div class="skillgrid">'+all.filter(([,r])=>!r.omni).map(card).join('')+'</div><h3>Raids Omniversal · Nv. 1000</h3><small>Primeira conclusão: 3 itens exclusivos garantidos. Repetições: cada item tem 16% de chance independente.</small><div class="skillgrid">'+all.filter(([,r])=>r.omni).map(card).join('')+'</div>';
 }
-function raidPanel44(b){const a=b?.raid44;if(!a)return '';const r=RAID44[a.id];return '<div class="card limited44-card"><small class="gold">RAID MULTIVERSAL · '+(a.step+1)+'/'+r.bosses.length+'</small><h3>'+esc(r.name)+'</h3><p>'+r.bosses.map((k,i)=>(i<a.step?'✓ ':i===a.step?'► ':'')+esc(AM_SUPREME27.data[k].name)).join(' · ')+'</p>'+(!b.ended?btn('Abandonar raid','abandonRaid44()'):'<small>'+esc(a.won&&a.step<r.bosses.length-1?'Continuar para o próximo Supremo · +20% HP/EN':'Encerrar raid')+'</small>')+'</div>';}
-window.AM_RAID44={data:RAID44,items:limited44,start:startRaid44,reason:raidReason44,state:raidState44,restore:restoreRaid44};
+function raidPanel44(b){const a=b?.raid44;if(!a)return '';const r=RAID44[a.id];return '<div class="card '+(r.omni?'omni45-card':'limited44-card')+'"><small class="gold">RAID MULTIVERSAL · '+(a.step+1)+'/'+r.bosses.length+'</small><h3>'+esc(r.name)+'</h3><p>'+r.bosses.map((k,i)=>(i<a.step?'✓ ':i===a.step?'► ':'')+esc(AM_SUPREME27.data[k].name)).join(' · ')+'</p>'+(!b.ended?btn('Abandonar raid','abandonRaid44()'):'<small>'+esc(a.won&&a.step<r.bosses.length-1?'Continuar para o próximo Supremo · +20% HP/EN':'Encerrar raid')+'</small>')+'</div>';}
+window.AM_RAID44={data:RAID44,items:limited44,omni:omni45,drops:raidDrops45,start:startRaid44,reason:raidReason44,state:raidState44,restore:restoreRaid44};
 
 // Custom domains: the existing cloud forge supplies a structured recipe, while
 // the game enforces damage, energy, duration and effect limits locally.
@@ -2335,9 +2603,9 @@ const renderBefore44=render;render=function(){
  const tabs=document.querySelector('.tabs');tabs?.insertAdjacentHTML('beforeend','<button class="'+(tab==='raids44'?'active':'')+'" onclick="go(\'raids44\')">Raids</button>'+(dnaWorldKnown40(p,'jjk')?'<button class="'+(tab==='domains44'?'active':'')+'" onclick="go(\'domains44\')">Domínios</button>':''));
  if(tab==='raids44'&&$('content'))$('content').innerHTML=raidUI44();if(tab==='domains44'&&$('content'))$('content').innerHTML=domainUI44();
 };
-const style44=document.createElement('style');style44.textContent='.limited44-card{border-top:2px solid #f4d884}.limited44-icon{filter:drop-shadow(0 0 5px #ecd17766)}.domain44-card{border-top:2px solid #ae8bff}.arena09.domain44-player{box-shadow:inset 0 0 55px #5c2d9d77;border:2px solid #b48cff}.arena09.domain44-enemy{box-shadow:inset 0 0 55px #a5223577;border:2px solid #f07183}.domain44-card textarea{min-height:90px}';document.head.append(style44);
+const style44=document.createElement('style');style44.textContent='.omni45-card{border-top:2px solid #83fff1;box-shadow:0 0 12px #83fff116}.omni45-icon{filter:drop-shadow(0 0 5px #83fff166)}.limited44-card{border-top:2px solid #f4d884}.limited44-icon{filter:drop-shadow(0 0 5px #ecd17766)}.domain44-card{border-top:2px solid #ae8bff}.arena09.domain44-player{box-shadow:inset 0 0 55px #5c2d9d77;border:2px solid #b48cff}.arena09.domain44-enemy{box-shadow:inset 0 0 55px #a5223577;border:2px solid #f07183}.domain44-card textarea{min-height:90px}';document.head.append(style44);
 
-window.AM_BUILD='V44';window.AM_RELEASE='Raids multiversais · Domínios';document.title='Anime Multiverse — V44 · Raids e Domínios';
+window.AM_BUILD='V45';window.AM_RELEASE='Raids Limited e Omniversal';document.title='Anime Multiverse — V45 · Raids Omniversal';
 
 render();
 })();
