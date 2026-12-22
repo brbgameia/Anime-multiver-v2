@@ -907,8 +907,8 @@ battleUI=function(){
  return h;
 };
 // Existing V07/V09 action pipeline, with only the four modifiers substituted.
-function actCore36(type,index){let b=battle;if(!b||b.ended)return;const mods=activeFormStats36();let e=b.e,guard=false,dodge=false,skip=false,cast=false,infinity=false,oldCD={...b.cd},out=0,J=window.AM_JJK41,D=window.AM_DOMAIN44,N=window.AM_NG46;if(type==='skill'){let s=p.skills[index],F=window.AM_FORGE39,custom=!!s?.custom39;if(!s||b.cd[index]>0||p.en<costOf(s)||custom&&!F.can(b,s,index)||J?.skillReason(p,s)||s.innate41?.summon&&J?.summonReason(b,s.innate41.summon))return;p.en-=s.innate41?.summon?0:costOf(s);b.cd[index]=s.cd;cast=true;if(custom)F.record(b,index);let bonus=Math.floor((p.stats.agi+p.stats.ctl)/8)+((has('eye1')||has('observation'))?2:0)+p.implants.filter(x=>x.slot==='eye').length+(weaponEffect07()==='precision'?2:0),roll=roll20(),dc=5+(e.intent==='guard'?4:0)+Math.min(3,Math.floor(e.l/100)),focus=b.focus||0,base=(custom?F.base(s):(N?.skillPower(p,s)??s.power)+(s.kind==='physical'?p.stats.atk:p.stats.mag)*.82+p.level*.65+(s.kind==='physical'?gearStat07('dmg'):gearStat07('mag')*.82))*(N?.power(p)||1),dmg=Math.max(1,Math.round(base*(1+(s.kind==='physical'?mods.physical:mods.supernatural)/100)*(1+focus*.22)*(F?.attack(b)||1)*(D?.attack(b)||1)-(F?F.def(b,e):e.def)*(D?.def(b)??1)*(s.supItem27&&window.AM_SUPREME27?.items[s.supItem27]?.rank===6?.25:weaponEffect07()==='pierce'?.6:1)));if(b.last===index)b.repeat++;else b.repeat=0;b.last=index;b.focus=0;if(s.innate41?.summon){if(!J?.summon(b,s.innate41.summon))return;}else if(s.innate41?.fixedDamage===700){e.hp=Math.max(0,e.hp-700);out=700;log(s.name+': 700 de dano fixo.');}else if(custom&&!s.forge39.damageEnabled){F.apply(b,s);log(s.name+' ativou seus efeitos.');}else if(s.effect==='heal'){let n=Math.min(maxHp()-p.hp,Math.round(base));p.hp+=n;log(s.name+' restaurou '+n+' HP.');sfx('heal')}else if(s.effect==='shield'){guard=true;if(norm(s.name)==='dominio simples')b.simpleDomain44=true;if(s.innate41?.infinity)infinity=true;log(s.name+' ergueu uma proteção.')}else if(s.effect==='domain'&&!e.energy){log('O domínio não reconhece um alvo sem energia amaldiçoada.')}else if(e.logia&&s.kind==='physical'&&!has('armament')&&weaponEffect07()!=='seastone'){log('O ataque atravessou a Logia. Tente outra técnica.')}else if(e.spiritual&&s.kind==='physical'&&p.origin!=='bleach'&&p.equip.charm!=='charm'&&ITEMS[p.equip.charm]?.world!=='bleach'){log('O golpe não alcançou a entidade espiritual. Use um talismã ou energia compatível.')}else if(s.effect!=='domain'&&roll!==20&&(roll===1||roll+bonus+focus+(F?.hitBonus(b)||0)<dc)){log(`${s.name}: d20 ${roll} + ${bonus+focus} contra ${dc}. Errou!`)}else{if(roll===20){dmg=Math.round(dmg*1.5);log('20 natural! Acerto crítico.')}if(e.intent==='guard')dmg=Math.max(1,Math.round(dmg*.4));if(e.mechanic==='adaptação'||b.repeat>=2){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-b.repeat*.17)));if(b.repeat>=2)log('O inimigo antecipou a técnica repetida.')}if(custom)dmg=Math.min(s.forge39.directCap,dmg);e.hp=Math.max(0,e.hp-dmg);out=dmg;if(custom)F.apply(b,s);else if(weaponProc07(e,b,dmg))skip=true;N?.techApply(b,s);log(`${s.name}: ${dmg} de dano (d20 ${roll}).`);if(s.innate41?.bleed)e.bleed=Math.max(e.bleed||0,s.innate41.bleed);if(s.effect==='burn')e.burn=3;if(s.effect==='poison')e.poison=3;if(['stun','time'].includes(s.effect)&&!e.stunImmune){skip=true;e.stunImmune=3;log('A ação inimiga foi interrompida.')}if(s.effect==='drain'){let n=Math.min(e.en,Math.max(4,Math.floor(s.cost/2)));e.en-=n;p.en=Math.min(maxEn(),p.en+n);log('Drenou '+n+' de energia.')}}}else if(type==='domain44'){if(!D?.cast(b,p.skills[index]))return;}else if(type==='summon41'){if(!J?.summon(b,index))return;}else if(type==='dismiss41'){if(!J?.dismiss(b))return;}else if(type==='guard'){guard=true;b.focus=Math.min(2,(b.focus||0)+1);log('Defesa preparada. +1 foco.')}else if(type==='dodge'){dodge=true;log('Você prepara uma esquiva.')}else if(type==='focus'){b.focus=Math.min(2,(b.focus||0)+1);p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.1));log('Você concentra a energia e prepara o próximo golpe.')}else if(type==='recover'){p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.32+p.stats.rec*.4));log('Você recupera energia.')}else if(type==='potion'){if(!p.potions)return;p.potions--;p.hp=Math.min(maxHp(),p.hp+Math.ceil(maxHp()*.45));log('Usou uma poção.');sfx('heal')}else if(type==='izanagi'){let eye=p.implants.find(x=>x.slot==='armEye'&&!x.spent);if(!eye||p.origin!=='naruto'||p.en<25||b.izanagi)return;eye.spent=true;p.en-=25;b.izanagi=true;log('Izanagi preparado. Um Sharingan do braço foi sacrificado.')}else return;if(type!=='skill'){b.last=-1;b.repeat=0}for(let k of ['burn','poison','bleed'])if(e.hp>0&&e[k]>0){let n=Math.max(1,Math.round(e.max*(k==='burn'?.035:.025)));e.hp=Math.max(0,e.hp-n);e[k]--;log((k==='bleed'?'Sangramento':effectName(k))+' causou '+n+' de dano.')}
-const F=window.AM_FORGE39;F?.tick(b);if(D?.tick(b,skip))skip=true;const allyAction=J?.attack(b);if(allyAction?.skip)skip=true;if(e.sup27&&window.supremeAdvance27?.(e))skip=true;if(!skip&&e.hp>0&&F?.skip(b))skip=true;if(F?.shield(b))guard=true;if(e.hp>0&&!skip){let it=e.intent,damage=0;if((F?.silence(b)||D?.silence(b))&&it==='heavy')it='strike';if(it==='guard'){log(e.name+' manteve a defesa.')}else if(it==='charge'){e.en=Math.min(100,e.en+30);log(e.name+' recuperou energia.')}else if(it==='heal'){let h=Math.min(e.max-e.hp,Math.ceil(e.max*(e.burn||(e.demon&&weaponEffect07()==='nichirin')?.025:.12)));e.hp+=h;log(e.name+' recuperou '+h+' HP.')}else{let heavy=it==='heavy'&&e.en>=20;if(heavy)e.en-=20;let mult=heavy?1.9:it==='feint'?.9:1;let domain=heavy&&e.mechanic==='domínio';if(domain&&(!(window.AM_DNA40?.hasWorld(p,'jjk')||p.origin==='jjk')||has('heaven')||window.AM_DNA40?.hasRace(p,'jjk','Humano sem energia amaldiçoada'))){mult=1;log('O acerto garantido não reconhece sua energia; o adversário usa um golpe comum.')}const ally=J?.target(b,domain);let r=roll20(),ev=7+Math.min(5,Math.floor((ally?ally.stats.agi:p.stats.agi)/8));if(dodge&&!ally)ev+=7;ev+=(F?.accuracy(b)||0)+(D?.accuracy(b)||0);let dodged=!domain&&r!==20&&(r===1||r<ev);if(dodged)log(`${e.name} errou (d20 ${r}, defesa ${ev}).`);else{if(ally){damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)-(ally.stats.def+ally.stats.res*.45)*.4)*(r===20?1.4:1)));J.damage(b,ally,damage);}else{damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)*(D?.enemyScale(b)??1)-(p.stats.def*(1+mods.defense/100)+p.stats.res*(1+mods.resistance/100)*.45)*.4*(N?.power(p)||1)-(gearStat07('def')*(1+mods.defense/100)+(gearStat07('res')*(1+mods.resistance/100)*(heavy?.65:.2)))*.4*(N?.power(p)||1))*(infinity?.10:guard?(it==='feint'?.6:.25):1)*(r===20?1.4:1)));if(b.izanagi){b.izanagi=false;damage=0;log('Izanagi reescreveu o dano recebido.')}p.hp=Math.max(0,p.hp-damage);log(`${e.name} ${heavy?'executou '+(e.mechanic||'um golpe pesado'):'atacou'}: ${damage} de dano.`);if(heavy&&damage>0&&e.sup27)window.supremeStrike27?.(e,damage,guard)}}}}else if(skip)log('O adversário não conseguiu agir.');F?.end(b);J?.end(b);D?.end(b);if(e.stunImmune>0)e.stunImmune--;if(b.form){let c=Math.ceil(maxEn()*(normalizeForm28()?.fusion47?.12:.08));if(p.en<c){b.form=false;log('A forma terminou por falta de energia.')}else p.en-=c}p.en=Math.min(maxEn(),p.en+Math.max(1,Math.floor(maxEn()*.02+p.stats.rec*.1)));Object.keys(oldCD).forEach(i=>{if(!(type==='skill'&&String(index)===i))b.cd[i]=Math.max(0,oldCD[i]-1)});b.turn++;if(e.hp<=0){b.ended=true;let xp=e.l*(e.boss?8:1);if(e.sup27){window.supremeWin27(e)}else if(e.boss){p.cleared++;p.history.push('Derrotou '+e.name+'.');p.zone=W[p.world].zones[Math.min(9,Math.floor(p.cleared/10))];p.potions+=2}p.coins+=e.l*(e.boss?5:1);if(!b.raid44){p.kills++;p.questKills++;}let lv=gainXp(xp);p.loot=lootTable(e);log(`Vitória! +${xp*(N?.xpMult(p)||1)} XP. ${lv?'+'+lv*3+' SP. ':''}${p.loot.length?'Espólios disponíveis.':'Nenhum espólio desta vez.'}`)}else if(p.hp<=0){b.ended=true;log('Você caiu. Um aliado o levará à cidade.')}else e.intent=intention(b);save();render();if(cast){$('playerSprite')?.classList.add('cast');if(out)$('enemySprite')?.classList.add('hit');sfx(out?'hit':'heal')}}
+function actCore36(type,index){let b=battle;if(!b||b.ended)return;const mods=activeFormStats36();let e=b.e,guard=false,dodge=false,skip=false,cast=false,infinity=false,oldCD={...b.cd},out=0,J=window.AM_JJK41,D=window.AM_DOMAIN44,N=window.AM_NG46;if(type==='skill'){let s=p.skills[index],F=window.AM_FORGE39,custom=!!s?.custom39;if(!s||b.cd[index]>0||p.en<costOf(s)||custom&&!F.can(b,s,index)||J?.skillReason(p,s)||s.innate41?.summon&&J?.summonReason(b,s.innate41.summon))return;p.en-=s.innate41?.summon?0:costOf(s);b.cd[index]=s.cd;cast=true;if(custom)F.record(b,index);let bonus=Math.floor((p.stats.agi+p.stats.ctl)/8)+((has('eye1')||has('observation'))?2:0)+p.implants.filter(x=>x.slot==='eye').length+(weaponEffect07()==='precision'?2:0),roll=roll20(),dc=5+(e.intent==='guard'?4:0)+Math.min(3,Math.floor(e.l/100)),focus=b.focus||0,base=(custom?F.base(s):(N?.skillPower(p,s)??s.power)+(s.kind==='physical'?p.stats.atk:p.stats.mag)*.82+p.level*.65+(s.kind==='physical'?gearStat07('dmg'):gearStat07('mag')*.82))*(N?.power(p)||1),dmg=Math.max(1,Math.round(base*(1+(s.kind==='physical'?mods.physical:mods.supernatural)/100)*(1+focus*.22)*(F?.attack(b)||1)*(D?.attack(b)||1)-(F?F.def(b,e):e.def)*(D?.def(b)??1)*(s.supItem27&&window.AM_SUPREME27?.items[s.supItem27]?.rank===6?.25:weaponEffect07()==='pierce'?.6:1)));if(b.last===index)b.repeat++;else b.repeat=0;b.last=index;b.focus=0;if(s.innate41?.summon){if(!J?.summon(b,s.innate41.summon))return;}else if(s.innate41?.fixedDamage===700){e.hp=Math.max(0,e.hp-700);out=700;log(s.name+': 700 de dano fixo.');}else if(custom&&!s.forge39.damageEnabled){F.apply(b,s);log(s.name+' ativou seus efeitos.');}else if(s.effect==='heal'){let n=Math.min(maxHp()-p.hp,Math.round(base));p.hp+=n;log(s.name+' restaurou '+n+' HP.');sfx('heal')}else if(s.effect==='shield'){guard=true;if(norm(s.name)==='dominio simples')b.simpleDomain44=true;if(s.innate41?.infinity)infinity=true;window.AM_PARADOX48?.ward(b,s);log(s.name+' ergueu uma proteção.')}else if(s.effect==='domain'&&!e.energy){log('O domínio não reconhece um alvo sem energia amaldiçoada.')}else if(e.logia&&s.kind==='physical'&&!has('armament')&&weaponEffect07()!=='seastone'){log('O ataque atravessou a Logia. Tente outra técnica.')}else if(e.spiritual&&s.kind==='physical'&&p.origin!=='bleach'&&p.equip.charm!=='charm'&&ITEMS[p.equip.charm]?.world!=='bleach'){log('O golpe não alcançou a entidade espiritual. Use um talismã ou energia compatível.')}else if(s.effect!=='domain'&&roll!==20&&(roll===1||roll+bonus+focus+(F?.hitBonus(b)||0)<dc)){log(`${s.name}: d20 ${roll} + ${bonus+focus} contra ${dc}. Errou!`)}else{if(roll===20){dmg=Math.round(dmg*1.5);log('20 natural! Acerto crítico.')}if(e.intent==='guard')dmg=Math.max(1,Math.round(dmg*.4));if(e.mechanic==='adaptação'||b.repeat>=2){dmg=Math.max(1,Math.round(dmg*Math.max(.4,1-b.repeat*.17)));if(b.repeat>=2)log('O inimigo antecipou a técnica repetida.')}if(custom)dmg=Math.min(s.forge39.directCap,dmg);e.hp=Math.max(0,e.hp-dmg);out=dmg;if(custom)F.apply(b,s);else if(weaponProc07(e,b,dmg))skip=true;N?.techApply(b,s);log(`${s.name}: ${dmg} de dano (d20 ${roll}).`);if(s.innate41?.bleed)e.bleed=Math.max(e.bleed||0,s.innate41.bleed);if(s.effect==='burn')e.burn=3;if(s.effect==='poison')e.poison=3;if(['stun','time'].includes(s.effect)&&!e.stunImmune){skip=true;e.stunImmune=3;log('A ação inimiga foi interrompida.')}if(s.effect==='drain'){let n=Math.min(e.en,Math.max(4,Math.floor(s.cost/2)));e.en-=n;p.en=Math.min(maxEn(),p.en+n);log('Drenou '+n+' de energia.')}}}else if(type==='domain44'){if(!D?.cast(b,p.skills[index]))return;}else if(type==='summon41'){if(!J?.summon(b,index))return;}else if(type==='dismiss41'){if(!J?.dismiss(b))return;}else if(type==='guard'){guard=true;b.focus=Math.min(2,(b.focus||0)+1);log('Defesa preparada. +1 foco.')}else if(type==='dodge'){dodge=true;log('Você prepara uma esquiva.')}else if(type==='focus'){b.focus=Math.min(2,(b.focus||0)+1);p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.1));log('Você concentra a energia e prepara o próximo golpe.')}else if(type==='recover'){p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*.32+p.stats.rec*.4));log('Você recupera energia.')}else if(type==='potion'){if(!p.potions)return;p.potions--;p.hp=Math.min(maxHp(),p.hp+Math.ceil(maxHp()*.45));log('Usou uma poção.');sfx('heal')}else if(type==='izanagi'){let eye=p.implants.find(x=>x.slot==='armEye'&&!x.spent);if(!eye||p.origin!=='naruto'||p.en<25||b.izanagi)return;eye.spent=true;p.en-=25;b.izanagi=true;log('Izanagi preparado. Um Sharingan do braço foi sacrificado.')}else return;if(type!=='skill'){b.last=-1;b.repeat=0}for(let k of ['burn','poison','bleed'])if(e.hp>0&&e[k]>0){let n=Math.max(1,Math.round(e.max*(k==='burn'?.035:.025)));e.hp=Math.max(0,e.hp-n);e[k]--;log((k==='bleed'?'Sangramento':effectName(k))+' causou '+n+' de dano.')}
+const F=window.AM_FORGE39;F?.tick(b);if(D?.tick(b,skip))skip=true;const allyAction=J?.attack(b);if(allyAction?.skip)skip=true;if(e.sup27&&window.supremeAdvance27?.(e))skip=true;if(!skip&&e.hp>0&&F?.skip(b))skip=true;if(F?.shield(b))guard=true;if(e.hp>0&&!skip){let it=e.intent,damage=0;if((F?.silence(b)||D?.silence(b))&&it==='heavy')it='strike';if(it==='guard'){log(e.name+' manteve a defesa.')}else if(it==='charge'){e.en=Math.min(100,e.en+30);log(e.name+' recuperou energia.')}else if(it==='heal'){let h=Math.min(e.max-e.hp,Math.ceil(e.max*(e.burn||(e.demon&&weaponEffect07()==='nichirin')?.025:.12)));e.hp+=h;log(e.name+' recuperou '+h+' HP.')}else{let heavy=it==='heavy'&&e.en>=20;if(heavy)e.en-=20;let mult=heavy?1.9:it==='feint'?.9:1;let domain=heavy&&e.mechanic==='domínio';if(domain&&(!(window.AM_DNA40?.hasWorld(p,'jjk')||p.origin==='jjk')||has('heaven')||window.AM_DNA40?.hasRace(p,'jjk','Humano sem energia amaldiçoada'))){mult=1;log('O acerto garantido não reconhece sua energia; o adversário usa um golpe comum.')}const ally=J?.target(b,domain);let r=roll20(),ev=7+Math.min(5,Math.floor((ally?ally.stats.agi:p.stats.agi)/8));if(dodge&&!ally)ev+=7;ev+=(F?.accuracy(b)||0)+(D?.accuracy(b)||0);let dodged=!domain&&r!==20&&(r===1||r<ev);if(dodged)log(`${e.name} errou (d20 ${r}, defesa ${ev}).`);else{if(ally){damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)-(ally.stats.def+ally.stats.res*.45)*.4)*(r===20?1.4:1)));J.damage(b,ally,damage);}else{damage=Math.max(1,Math.round((e.atk*mult*(F?.enemyScale(b)??1)*(D?.enemyScale(b)??1)-(p.stats.def*(1+mods.defense/100)+p.stats.res*(1+mods.resistance/100)*.45)*.4*(N?.power(p)||1)-(gearStat07('def')*(1+mods.defense/100)+(gearStat07('res')*(1+mods.resistance/100)*(heavy?.65:.2)))*.4*(N?.power(p)||1))*(infinity?.10:guard?(it==='feint'?.6:.25):1)*(r===20?1.4:1)));if(b.izanagi){b.izanagi=false;damage=0;log('Izanagi reescreveu o dano recebido.')}p.hp=Math.max(0,p.hp-damage);log(`${e.name} ${heavy?'executou '+(e.mechanic||'um golpe pesado'):'atacou'}: ${damage} de dano.`);if(heavy&&damage>0&&e.sup27)window.supremeStrike27?.(e,damage,guard)}}}}else if(skip)log('O adversário não conseguiu agir.');F?.end(b);J?.end(b);D?.end(b);if(e.stunImmune>0)e.stunImmune--;if(b.form){let c=Math.ceil(maxEn()*(normalizeForm28()?.fusion47?.12:.08));if(p.en<c){b.form=false;log('A forma terminou por falta de energia.')}else p.en-=c}p.en=Math.min(maxEn(),p.en+Math.max(1,Math.floor(maxEn()*.02+p.stats.rec*.1)));Object.keys(oldCD).forEach(i=>{if(!(type==='skill'&&String(index)===i))b.cd[i]=Math.max(0,oldCD[i]-1+(b.paraLag48?.includes(i)?1:0))});delete b.paraLag48;b.turn++;if(e.hp<=0){b.ended=true;let xp=e.l*(e.boss?8:1);if(e.sup27){window.supremeWin27(e)}else if(e.boss){p.cleared++;p.history.push('Derrotou '+e.name+'.');p.zone=W[p.world].zones[Math.min(9,Math.floor(p.cleared/10))];p.potions+=2}p.coins+=e.l*(e.boss?5:1);if(!b.raid44&&!b.raid48){p.kills++;p.questKills++;}let lv=gainXp(xp);p.loot=lootTable(e);log(`Vitória! +${xp*(N?.xpMult(p)||1)} XP. ${lv?'+'+lv*3+' SP. ':''}${p.loot.length?'Espólios disponíveis.':'Nenhum espólio desta vez.'}`)}else if(p.hp<=0){b.ended=true;log('Você caiu. Um aliado o levará à cidade.')}else e.intent=intention(b);save();render();if(cast){$('playerSprite')?.classList.add('cast');if(out)$('enemySprite')?.classList.add('hit');sfx(out?'hit':'heal')}}
 act=function(type,index){if(!battle||battle.ended)return;let oldTurn=battle.turn,oldHP=p.hp,oldEnemy=battle.e.hp,skill=p.skills[index];if(type==='skill'&&!p.activeSkills.includes(index))return;actCore36(type,index);if(!battle||battle.turn===oldTurn&&!battle.ended)return;let a=$('playerSprite'),b=$('enemySprite');if(type==='skill')a?.classList.add(skill?.kind==='physical'?'lunge09':'cast09');else if(type==='guard'||type==='dodge')a?.classList.add(type==='guard'?'guard09':'dodge09');else a?.classList.add('cast09');if(battle.e.hp<oldEnemy)b?.classList.add('hurt09');if(p.hp<oldHP)a?.classList.add('hurt09');if(battle.ended)(p.hp<=0?a:b)?.classList.add('defeat09')};
 const beforeAct28=act;
 act=function(type,index){
@@ -2678,7 +2678,7 @@ const oldUse46=useItem;useItem=function(k){
 const gearReady46=(owner,k)=>!ngTier46(owner)||owner.level>=itemMin46(k);
 function ascLevel46(owner,k){return owner?.ng46?.ascended?.[k]||0;}
 function ascMul46(owner,k){return 1+.25*ascLevel46(owner,k);}
-const tierGear46=x=>x?.slot&&['Mítico','Limited','Infinity','Omniversal'].includes(x.rarity);
+const tierGear46=x=>x?.slot&&['Mítico','Limited','Infinity','Omniversal','Paradoxal','Transcendente'].includes(x.rarity);
 const gearBefore46=gearStat07;
 gearStat07=function(stat){if(!ngTier46(p))return gearBefore46(stat);return Object.values(p.equip||{}).reduce((n,k)=>n+(gearReady46(p,k)?Math.round((ITEMS[k]?.[stat]||0)*ascMul46(p,k)):0),0);};
 const weaponBefore46=weapon07;weapon07=()=>gearReady46(p,p.equip?.weapon)?weaponBefore46():{};
@@ -2735,7 +2735,7 @@ encounter=function(isBoss){
 function reasonRebirth46(owner=p){
  if(!owner)return 'Crie um personagem.';
  if(ngTier46(owner)>=5)return 'Última jornada atingida.';
- if(battle||owner.scene||owner.loot?.length||owner.raid44?.active||owner.hp<=0)return 'Encerre o combate, evento e espólios primeiro.';
+ if(battle||owner.scene||owner.loot?.length||owner.raid44?.active||owner.paradox48?.active||owner.hp<=0)return 'Encerre o combate, evento e espólios primeiro.';
  if(owner.level<maxLevel46(owner))return 'Alcance Nv. '+maxLevel46(owner)+'.';
  if((owner.raid44?.wins?.apocalypse45||0)<=(owner.ng46?.apocalypseBaseline||0))return 'Conclua Apocalipse Multiversal nesta jornada.';
  return '';
@@ -2827,7 +2827,7 @@ function ngUI46(){
  const n=ngTier46(p),why=reasonRebirth46(p),state=p.ng46,items=Object.keys(ITEMS).filter(k=>tierGear46(ITEMS[k])&&itemCount(k)>0);
  const main='<h2>New Game+</h2><div class="card ng46-card"><h3>'+(n?'Jornada NG+'+n:'Jornada original')+'</h3><p>Nv. '+p.level+'/'+maxLevel46(p)+' · '+p.cleared+'/'+maxLevel46(p)/10+' guardiões · XP ×'+xpMultiplier46(p)+'</p><p>Inimigos ×'+enemyMultiplier46(p)+' · bônus permanente de dano, defesa, HP e energia ×'+power46(p).toFixed(2)+'</p><p class="muted">Conclua Apocalipse Multiversal nesta jornada e alcance o nível máximo. Renascimento preserva seus atributos, SP, inventário, técnicas, DNAs, artes e ascensões; volta ao Nv. 1.</p>'+btn(n===5?'Última jornada':'Iniciar NG+'+(n+1),'rebirth46()',!!why,!why)+(why?'<small style="display:block">'+esc(why)+'</small>':'')+'</div>';
  const timeline='<div class="card"><h3>Progressão</h3><div class="ng46-table">'+NG46.map((lv,i)=>'<div class="stat"><b>'+(i?'NG+'+i:'Normal')+'</b><small>Nv. '+lv+' · Inimigos ×'+2**i+' · XP ×'+(i+1)+'</small>'+(i===n?'<span class="tag">Atual</span>':'')+'</div>').join('')+'</div></div>';
- const asc='<h2>Ascensão de equipamentos</h2><p class="muted">Mítico, Limited, Infinity e Omniversal. +25% de atributos e poder da habilidade exclusiva por estágio. Máximo: estágio igual ao NG+ atual. Cada ascensão consome uma cópia adicional, SP e moedas.</p>'+(n?'<div class="skillgrid">'+(items.length?items.map(k=>{const x=ITEMS[k],a=ascLevel46(p,k),c=ascCost46(p,k),why=ascReason46(p,k);return '<div class="card ng46-card"><div class="gear-row11">'+itemIcon11(k)+'<div><b>'+esc(x.name)+'</b><br><small style="color:'+rarityColors[x.rarity]+'">'+esc(x.rarity)+' · +'+a+'/'+n+'</small></div></div><p>'+esc(gearInfo07(x))+'</p><small>Possui '+itemCount(k)+' · '+c.sp+' SP · '+c.coins+' moedas</small>'+btn('Ascender +'+(a+1),"ascend46('"+k+"')",!!why,!why)+(why?'<small style="display:block">'+esc(why)+'</small>':'')+'</div>'}).join(''):'<p>Nenhum equipamento compatível no inventário.</p>')+'</div>':'<div class="card">Disponível após o primeiro renascimento.</div>');
+ const asc='<h2>Ascensão de equipamentos</h2><p class="muted">Mítico, Limited, Infinity, Omniversal, Paradoxal e Transcendente. +25% de atributos e poder da habilidade exclusiva por estágio. Máximo: estágio igual ao NG+ atual. Cada ascensão consome uma cópia adicional, SP e moedas.</p>'+(n?'<div class="skillgrid">'+(items.length?items.map(k=>{const x=ITEMS[k],a=ascLevel46(p,k),c=ascCost46(p,k),why=ascReason46(p,k);return '<div class="card ng46-card"><div class="gear-row11">'+itemIcon11(k)+'<div><b>'+esc(x.name)+'</b><br><small style="color:'+rarityColors[x.rarity]+'">'+esc(x.rarity)+' · +'+a+'/'+n+'</small></div></div><p>'+esc(gearInfo07(x))+'</p><small>Possui '+itemCount(k)+' · '+c.sp+' SP · '+c.coins+' moedas</small>'+btn('Ascender +'+(a+1),"ascend46('"+k+"')",!!why,!why)+(why?'<small style="display:block">'+esc(why)+'</small>':'')+'</div>'}).join(''):'<p>Nenhum equipamento compatível no inventário.</p>')+'</div>':'<div class="card">Disponível após o primeiro renascimento.</div>');
  return main+timeline+asc+techUI46();
 }
 const beforeSide46=side;side=function(){
@@ -2902,7 +2902,7 @@ function corrReason47(owner,w){
  if(!owner||!ngTier46(owner))return 'Disponível após o primeiro renascimento.';
  if(owner.level<corrLevel47(owner))return 'Exige nível '+corrLevel47(owner)+'.';
  if(owner.world!==w)return 'Viaje para '+W[w].name+'.';
- if(battle||owner.scene||owner.loot?.length||owner.raid44?.active||owner.hp<=0)return 'Encerre o combate, evento e espólios primeiro.';
+ if(battle||owner.scene||owner.loot?.length||owner.raid44?.active||owner.paradox48?.active||owner.hp<=0)return 'Encerre o combate, evento e espólios primeiro.';
  return '';
 }
 const startBefore47=window.startSupreme27;
@@ -3063,8 +3063,191 @@ window.AM_FUSION47={forms:fusionForms47,stats:fusionStats47,compatible:compatibl
 const style47=document.createElement('style');
 style47.textContent='.corr47-card{border-top:2px solid #df92e8}.corr47-boss{display:flex;align-items:center;gap:10px}.corr47-boss img{width:90px;height:118px;object-fit:contain}.corr47-boss h3{margin:5px 0}.corr47-select{display:grid;gap:8px}.corr47-select label{display:grid;gap:4px}.corr47-select select{width:100%}.corr47-card .gear-row11{margin:10px 0}.arena09 .fighter .corr47-sprite{width:100%;height:100%;max-height:420px;object-fit:contain;object-position:center bottom}.corr47-card .stat{gap:7px;flex-wrap:wrap}';document.head.append(style47);
 
+// V48 — paradox expeditions, new endgame equipment and hidden ultimate challenge.
+// Reuse the established 3-phase combat engine while keeping raid state independent.
+const P48={
+ eras:{name:'Fenda do Tempo Partido',tier:1,min:1200,w:'jojo',boss:'Carrasco das Eras',forms:['Carrasco do relógio','Cavaleiro das eras','Executor do tempo'],attacks:['Corte temporal','Gravidade de eras','Colapso do relógio'],worlds:['jojo','naruto'],rule:'Tempo fraturado: golpe pesado recebido sem defesa acrescenta +1 CD às técnicas em recarga.',items:['Foice das Horas Mortas','Cota do Relógio Partido','Ampulheta do Último Segundo'],skills:['Corte das Eras','Prisão Cronológica','Retorno Impossível'],effects:['none','time','stun']},
+ almas:{name:'Sepulcro das Almas Perdidas',tier:2,min:1450,w:'bleach',boss:'Arquiteta do Sepulcro',forms:['Condutora das almas','Rainha espectral','Necrópole encarnada'],attacks:['Corte da alma','Pressão espiritual','Cero espectral'],worlds:['bleach','ds','jjk'],rule:'Sepulcro: golpe pesado recebido sem defesa causa dano residual de 5% da vida máxima.',items:['Lâmina do Corte Espiritual','Cota da Necrópole','Lanterna das Almas Perdidas'],skills:['Ruptura Espiritual','Manto da Necrópole','Chama das Almas'],effects:['none','shield','burn']},
+ mares:{name:'Maré do Eclipse Impossível',tier:3,min:1700,w:'op',boss:'Senhor das Marés Impossíveis',forms:['Corsário do eclipse','Tirano de coral','Dragão das marés'],attacks:['Haki crepuscular','Onda de pressão','Tsunami abissal'],worlds:['op','hxh','db'],rule:'Maré do eclipse: golpe pesado recebido sem defesa drena 8% da energia máxima.',items:['Tridente da Maré Inversa','Cota do Abismo Infinito','Pérola do Eclipse'],skills:['Maré Inversa','Barreira das Profundezas','Vórtice Oceânico'],effects:['none','shield','drain']},
+ espelho:{name:'Coroa das Possibilidades',tier:4,min:1950,w:'hxh',boss:'Soberana do Espelho',forms:['Duelista do reflexo','Rainha prismática','Imperatriz da realidade'],attacks:['Corte prismático','Dimensão refletida','Reflexo absoluto'],worlds:['hxh','jjk','jojo','naruto'],rule:'Reflexo absoluto: golpe pesado recebido sem defesa restaura 4% da vida máxima do boss, respeitando o teto da fase.',items:['Rapiera da Realidade Partida','Cota dos Mil Espelhos','Prisma de Possibilidades'],skills:['Corte da Realidade','Pulso do Espelho','Destino Refletido'],effects:['none','stun','time']},
+ singular:{name:'Colapso do Infinito',tier:5,min:2450,w:'db',boss:'Juiz da Singularidade',forms:['Monge estelar','Gravidade absoluta','Singularidade viva'],attacks:['Impacto estelar','Pressão de singularidade','Apagamento cósmico'],worlds:['naruto','db','bleach','op','jjk','hxh','ds','jojo'],rule:'Singularidade: golpe pesado recebido sem defesa drena 6% da energia máxima, causa 3% da vida máxima de dano residual e zera o foco.',items:['Martelo da Singularidade','Cota do Horizonte de Eventos','Coração do Buraco Negro'],skills:['Impacto da Singularidade','Horizonte de Eventos','Colapso Absoluto'],effects:['none','shield','drain']},
+ origem:{name:'Além do Último Paradoxo',tier:5,min:2500,w:'db',boss:'A Origem do Paradoxo',forms:['O Observador do Fim','Soberano das realidades','O Absoluto'],attacks:['Anulação do destino','Protocolo nulo','Veredicto universal'],worlds:[],rule:'Cada fase tem uma anomalia própria. Defender bloqueia seus efeitos adicionais.',items:['Espada do Primeiro Infinito','Armadura da Origem Absoluta','Essência do Autor do Paradoxo'],skills:['Ruptura da Criação','Égide da Origem','Veredicto do Infinito'],effects:['none','shield','time'],secret:true}
+};
+const PARA_IDS48=['eras','almas','mares','espelho','singular'],ALL_PARA48=[...PARA_IDS48,'origem'];
+const PARA_SLOTS48=['weapon','armor','charm'];
+const paraBoss48=id=>'paradox48_'+id;
+const paraItem48=(id,slot)=>'paragear48_'+id+'_'+slot;
+const paraItems48=id=>PARA_SLOTS48.map(s=>paraItem48(id,s));
+const paraSprite48=(id,s)=>'./assets-v27/paradox-v48/'+id+'-'+s+'.webp';
+const newGear48={};
+rarityColors.Paradoxal='#f09aff';rarityColors.Transcendente='#ffe3a0';
+for(const r of ['Paradoxal','Transcendente'])if(!RARITIES.includes(r))RARITIES.push(r);
+for(const id of ALL_PARA48){
+ const r=P48[id],bossId=paraBoss48(id);
+ Object.defineProperty(AM_SUPREME27.data,bossId,{value:{id:bossId,w:r.w,l:r.min,name:r.boss,forms:r.forms,attacks:r.attacks,drops:[]},enumerable:false,writable:false});
+ for(let i=0;i<3;i++){
+  const slot=PARA_SLOTS48[i],k=paraItem48(id,slot),stat=r.secret?2400:1100+(r.tier-1)*190,power=(r.secret?15000:6200+(r.tier-1)*1150)+i*180,rarity=r.secret?'Transcendente':'Paradoxal';
+  const ward=slot==='armor'?({almas:' · Proteção e restaura 10% HP',mares:' · Proteção e recupera 15% EN',singular:' · Proteção e +1 foco',origem:' · Proteção, restaura 15% HP e +1 foco'}[id]||''):'';
+  const desc='Equipamento '+rarity+' exclusivo de '+r.name+'. Desbloqueia '+r.skills[i]+' enquanto equipado'+ward+'.';
+  const x=ITEMS[k]={name:r.items[i],rarity,rank:r.secret?9:8,slot,dmg:slot==='weapon'?stat:0,mag:slot==='charm'?stat+60:0,def:slot==='armor'?stat+40:0,res:slot==='armor'?Math.round((stat+40)*.8):0,effect:slot==='weapon'?'pierce':'none',min:r.min,desc,sources:[r.secret?'Boss secreto':'Raid: '+r.name],limited44:true,paradox48:id,tier48:r.tier,skill:{name:r.skills[i],kind:slot==='weapon'?'physical':'magic',power:power,cost:(r.secret?310:155+(r.tier-1)*25)+i*8,cd:r.secret?8:6,effect:r.effects[i],source:'multiverse',desc}};
+  newGear48[k]=x;
+ }
+}
+function paraState48(owner=p){return owner?.paradox48||{wins:{},active:null};}
+function ensurePara48(owner=p){return owner.paradox48??={wins:{},active:null};}
+function paraWins48(owner,id){return paraState48(owner).wins[id]||0;}
+function paraLevel48(owner,id){const r=P48[id];return r.secret?2500:Math.max(r.min,corrLevel47(owner)+50);}
+function allCorrupted48(owner){return CORR_IDS47.filter(w=>Object.values(owner.ng47?.wins||{}).some(x=>(x[w]||0)>0)).length;}
+function paraUnavailable48(owner){return !owner||battle||owner.scene||owner.loot?.length||owner.raid44?.active||paraState48(owner).active||owner.hp<=0;}
+function paraReason48(owner,id){
+ if(!owner||!Object.hasOwn(P48,id))return 'Desafio inválido.';
+ const r=P48[id],tier=ngTier46(owner);
+ if(tier<r.tier)return 'Exige NG+'+r.tier+'.';
+ if(owner.level<paraLevel48(owner,id))return 'Exige nível '+paraLevel48(owner,id)+'.';
+ if(r.secret){
+  if(PARA_IDS48.some(k=>!paraWins48(owner,k)))return 'Conclua as cinco raids paradoxais.';
+  if(allCorrupted48(owner)<8)return 'Derrote os oito Supremos corrompidos fora das raids, em qualquer jornada.';
+  if((owner.raid44?.wins?.apocalypse45||0)<=(owner.ng46?.apocalypseBaseline||0))return 'Conclua Apocalipse Multiversal no NG+5.';
+ }
+ if(paraUnavailable48(owner))return 'Encerre combate, evento e espólios primeiro.';
+ return '';
+}
+function stages48(id){const r=P48[id];return [...r.worlds.map(corrId47),paraBoss48(id)];}
+function restorePara48(owner=p){const state=paraState48(owner),a=state.active;if(!a)return;owner.world=a.home.world;owner.zone=a.home.zone;state.active=null;}
+function stageName48(id,i){const row=AM_SUPREME27.data[stages48(id)[i]];return row?.name||'Desconhecido';}
+function startStage48(){
+ const s=paraState48(),a=s.active,r=P48[a?.id];if(!a||!r||battle)return false;
+ const stages=stages48(a.id),id=stages[a.step],row=AM_SUPREME27.data[id];if(!row)return false;
+ const isFinal=a.step===stages.length-1;
+ // Stage level tracks the current journey, never exceeds the actual player's level.
+ row.l=paraLevel48(p,a.id);p.world=row.w;p.zone=W[row.w].zones[Math.min(9,Math.floor(p.cleared/10))];
+ startBefore47(id);if(!battle||battle.e.sup27!==id)return false;
+ const e=battle.e,scale=r.secret?1.9:isFinal?1.55:1.30;
+ e.max=Math.round(e.max*scale);e.hp=e.max;e.baseAtk27=Math.round(e.baseAtk27*(r.secret?1.35:isFinal?1.22:1.12));e.baseDef27=Math.round(e.baseDef27*(r.secret?1.30:isFinal?1.18:1.10));e.atk=e.baseAtk27;e.def=e.baseDef27;
+ e.paradox48=a.id;e.paradoxFinal48=isFinal;e.spiritual=false;e.logia=false;
+ // Mark corrupted stage for its existing sprite only; victory is intercepted below.
+ if(!isFinal)e.corrupted47=row.w;
+ battle.raid48={id:a.id,step:a.step,won:false,reward:[],final:isFinal};
+ log((r.secret?'Desafio secreto':'Raid paradoxal')+' · etapa '+(a.step+1)+'/'+stages.length+'. '+r.rule);
+ tab='battle';save();render();return true;
+}
+window.startParadox48=function(id){
+ const why=paraReason48(p,id);if(why)return say(why);
+ const s=ensurePara48(p);s.active={id,step:0,home:{world:p.world,zone:p.zone}};
+ if(!startStage48()){restorePara48();save();return say('Não foi possível iniciar o desafio.');}
+};
+const startBefore48=window.startSupreme27;
+window.startSupreme27=function(id){if(typeof id==='string'&&id.startsWith('paradox48_'))return say('Este adversário só é acessível pelo desafio paradoxal.');return startBefore48(id);};
+function paraDrops48(id,n){const keys=paraItems48(id);return n===1?keys:keys.filter(()=>Math.random()<(P48[id].secret?.16:.20));}
+const winBefore48=window.supremeWin27;
+window.supremeWin27=function(e){
+ const a=battle?.raid48;if(!a||battle.e!==e)return winBefore48(e);
+ if(a.won||p.hp<=0)return;
+ a.won=true;
+ const r=P48[a.id];p.history.push(r.name+': derrotou '+e.name+'.');
+ if(a.final){
+  const s=ensurePara48(),n=(s.wins[a.id]||0)+1;s.wins[a.id]=n;a.reward=paraDrops48(a.id,n);
+  p.history.push('Concluiu '+r.name+'.');
+  if(r.secret)p.history.push('Título conquistado: Aquele que Superou o Infinito.');
+  log((r.secret?'O segredo do multiverso foi vencido!':'Raid paradoxal concluída!')+' '+(a.reward.length?'Encontrou '+a.reward.length+' recompensa(s) '+(r.secret?'Transcendente':'Paradoxal')+'.':'Nenhum espólio exclusivo nesta repetição.'));
+ }
+};
+const lootBefore48=lootTable;
+lootTable=function(e){return battle?.raid48&&battle.e===e?[...battle.raid48.reward]:lootBefore48(e);};
+const endBefore48=endBattle;
+endBattle=function(){
+ const b=battle,a=b?.raid48;if(!a||!b.ended)return endBefore48();
+ const state=paraState48(),r=P48[a.id],won=a.won&&b.e.hp<=0&&p.hp>0;
+ if(won&&!a.final&&state.active?.id===a.id){
+  battle=null;state.active.step=a.step+1;
+  const pct=.15;
+  p.hp=Math.min(maxHp(),p.hp+Math.ceil(maxHp()*pct));p.en=Math.min(maxEn(),p.en+Math.ceil(maxEn()*pct));
+  if(startStage48()){log('Entre etapas: recuperou 15% da vida e energia máximas.');render();return;}
+ }
+ restorePara48();battle=null;if(p.hp<=0){p.hp=Math.max(1,Math.floor(maxHp()*.25));p.en=Math.max(p.en,Math.floor(maxEn()*.25));}
+ tab=p.loot.length?'inventory':'paradox48';save();render();
+};
+window.abandonPara48=function(){
+ const b=battle,a=b?.raid48,owner=p;if(!a||b.ended)return;
+ modal11('Abandonar desafio paradoxal','A sequência será perdida e não haverá recompensa de conclusão. A vida e energia gastas não serão devolvidas.',()=>{
+  if(owner!==p||battle!==b||b.ended)return;restorePara48();battle=null;tab='paradox48';save();render();say('Desafio abandonado.');
+ });
+};
+const beforeStrike48=window.supremeStrike27;
+window.supremeStrike27=function(e,damage,guard){
+ beforeStrike48(e,damage,guard);
+ const a=battle?.raid48;if(!a||!e.paradox48||guard||p.hp<=0||damage<=0)return;
+ let id=a.id;if(id==='origem')id=['mares','eras','singular'][e.phase27-1];
+ const drain=pct=>{const n=Math.min(p.en,Math.ceil(maxEn()*pct));p.en-=n;return n};
+ const hurt=pct=>{const n=Math.min(p.hp,Math.ceil(maxHp()*pct));p.hp-=n;return n};
+ if(id==='eras'){
+  let n=0;for(const k of Object.keys(battle.cd))if(battle.cd[k]>0){battle.cd[k]++;(battle.paraLag48??=[]).push(k);n++;}
+  if(n)log('Tempo fraturado: +1 turno de recarga em '+n+' técnica(s).');
+ }else if(id==='almas'){log('Sepulcro: '+hurt(.05)+' HP de dano residual.');}
+ else if(id==='mares'){log('Maré impossível: -'+drain(.08)+' EN.');}
+ else if(id==='espelho'){
+  const ceiling=Math.ceil(e.max*[1,.7,.3][e.phase27-1]),n=Math.max(0,Math.min(ceiling-e.hp,Math.ceil(e.max*.04)));e.hp+=n;
+  if(n)log('Reflexo absoluto: boss restaurou '+n+' HP.');
+ }else if(id==='singular'){const n=drain(.06),h=hurt(.03);battle.focus=0;log('Singularidade: -'+n+' EN, -'+h+' HP e foco zerado.');}
+};
+function paraWard48(b,s){
+ const x=newGear48[s?.limitedItem44];if(!x||s.effect!=='shield'||p.equip.armor!==s.limitedItem44)return;
+ const id=x.paradox48;
+ if(id==='almas'||id==='origem'){const n=Math.min(maxHp()-p.hp,Math.ceil(maxHp()*(id==='origem'?.15:.10)));p.hp+=n;log(s.name+': +'+n+' HP.');}
+ if(id==='mares'){const n=Math.min(maxEn()-p.en,Math.ceil(maxEn()*.15));p.en+=n;log(s.name+': +'+n+' EN.');}
+ if(id==='singular'||id==='origem'){b.focus=Math.min(2,(b.focus||0)+1);log(s.name+': +1 foco.');}
+}
+const resolveBefore48=resolveEnemy15;
+resolveEnemy15=function(e){
+ const id=e?.paradox48;if(!e?.paradoxFinal48||!Object.hasOwn(P48,id))return resolveBefore48(e);
+ const src=paraSprite48(id,e.phase27),label=e.name+' — '+P48[id].forms[e.phase27-1];
+ return {src,html:'<div class="sup27-art phase'+e.phase27+' para48-sprite">'+visual15Image(src,label,e.sup27+'_'+e.phase27)+'</div>',status:(P48[id].secret?'Boss secreto':'Supremo paradoxal')+' · Fase '+e.phase27};
+};
+const iconBefore48=itemIcon11;
+itemIcon11=function(k){const x=newGear48[k];return x?'<img class="item-icon11 icon14 illustrated22 para48-icon" src="'+paraSprite48(x.paradox48,x.slot)+'" alt="'+esc(x.name)+'" loading="lazy" draggable="false">':iconBefore48(k);};
+const priceBefore48=sellPrice11;sellPrice11=function(k){return newGear48[k]?Math.round(newGear48[k].min*(newGear48[k].rarity==='Transcendente'?12:10)):priceBefore48(k);};
+const useBefore48=useItem;useItem=function(k){if(newGear48[k]&&ngTier46(p)<newGear48[k].tier48)return say('Exige NG+'+newGear48[k].tier48);return useBefore48(k);};
+function paraRewardsUI48(id){return paraItems48(id).map(k=>{const x=ITEMS[k];return '<div class="gear-row11">'+itemIcon11(k)+'<div><b>'+esc(x.name)+'</b><br><small style="color:'+rarityColors[x.rarity]+'">'+x.rarity+' · '+esc(x.skill.name)+'</small><br><small>'+esc(gearInfo07(x))+'</small></div></div>';}).join('');}
+function paraCard48(id){
+ const r=P48[id],why=paraReason48(p,id),lv=paraLevel48(p,id);
+ return '<article class="card para48-card"><div class="para48-header"><img src="'+paraSprite48(id,1)+'" alt="'+esc(r.boss)+'" loading="lazy"><div><small>NG+'+r.tier+' · Nv. '+lv+'</small><h3>'+esc(r.name)+'</h3><small>Conclusões: '+paraWins48(p,id)+'</small></div></div><p>'+stages48(id).map((_,i)=>esc(stageName48(id,i))).join(' → ')+'</p><p class="muted">'+esc(r.rule)+'</p>'+paraRewardsUI48(id)+btn(why||'Iniciar desafio',"startParadox48('"+id+"')",!!why,!why)+'</article>';
+}
+function secretProgress48(owner){return [ngTier46(owner)>=5,owner.level>=2500,PARA_IDS48.every(k=>paraWins48(owner,k)>0),allCorrupted48(owner)===8,(owner.raid44?.wins?.apocalypse45||0)>(owner.ng46?.apocalypseBaseline||0)];}
+function paraUI48(){
+ const marks=secretProgress48(p),names=['Alcançar NG+5','Alcançar nível 2500','Vencer as cinco raids paradoxais','Derrotar os oito corrompidos fora das raids','Concluir Apocalipse Multiversal nesta jornada'];
+ const unlocked=marks.every(Boolean),secret=unlocked?paraCard48('origem'):'<div class="card secret48-card"><h3>??? — Portal selado</h3><p>Um segredo do multiverso aguarda além das últimas jornadas.</p>'+names.map((n,i)=>'<div class="stat"><span>'+(marks[i]?'✓ ':'○ ')+esc(n)+'</span></div>').join('')+'</div>';
+ return '<h2>Raids paradoxais</h2><p>Três fases obrigatórias por adversário. Recuperação de 15% de vida e energia entre etapas. Não avançam guardiões nem concedem os núcleos de corrompidos. Primeira conclusão de cada raid: três equipamentos garantidos; repetições: 20% de chance independente por item. O boss secreto usa 16% nas repetições.</p><div class="skillgrid">'+PARA_IDS48.map(paraCard48).join('')+'</div><h2>O último segredo</h2>'+secret+(paraWins48(p,'origem')?'<div class="card secret48-card"><h3>Título conquistado</h3><p>Aquele que Superou o Infinito</p></div>':'');
+}
+const battleBefore48=battleUI;
+battleUI=function(){
+ let h=battleBefore48();const b=battle,a=b?.raid48;if(!a)return h;
+ const r=P48[a.id],stages=stages48(a.id),extra=r.secret?['Fase 1: drenagem de energia.','Fase 2: aumento das recargas.','Fase 3: dano, drenagem e foco zerado.'][b.e.phase27-1]:r.rule;
+ h=h.replace(/(?:SUPREMO|CORROMPIDO) · FASE/,(r.secret?'SECRETO':'PARADOXAL')+' · FASE');
+ if(b.ended)h=h.replace(/(<button\b[^>]*onclick="endBattle\(\)"[^>]*>)Continuar(<\/button>)/,'$1'+(a.won&&!a.final?'Próxima etapa':'Encerrar desafio')+'$2');
+ return '<div class="card para48-card"><small class="gold">'+(r.secret?'BOSS SECRETO':'RAID PARADOXAL · '+(a.step+1)+'/'+stages.length)+'</small><h3>'+esc(r.name)+'</h3><p>'+stages.map((_,i)=>(i<a.step?'✓ ':i===a.step?'► ':'')+esc(stageName48(a.id,i))).join(' → ')+'</p><small>'+esc(extra)+' Defender bloqueia a anomalia adicional.</small>'+(!b.ended?btn('Abandonar desafio','abandonPara48()'):'')+'</div>'+h;
+};
+function validPara48(q){
+ if(q?.paradox48===undefined)return true;
+ const x=q.paradox48,t=ngTier46(q);
+ if(!t||!x||typeof x!=='object'||!x.wins||typeof x.wins!=='object'||Array.isArray(x.wins))return false;
+ if(!Object.entries(x.wins).every(([k,n])=>Object.hasOwn(P48,k)&&t>=P48[k].tier&&Number.isSafeInteger(n)&&n>=1))return false;
+ if(x.active!==null){
+  const a=x.active;if(!a||!Object.hasOwn(P48,a.id)||t<P48[a.id].tier||!Number.isSafeInteger(a.step)||a.step<0||a.step>=stages48(a.id).length||!W[a.home?.world]||typeof a.home?.zone!=='string')return false;
+ }
+ return !x.wins.origem||PARA_IDS48.every(k=>x.wins[k]>0);
+}
+const validBefore48=valid;valid=q=>validBefore48(q)&&validPara48(q);
+const renderBefore48=render;render=function(){
+ if(p&&!battle&&p.paradox48?.active){restorePara48();save();}
+ renderBefore48();if(!p)return;
+ document.querySelector('.tabs')?.insertAdjacentHTML('beforeend','<button class="'+(tab==='paradox48'?'active':'')+'" onclick="go(\'paradox48\')">Paradoxo</button>');
+ if(tab==='paradox48'&&$('content'))$('content').innerHTML=paraUI48();
+};
+window.AM_PARADOX48={data:P48,stages:stages48,items:paraItems48,reason:paraReason48,level:paraLevel48,wins:paraWins48,state:paraState48,drops:paraDrops48,secretProgress:secretProgress48,valid:validPara48,ui:paraUI48,ward:paraWard48};
+const style48=document.createElement('style');style48.textContent='.para48-card{border-top:2px solid #ee9aff}.secret48-card{border-top:2px solid #ffdf8a}.para48-header{display:flex;gap:12px;align-items:center}.para48-header img{width:100px;height:130px;object-fit:contain}.para48-header h3{margin:5px 0}.para48-card .gear-row11{margin:9px 0}.para48-icon{filter:drop-shadow(0 0 4px #ee9aff66)}.para48-card .stat{flex-wrap:wrap}';document.head.append(style48);
+
 if(!p){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved?.ng46&&valid(saved)){p=saved;battle=null;tab='world';initPlayer();p.hp=clamp(p.hp,1,maxHp());p.en=clamp(p.en,0,maxEn());save();}}catch{}}
 
-window.AM_BUILD='V47';window.AM_RELEASE='Fusões e Supremos Corrompidos';document.title='Anime Multiverse — V47 · Fusões e Corrompidos';
+window.AM_BUILD='V48';window.AM_RELEASE='Raids Paradoxais e Último Segredo';document.title='Anime Multiverse — V48 · Raids Paradoxais';
 render();
 })();
