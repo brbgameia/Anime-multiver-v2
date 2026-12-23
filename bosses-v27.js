@@ -1378,7 +1378,7 @@ window.consumeXP35=function(k,quantity){
   save();render();say('Usou '+used+' item(ns) · +'+q.credit+' XP'+(levels?' · +'+levels+' nível(is)':'')+(used<quantity?' · restante preservado':'')+'.');
  };
  if(quantity===1)return apply();
- const desc='Consumir '+q.used+' de '+quantity+' selecionados. +'+q.credit.toLocaleString('pt-BR')+' XP efetivo. '+(q.levels?'Nível final: '+q.level+'. ':'')+(q.used<quantity?'Os itens restantes ficarão no inventário devido ao limite do guardião. ':'')+(q.offered>q.credit?'O último item pode ultrapassar o limite; o excedente de XP não é acumulado.':'');
+ const desc='Consumir '+q.used+' de '+quantity+' selecionados. +'+q.credit.toLocaleString('pt-BR')+' XP efetivo. '+(q.levels?'Nível final: '+q.level+'. ':'')+(q.used<quantity?'Os itens restantes ficarão no inventário devido ao limite de nível da jornada. ':'')+(q.offered>q.credit?'O último item pode ultrapassar o limite; o excedente de XP não é acumulado.':'');
  return modal11('Treinamento em lote — '+ITEMS[k].name,desc,apply);
 };
 const oldUse35=useItem;
@@ -2623,7 +2623,15 @@ const xpMultiplier46=owner=>ngTier46(owner)+1;
 const enemyMultiplier46=owner=>2**ngTier46(owner);
 const power46=owner=>1.65**ngTier46(owner);
 const previousCap46=capLevel;
-capLevel=()=>p?Math.min(maxLevel46(p),10*(p.cleared+1)):1000;
+// V49: after the first rebirth, XP has only the current journey's maximum.
+function nextGuardian49(owner=p){return owner?Math.min(maxLevel46(owner),10*(owner.cleared+1)):1000;}
+capLevel=()=>p?(ngTier46(p)?maxLevel46(p):nextGuardian49(p)):1000;
+// Legacy exploration and enemy factories use capLevel to compute the next guardian.
+// Give those synchronous callers the guardian's actual level, not the XP cap.
+function guardianScope49(fn){
+ const prior=capLevel;capLevel=()=>nextGuardian49(p);
+ try{return fn();}finally{capLevel=prior;}
+}
 const hpBefore46=maxHp,enBefore46=maxEn;
 maxHp=()=>Math.round(hpBefore46()*power46(p));
 maxEn=()=>Math.round(enBefore46()*power46(p));
@@ -2705,7 +2713,7 @@ window.ascend46=function(k){if(!p)return;let why=ascReason46(p,k);if(why)return 
 };
 const oldEnemy46=enemyData;
 enemyData=function(boss){
- const e=oldEnemy46(boss),m=enemyMultiplier46(p);
+ const e=boss?guardianScope49(()=>oldEnemy46(boss)):oldEnemy46(boss),m=enemyMultiplier46(p);
  if(m===1)return e;
  // Relic hunts were previously capped at 1000; let them track the new player level.
  if(!boss&&p.level>1000&&e.l===1000){const r=p.level/e.l;e.l=p.level;e.max=Math.round(e.max*r);e.hp=e.max;e.atk=Math.round(e.atk*r);e.def=Math.round(e.def*r);}
@@ -2728,7 +2736,7 @@ encounter=function(isBoss){
  if(battle||p.hp<=0)return say('Descanse antes de lutar.');
  if(p.loot.length){say('Recolha ou descarte os espólios anteriores.');tab='inventory';render();return;}
  if(p.scene)return say('Resolva o encontro narrado primeiro.');
- if(isBoss&&(p.level<capLevel()||p.cleared>=Math.ceil(maxLevel46(p)/10)))return;
+ if(isBoss&&(p.level<nextGuardian49(p)||p.cleared>=Math.ceil(maxLevel46(p)/10)))return;
  const e=enemyData(isBoss);battle={e,turn:1,cd:{},log:[e.name+' apareceu! · NG+'+ngTier46(p)+' · atributos ×'+enemyMultiplier46(p)],form:false,guard:false,ended:false,focus:0,izanagi:false,last:-1,repeat:0};
  e.intent=intention(battle);tab='battle';render();
 };
@@ -2838,11 +2846,11 @@ const beforeSide46=side;side=function(){
 };
 const beforeWorld46=worldUI;
 worldUI=function(){
- let h=beforeWorld46();if(!ngTier46(p))return h;
- if(p.cleared>=100&&p.cleared<maxLevel46(p)/10&&p.level>=capLevel()&&!battle&&!p.scene&&!p.loot.length)
+ let h=ngTier46(p)?guardianScope49(()=>beforeWorld46()):beforeWorld46();if(!ngTier46(p))return h;
+ if(p.cleared>=100&&p.cleared<maxLevel46(p)/10&&p.level>=nextGuardian49(p)&&!battle&&!p.scene&&!p.loot.length)
   h=h.replace(/<button\b[^>]*onclick="encounter\(true\)"[^>]*>[\s\S]*?<\/button>/,btn('Desafiar guardião','encounter(true)',false,true));
  if(p.cleared>=maxLevel46(p)/10)h=h.replace(/<button\b[^>]*onclick="encounter\(true\)"[^>]*>[\s\S]*?<\/button>/,btn('Todos os guardiões vencidos','encounter(true)',true));
- return '<div class="card ng46-card"><b>New Game+'+ngTier46(p)+'</b> · Nv. '+p.level+'/'+maxLevel46(p)+' · Guardiões '+p.cleared+'/'+maxLevel46(p)/10+' · XP ×'+xpMultiplier46(p)+'</div>'+h;
+ return '<div class="card ng46-card"><b>New Game+'+ngTier46(p)+'</b> · Nv. '+p.level+'/'+maxLevel46(p)+' · Guardiões '+p.cleared+'/'+maxLevel46(p)/10+' · XP ×'+xpMultiplier46(p)+'<p class="muted">Progressão livre até o limite da jornada. Guardiões são opcionais para ganhar níveis.</p></div>'+h;
 };
 const beforeBattle46=battleUI;battleUI=function(){
  let h=beforeBattle46();if(!ngTier46(p)||!battle)return h;
@@ -2852,12 +2860,15 @@ const beforeBattle46=battleUI;battleUI=function(){
 const beforeValid46=valid;valid=function(q){
  if(q?.ng46===undefined)return beforeValid46(q);
  const g=q.ng46,t=g?.tier;
- if(!Number.isInteger(t)||t<1||t>5||!Number.isInteger(q.level)||q.level<1||q.level>NG46[t]||!Number.isInteger(q.cleared)||q.cleared<0||q.cleared>NG46[t]/10||q.level>Math.min(NG46[t],(q.cleared+1)*10))return false;
+ if(!Number.isInteger(t)||t<1||t>5||!Number.isInteger(q.level)||q.level<1||q.level>NG46[t]||!Number.isInteger(q.cleared)||q.cleared<0||q.cleared>NG46[t]/10)return false;
  if(!Number.isInteger(g.apocalypseBaseline)||g.apocalypseBaseline<0||g.apocalypseBaseline>(q.raid44?.wins?.apocalypse45||0))return false;
  if(!g.ascended||typeof g.ascended!=='object'||Array.isArray(g.ascended)||!Object.entries(g.ascended).every(([k,n])=>Object.hasOwn(ITEMS,k)&&tierGear46(ITEMS[k])&&Number.isInteger(n)&&n>=1&&n<=t))return false;
  if(!Array.isArray(g.journeys)||g.journeys.length!==t||!g.journeys.every((x,i)=>x.tier===i&&x.level===NG46[i]&&Number.isInteger(x.guardians)&&x.guardians>=0&&x.guardians<=NG46[i]/10))return false;
  if(!validTech46(q))return false;
- return beforeValid46({...q,level:Math.min(q.level,1000),cleared:Math.min(q.cleared,100)});
+ // The older schema couples level with cleared sectors. Normalize only a
+ // temporary validation copy; the real save retains its actual guardian count.
+ const legacyLevel=Math.min(q.level,1000);
+ return beforeValid46({...q,level:legacyLevel,cleared:Math.min(100,Math.max(q.cleared,Math.ceil(legacyLevel/10)-1))});
 };
 const beforeRender46=render;render=function(){
  beforeRender46();if(!p)return;
@@ -3248,6 +3259,6 @@ const style48=document.createElement('style');style48.textContent='.para48-card{
 
 if(!p){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved?.ng46&&valid(saved)){p=saved;battle=null;tab='world';initPlayer();p.hp=clamp(p.hp,1,maxHp());p.en=clamp(p.en,0,maxEn());save();}}catch{}}
 
-window.AM_BUILD='V48';window.AM_RELEASE='Raids Paradoxais e Último Segredo';document.title='Anime Multiverse — V48 · Raids Paradoxais';
+window.AM_BUILD='V49';window.AM_RELEASE='New Game+ · Progressão livre';document.title='Anime Multiverse — V49 · Progressão livre';
 render();
 })();
